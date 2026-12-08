@@ -77,13 +77,13 @@ Les chemins `views/`, `models/`, `controllers/`, `middleware/`, `helpers/`, `rou
 
 # 2. Phase 0 (ensemble, avant les sprints)
 
-- [ ] **P1** Créer le dépôt, les branches `main` et `dev`
+- [ok] **P1** Créer le dépôt, les branches `main` et `dev`
   - `.gitignore` (ignorer `vendor/`, `database/*.db`, `public/uploads/*`, logs) · -lien- —
-- [ ] **P2** `composer require flightphp/core`, autoload `classmap` sur `app/` (relancer `composer dump-autoload` après chaque nouvelle classe)
+- [ok] **P2** `composer require flightphp/core`, autoload `classmap` sur `app/` (relancer `composer dump-autoload` après chaque nouvelle classe)
   - `composer.json` · -lien- —
-- [ ] **P3** Créer l'arborescence (voir 1.2)
+- [ok] **P3** Créer l'arborescence (voir 1.2)
   - `app/`, `public/`, `database/` · -lien- —
-- [ ] **P4** Écrire le schéma :
+- [ok] **P4** Écrire le schéma :
   - `commande` : ajouter `id_user` (FK vers `user`)
   - `commande_status` : colonne `id_statut_commande`
   - `produit` : `description`, `image_path`, `actif` (défaut 1), `stock_alerte`
@@ -92,7 +92,7 @@ Les chemins `views/`, `models/`, `controllers/`, `middleware/`, `helpers/`, `rou
   - `login_attempts(email, date)`
   - Index : `prix_produit(id_produit, date)`, `commande(id_user)`, `commande_status(id_commande, date)`
   - `database/schema.sql` · -lien- —
-- [ ] **P5** Données de test : statuts, 1 admin, 1 gestionnaire, 1 client, catégories, produits, prix, stock, commandes fictives (statuts variés, plusieurs mois)
+- [ok] **P5** Données de test : statuts, 1 admin, 1 gestionnaire, 1 client, catégories, produits, prix, stock, commandes fictives (statuts variés, plusieurs mois)
   - `database/seed.sql` · -lien- —
 - [ ] **P6** Connexion PDO
   - `app/config/db.php` · -lien- —
@@ -119,13 +119,13 @@ Toute modification ultérieure du schéma demande l'accord des deux, avec `seed.
 
 ### A1. Point d'entrée
 
-- [ ] **A1.1** `session_start()`, cookie `httponly` et `samesite=Lax`
+- [ok] **A1.1** `session_start()`, cookie `httponly` et `samesite=Lax`
   - `public/index.php` · -lien- toutes
-- [ ] **A1.2** Fuseau horaire `date_default_timezone_set('Indian/Antananarivo')`
+- [ok] **A1.2** Fuseau horaire `date_default_timezone_set('Indian/Antananarivo')`
   - `public/index.php` · -lien- toutes
-- [ ] **A1.3** `display_errors=0` en production, erreurs écrites dans un log
+- [ok] **A1.3** `display_errors=0` en production, erreurs écrites dans un log
   - `public/index.php` · -lien- toutes
-- [ ] **A1.4** Chargement automatique des routes, pour que B n'ait jamais à toucher `index.php`
+- [ok] **A1.4** Chargement automatique des routes, pour que B n'ait jamais à toucher `index.php`
   - `public/index.php` · -lien- toutes
 
 ```php
@@ -136,52 +136,52 @@ foreach (glob(__DIR__ . '/../app/routes/*.php') as $fichier) {
 
 ### A2. Helpers communs (B en dépend)
 
-- [ ] **A2.1** `flash()` : stocke en session, affiche une fois, supprime
+- [ok] **A2.1** `flash()` : stocke en session, affiche une fois, supprime
   - `app/helpers/flash.php` · -lien- —
 - [ ] **A2.2** `csrf_field()` et token `bin2hex(random_bytes(32))`
   - `app/helpers/csrf.php` · -lien- —
 - [ ] **A2.3** Vérification CSRF avec `hash_equals` sur toutes les requêtes POST (filtre global `Flight::before('start', ...)`)
   - `app/middleware/CsrfMiddleware.php`, `public/index.php` · -lien- tous les `POST`
-- [ ] **A2.4** `validate()` (requis, longueur, email, nombre positif) et `old()`
+- [ok] **A2.4** `validate()` (requis, longueur, email, nombre positif) et `old()`
   - `app/helpers/validation.php` · -lien- —
-- [ ] **A2.5** `paginate()`, avec conservation de la query string
+- [ok] **A2.5** `paginate()`, avec conservation de la query string
   - `app/helpers/pagination.php` · -lien- —
-- [ ] **A2.6** `e()` pour `htmlspecialchars($x, ENT_QUOTES)`
+- [ok] **A2.6** `e()` pour `htmlspecialchars($x, ENT_QUOTES)`
   - `app/helpers/html.php` · -lien- —
-- [ ] **A2.7** Désactiver le bouton à la soumission (anti double envoi, indicateur de chargement)
+- [ok] **A2.7** Désactiver le bouton à la soumission (anti double envoi, indicateur de chargement)
   - `public/js/form.js` · -lien- tous les formulaires
 
 ### A3. Layout et navigation
 
-- [ ] **A3.1** En-tête et pied de page
+- [ok] **A3.1** En-tête et pied de page
   - `views/layout/header.php`, `views/layout/footer.php`, `public/css/style.css` · -lien- —
-- [ ] **A3.2** Zone de messages flash : icône + texte, bouton de fermeture, pas de disparition avant 5 s
+- [ok] **A3.2** Zone de messages flash : icône + texte, bouton de fermeture, pas de disparition avant 5 s
   - `views/layout/header.php` · -lien- —
-- [ ] **A3.3** Menu visiteur (Produits, Panier, Connexion, Inscription) et client (Produits, Panier, Mes commandes, Mon profil, Déconnexion)
+- [ok] **A3.3** Menu visiteur (Produits, Panier, Connexion, Inscription) et client (Produits, Panier, Mes commandes, Mon profil, Déconnexion)
   - `views/layout/menu.php` · -lien- —
-- [ ] **A3.4** Inclure `menu_gestion.php` (fichier de B) si le rôle est gestionnaire ou admin
+- [ok] **A3.4** Inclure `menu_gestion.php` (fichier de B) si le rôle est gestionnaire ou admin
   - `views/layout/menu.php` · -lien- —
-- [ ] **A3.5** Surligner le lien actif
+- [ok] **A3.5** Surligner le lien actif
   - `views/layout/menu.php` · -lien- —
 
 ### A4. Pages d'erreur
 
-- [ ] **A4.1** Page 404
+- [ok] **A4.1** Page 404
   - `views/erreurs/404.php`, `public/index.php` (`Flight::map('notFound', ...)`) · -lien- URL inconnues
-- [ ] **A4.2** Page 403
+- [ok] **A4.2** Page 403
   - `views/erreurs/403.php` · -lien- accès refusés
-- [ ] **A4.3** Page « Une erreur est survenue » ; capture aussi les `PDOException`, détail dans le log uniquement
+- [ok] **A4.3** Page « Une erreur est survenue » ; capture aussi les `PDOException`, détail dans le log uniquement
   - `views/erreurs/500.php`, `public/index.php` (`Flight::map('error', ...)`) · -lien- toutes
 
 ### A5. Authentification
 
-- [ ] **A5.1** Modèle utilisateur : `find`, `findByEmail`, `creer`
+- [ok] **A5.1** Modèle utilisateur : recherche par id/email et création (`getById`, `getByEmail`, `create`)
   - `models/User.php` · -lien- —
 - [ ] **A5.2** Formulaire d'inscription : nom, email, numéro, mot de passe, confirmation
   - `views/auth/register.php` · -lien- `GET /inscription`
-- [ ] **A5.3** Inscription : valider, vérifier l'email unique, `password_hash`, `role = 'client'` forcé côté serveur
+- [ok] **A5.3** Inscription : valider, vérifier l'email unique, `password_hash`, `role = 'client'` forcé côté serveur
   - `controllers/AuthController.php` (`register`), `routes/a_auth.php` · -lien- `POST /inscription`
-- [ ] **A5.4** Formulaire de connexion
+- [ok] **A5.4** Formulaire de connexion
   - `views/auth/login.php` · -lien- `GET /connexion`
 - [ ] **A5.5** Connexion : `password_verify`, `session_regenerate_id(true)`, conserver le panier
   - `controllers/AuthController.php` (`login`) · -lien- `POST /connexion`
@@ -196,11 +196,11 @@ foreach (glob(__DIR__ . '/../app/routes/*.php') as $fichier) {
 
 ### A6. Autorisation (jalon J1)
 
-- [ ] **A6.1** Rediriger vers `/connexion` si non connecté
+- [ok] **A6.1** Rediriger vers `/login` si non connecté
   - `middleware/AuthMiddleware.php` · -lien- routes protégées
-- [ ] **A6.2** Recharger le rôle depuis la base à chaque requête protégée
+- [ok] **A6.2** Recharger le rôle depuis la base à chaque requête protégée
   - `middleware/AuthMiddleware.php` · -lien- routes protégées
-- [ ] **A6.3** Hiérarchie `client = 1`, `gestionnaire = 2`, `admin = 3` ; 403 si insuffisant
+- [ok] **A6.3** Hiérarchie `client = 1`, `gestionnaire = 2`, `admin = 3` ; 403 si insuffisant
   - `middleware/RoleMiddleware.php` · -lien- `/gestion/*`, `/admin/*`
 
 ```php
@@ -218,21 +218,21 @@ class RoleMiddleware {
 
 ### A7. Accueil et catalogue (après JB1)
 
-- [ ] **A7.1** Accueil : produits récents et accès aux catégories
+- [ok] **A7.1** Accueil : produits récents et accès aux catégories
   - `controllers/HomeController.php`, `views/client/accueil.php`, `routes/a_catalogue.php` · -lien- `GET /`
-- [ ] **A7.2** Grille de cartes : image, nom, prix actuel, bouton « Voir »
+- [ok] **A7.2** Grille de cartes : image, nom, prix actuel, bouton « Voir »
   - `controllers/CatalogueController.php` (`index`), `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.3** Filtres `q`, `categorie`, `prix_min`, `prix_max`, `page`, en forçant `actif = 1`
+- [ok] **A7.3** Filtres `q`, `categorie`, `prix_min`, `prix_max`, `page`, en forçant `actif = 1`
   - `controllers/CatalogueController.php`, `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.4** Pagination conservant les filtres
+- [ok] **A7.4** Pagination conservant les filtres
   - `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.5** Message « Aucun produit ne correspond à votre recherche »
+- [ok] **A7.5** Message « Aucun produit ne correspond à votre recherche »
   - `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.6** Détail : image, nom, description, catégorie, prix, stock disponible
+- [ok] **A7.6** Détail : image, nom, description, catégorie, prix, stock disponible
   - `controllers/CatalogueController.php` (`detail`), `views/client/produit_detail.php` · -lien- `GET /produits/@id`
-- [ ] **A7.7** Produit inexistant ou inactif : 404
+- [ok] **A7.7** Produit inexistant ou inactif : 404
   - `controllers/CatalogueController.php` · -lien- `GET /produits/@id`
-- [ ] **A7.8** Fil d'Ariane (Accueil > Catégorie > Produit) et « Retour aux produits » avec les filtres
+- [ok] **A7.8** Fil d'Ariane (Accueil > Catégorie > Produit) et « Retour aux produits » avec les filtres
   - `views/client/produit_detail.php` · -lien- `GET /produits/@id`
 
 ## Sprint 2 : panier et commandes
