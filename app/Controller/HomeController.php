@@ -47,4 +47,10 @@ class HomeController
             'user' => is_array($user) ? $user : null,
         ]);
     }
+
+    public function dashboard(): void {
+        $this->app->render('backoffice/dashboard', [
+            'user' => $this->session->get('user'),
+        ]);
+    }
 }

@@ -46,7 +46,7 @@ class AuthController
         } else if ($utilisateur['role'] === 'gestionnaire') {
             $this->app->redirect('/gestion/dashboard');
         } else {
-            $this->app->redirect('/admin/dashboard');
+            $this->app->redirect('/gestion/dashboard');
         }
     }
 
