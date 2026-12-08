@@ -1,0 +1,84 @@
+CREATE TABLE categorie (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL UNIQUE, 
+  actif integer not null default 1 check (actif in (0,1))
+);
+
+CREATE TABLE produit (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  description TEXT,
+  id_categorie INTEGER NOT NULL REFERENCES categorie(id),
+  image_path TEXT,
+  actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0,1)),
+  stock_alerte integer not null default 5 check (stock_alterte >= 0)
+);
+
+CREATE TABLE prix_produit (
+  id INTEGER PRIMARY KEY,
+  id_produit INTEGER NOT NULL REFERENCES produit(id),
+  prix INTEGER NOT NULL CHECK (prix > 0),
+  date_prix_produit TEXT NOT NULL 
+);
+
+CREATE TABLE utilisateur (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  mot_de_passe TEXT NOT NULL,
+  numero TEXT,
+  role TEXT NOT NULL DEFAULT 'client'
+       CHECK (role IN ('client','gestionnaire','admin'))
+);
+
+CREATE TABLE statut_commande (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL UNIQUE check (nom in 'commandé', 'en cours', 'annulé', 'livré')
+);
+
+CREATE TABLE commande (
+  id INTEGER PRIMARY KEY,
+  id_utilisateur INTEGER NOT NULL REFERENCES utilisateur(id),
+  date TEXT NOT NULL,
+  adresse_livraison TEXT NOT NULL
+);
+
+CREATE TABLE commande_fille (
+  id INTEGER PRIMARY KEY,
+  id_commande INTEGER NOT NULL REFERENCES commande(id),
+  id_produit INTEGER NOT NULL REFERENCES produit(id),
+  qte INTEGER NOT NULL CHECK (qte > 0),
+  prix INTEGER NOT NULL  
+);
+
+CREATE TABLE commande_statut (
+  id INTEGER PRIMARY KEY,
+  id_commande INTEGER NOT NULL REFERENCES commande(id),
+  id_statut_commande INTEGER NOT NULL REFERENCES statut_commande(id),
+  id_utilisateur INTEGER NOT NULL REFERENCES utilisateur(id), -- auteur
+  date TEXT NOT NULL  -- 'YYYY-MM-DD HH:MM:SS'
+);
+
+CREATE TABLE mouvement_stock (
+  id INTEGER PRIMARY KEY,
+  id_produit INTEGER NOT NULL REFERENCES produit(id),
+  id_commande INTEGER REFERENCES commande(id), -- NULL si entree
+  date_mouvement TEXT NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('entree','sortie')),
+  quantite INTEGER NOT NULL CHECK (quantite > 0),
+  prix_achat INTEGER  -- pour entree , permet la marge
+);
+
+
+CREATE INDEX idx_prix ON prix_produit(id_produit, date);
+CREATE INDEX idx_commande_user ON commande(id_user);
+CREATE INDEX idx_statut ON commande_status(id_commande, date);
+CREATE INDEX idx_mvt ON mouvement_stock(id_produit);
+CREATE INDEX idx_fille ON commande_fille(id_commande);
+-- statut courant de chaque commande
+CREATE VIEW v_commande AS
+SELECT c.id, c.id_user, c.date,
+  (SELECT s.nom FROM commande_status cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+    WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) AS statut,
+  (SELECT COALESCE(SUM(qte * prix), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS total
+FROM commande c;
