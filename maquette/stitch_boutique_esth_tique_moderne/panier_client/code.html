@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panier client — Jardin d&#39;Oranger</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C88D5E',
+        'on-accent': '#1A1C1A',
+        'success': '#235D43',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B13',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#083726',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#234E3C',
+        'light-on-primary-container': '#91BEA7',
+        'light-secondary': '#845329',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDBC89',
+        'light-on-secondary-container': '#784920',
+        'light-tertiary': '#4D2323',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#673938',
+        'light-on-tertiary-container': '#E3A4A2',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#D9DAD7',
+        'light-surface-bright': '#F9FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EDEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414944',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C0C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A3D1B9',
+        'dark-primary': '#A3D1B9',
+        'dark-on-primary': '#093827',
+        'dark-primary-container': '#234E3C',
+        'dark-on-primary-container': '#91BEA7',
+        'dark-secondary': '#FAB986',
+        'dark-on-secondary': '#4D2601',
+        'dark-secondary-container': '#6B3E16',
+        'dark-on-secondary-container': '#EAAB7A',
+        'dark-tertiary': '#F7B6B4',
+        'dark-on-tertiary': '#4D2424',
+        'dark-tertiary-container': '#673938',
+        'dark-on-tertiary-container': '#E3A4A2',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414944',
+        'dark-on-surface-variant': '#C0C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414944',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3C6753',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="../catalogue-produits/CatalogueProduits.html" class="flex items-center gap-gutter-sm text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-primary">Jardin d&#39;Oranger</span>
+        </a>
+
+        <nav aria-label="Navigation principale" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="../catalogue-produits/CatalogueProduits.html" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change py-1">Tous les soins</a>
+          <a href="../catalogue-produits/CatalogueProduits.html" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change py-1">Visage</a>
+          <a href="../catalogue-produits/CatalogueProduits.html" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change py-1">Corps</a>
+          <a href="../catalogue-produits/CatalogueProduits.html" data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change py-1">Rituels</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../catalogue-produits/CatalogueProduits.html" aria-label="Rechercher un soin" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          </a>
+          <a href="../authentification/Authentification.html" aria-label="Mon compte" class="inline-flex items-center gap-gutter-xs px-gutter-md h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-md" class="hidden sm:inline font-body text-label-md">Connexion</span>
+          </a>
+          <a href="PanierClient.html" aria-label="Panier" class="inline-flex items-center gap-gutter-xs px-gutter-md h-10 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Panier</span>
+            <span id="header-cart-count" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums bg-light-surface-container-lowest text-light-primary px-1.5 py-0.5 rounded-full">2</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Votre panier</h1>
+          <p id="cart-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">2 soins sélectionnés · Échantillon botanique offert avec chaque commande</p>
+        </div>
+        <a href="../catalogue-produits/CatalogueProduits.html" data-design-text-token="label-md" class="inline-flex items-center gap-gutter-xs font-body text-label-md text-light-primary hover:underline">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Continuer mes achats</span>
+        </a>
+      </div>
+
+      <!-- 2-Column Cart Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left: Cart Items -->
+        <section aria-label="Articles dans le panier" class="lg:col-span-8 flex flex-col gap-gutter-md">
+
+          <!-- Free Delivery Banner -->
+          <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">verified</span>
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <p id="shipping-status" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">
+                Livraison offerte débloquée (seuil de 60,00 € atteint)
+              </p>
+              <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div id="shipping-bar" class="h-full bg-light-primary rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cart Item 1 -->
+          <article data-unit-price="54" class="cart-item rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <a href="../fiche-produit/FicheProduit.html" class="w-24 h-28 rounded-md bg-light-surface-container-low overflow-hidden shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDB7f8V45vkfeNeII2QHgISTofB76s29PqHefCQaY-63STKL6psnNL8Hev8M026wlVVVOxp_VSLJwufDBLoNJVQuy9INXTil_yrgRf-8elaa0FNli9FG82liOMX1fHFpB1uq08pxvTwILlzGp-5Ad2tNuL1JyuSuX-KHJiZJwW8tSJ6Ql7CKONEPb-aNCLOKlu2Y_RRD6o6JdXqhBkFuKx4iP0zhOSCVQXEiQTaflYlyW846cjTUu-DltTumw" alt="Sérum Éclat Néroli" class="w-full h-full object-cover">
+              </a>
+              <div class="flex flex-col gap-gutter-xs">
+                <a href="../fiche-produit/FicheProduit.html" class="hover:text-light-primary">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Sérum Éclat Néroli</h2>
+                </a>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">30 ml · Vitamine C 12 %</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">54,00 € l&#39;unité</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-gutter-lg w-full sm:w-auto">
+              <!-- COMPONENT: stepper-standard -->
+              <div role="group" aria-label="Quantité Sérum Éclat Néroli" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center">
+                <div class="inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant p-1">
+                  <button type="button" class="item-dec inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40" aria-label="Diminuer la quantité" disabled>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" inputmode="numeric" min="1" max="10" value="1" aria-label="Quantité" class="item-qty w-9 text-center border-0 bg-transparent p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0">
+                  <button type="button" class="item-inc inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface hover:bg-light-surface-container-low" aria-label="Augmenter la quantité">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+
+              <span data-design-text-token="title-md" class="item-total font-body text-title-md text-light-on-surface tabular-nums w-20 text-right">54,00 €</span>
+
+              <button type="button" aria-label="Supprimer Sérum Éclat Néroli" class="item-remove inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Cart Item 2 -->
+          <article data-unit-price="48" class="cart-item rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <a href="../fiche-produit/FicheProduit.html" class="w-24 h-28 rounded-md bg-light-surface-container-low overflow-hidden shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCi81WrdiOdGl_v2VkGy0rCxzZxNDvgchWfP2N-j6ThzA6y0uc43uUu8sczzxTGlCqvXbjOkJLYqaW_kwEb7O3VzSzUzjEeTWS5lyDikW3pELu8SQY7TjuX4s9kt0JFk5lvgZXFSkfjaONvJZd-d8GZJ8cwQA-6t0YStKGtF0H-seI9H0Y7UcgsIBeWogenwUVSvIb5AE9aZbQyplh04pl3XbK5LPwdd1hIV99BXcUNea9tZsivWYLYiqm9QdOR" alt="Crème Barrière Céramides" class="w-full h-full object-cover">
+              </a>
+              <div class="flex flex-col gap-gutter-xs">
+                <a href="../fiche-produit/FicheProduit.html" class="hover:text-light-primary">
+                  <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Crème Barrière Céramides</h2>
+                </a>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">50 ml · Peaux sensibles</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">48,00 € l&#39;unité</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-gutter-lg w-full sm:w-auto">
+              <div role="group" aria-label="Quantité Crème Barrière Céramides" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center">
+                <div class="inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant p-1">
+                  <button type="button" class="item-dec inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40" aria-label="Diminuer la quantité" disabled>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+                  </button>
+                  <input type="number" inputmode="numeric" min="1" max="10" value="1" aria-label="Quantité" class="item-qty w-9 text-center border-0 bg-transparent p-0 font-mono text-mono-md text-light-on-surface tabular-nums focus:ring-0">
+                  <button type="button" class="item-inc inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface hover:bg-light-surface-container-low" aria-label="Augmenter la quantité">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                  </button>
+                </div>
+              </div>
+
+              <span data-design-text-token="title-md" class="item-total font-body text-title-md text-light-on-surface tabular-nums w-20 text-right">48,00 €</span>
+
+              <button type="button" aria-label="Supprimer Crème Barrière Céramides" class="item-remove inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-error transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+              </button>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- Right: Order Summary -->
+        <aside aria-label="Récapitulatif de la commande" class="lg:col-span-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Récapitulatif</h2>
+
+          <!-- Promo Code -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="promo-input" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Code privilège</label>
+            <div class="flex items-center gap-gutter-sm">
+              <input id="promo-input" type="text" placeholder="Ex. ORANGER10" class="flex-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <button type="button" id="apply-promo-btn" class="px-gutter-md py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-label-md text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Appliquer</span>
+              </button>
+            </div>
+            <span id="promo-feedback" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-success">Remise de 10 % appliquée.</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Sous-total</span>
+              <span id="summary-subtotal" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface tabular-nums">102,00 €</span>
+            </div>
+            <div id="discount-row" class="hidden flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-success">Remise privilège</span>
+              <span id="summary-discount" data-design-text-token="body-md" class="font-body text-body-md text-success tabular-nums">-10,20 €</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Livraison standard</span>
+              <span id="summary-shipping" data-design-text-token="body-md" class="font-body text-body-md text-success">Offerte</span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between pt-gutter-md border-t border-light-outline-variant">
+            <span data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Total TTC</span>
+            <span id="summary-total" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">102,00 €</span>
+          </div>
+
+          <!-- COMPONENT: button-with-icon -->
+          <a href="../authentification/Authentification.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-lg">Passer la commande</span>
+          </a>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-center">
+            Paiement sécurisé par carte, Apple Pay ou PayPal. Retours gratuits sous 30 jours.
+          </p>
+        </aside>
+
+      </div>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-auto">
+      <div class="max-w-[1280px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-primary">Jardin d&#39;Oranger</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Soins botaniques formulés en France · Livraison offerte dès 60,00 €
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+          <a href="#" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant hover:text-light-on-surface">Contact</a>
+          <a href="#" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant hover:text-light-on-surface">Livraison &amp; retours</a>
+          <a href="#" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant hover:text-light-on-surface">Mentions légales</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var hasDiscount = false;
+      function fmt(n) {
+        return n.toFixed(2).replace('.', ',') + ' €';
+      }
+      function recalc() {
+        var subtotal = 0;
+        var count = 0;
+        document.querySelectorAll('.cart-item').forEach(function (item) {
+          var unit = parseFloat(item.getAttribute('data-unit-price'));
+          var qtyEl = item.querySelector('.item-qty');
+          var qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+          item.querySelector('.item-dec').disabled = qty <= 1;
+          var line = unit * qty;
+          item.querySelector('.item-total').textContent = fmt(line);
+          subtotal += line;
+          count += qty;
+        });
+
+        document.getElementById('header-cart-count').textContent = String(count);
+        document.getElementById('cart-subtitle').textContent = count + (count > 1 ? ' soins sélectionnés' : ' soin sélectionné') + ' · Échantillon botanique offert avec chaque commande';
+        document.getElementById('summary-subtotal').textContent = fmt(subtotal);
+
+        var discount = hasDiscount ? subtotal * 0.1 : 0;
+        document.getElementById('discount-row').classList.toggle('hidden', !hasDiscount);
+        document.getElementById('summary-discount').textContent = '-' + fmt(discount);
+
+        var afterDiscount = subtotal - discount;
+        var shipping = afterDiscount >= 60 || afterDiscount === 0 ? 0 : 6.9;
+        var shippingEl = document.getElementById('summary-shipping');
+        shippingEl.textContent = shipping === 0 ? 'Offerte' : fmt(shipping);
+        shippingEl.classList.toggle('text-success', shipping === 0);
+
+        var bar = document.getElementById('shipping-bar');
+        var status = document.getElementById('shipping-status');
+        if (afterDiscount >= 60) {
+          bar.style.width = '100%';
+          status.textContent = 'Livraison offerte débloquée (seuil de 60,00 € atteint)';
+        } else {
+          var pct = Math.min(100, Math.round((afterDiscount / 60) * 100));
+          bar.style.width = pct + '%';
+          status.textContent = 'Plus que ' + fmt(60 - afterDiscount) + ' pour bénéficier de la livraison offerte';
+        }
+
+        document.getElementById('summary-total').textContent = fmt(afterDiscount + shipping);
+      }
+
+      document.querySelectorAll('.cart-item').forEach(function (item) {
+        var qtyEl = item.querySelector('.item-qty');
+        item.querySelector('.item-dec').addEventListener('click', function () {
+          qtyEl.value = String(Math.max(1, parseInt(qtyEl.value, 10) - 1));
+          recalc();
+        });
+        item.querySelector('.item-inc').addEventListener('click', function () {
+          qtyEl.value = String(Math.min(10, parseInt(qtyEl.value, 10) + 1));
+          recalc();
+        });
+        item.querySelector('.item-remove').addEventListener('click', function () {
+          item.remove();
+          recalc();
+        });
+      });
+
+      document.getElementById('apply-promo-btn').addEventListener('click', function () {
+        hasDiscount = true;
+        document.getElementById('promo-feedback').classList.remove('hidden');
+        recalc();
+      });
+    })();
+  </script>
+
+
+</body></html>
