@@ -33,7 +33,7 @@ CREATE TABLE utilisateur (
 
 CREATE TABLE statut_commande (
   id INTEGER PRIMARY KEY,
-  nom TEXT NOT NULL UNIQUE check (nom in 'commandé', 'en cours', 'annulé', 'livré')
+  nom TEXT NOT NULL UNIQUE check (nom IN ('commandé', 'en cours', 'annulé', 'livré'))
 );
 
 CREATE TABLE commande (
