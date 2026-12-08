@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Jardin d&#39;Oranger</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C88D5E',
+        'on-accent': '#1A1C1A',
+        'success': '#235D43',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B13',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#083726',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#234E3C',
+        'light-on-primary-container': '#91BEA7',
+        'light-secondary': '#845329',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDBC89',
+        'light-on-secondary-container': '#784920',
+        'light-tertiary': '#4D2323',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#673938',
+        'light-on-tertiary-container': '#E3A4A2',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#D9DAD7',
+        'light-surface-bright': '#F9FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EDEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414944',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C0C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A3D1B9',
+        'dark-primary': '#A3D1B9',
+        'dark-on-primary': '#093827',
+        'dark-primary-container': '#234E3C',
+        'dark-on-primary-container': '#91BEA7',
+        'dark-secondary': '#FAB986',
+        'dark-on-secondary': '#4D2601',
+        'dark-secondary-container': '#6B3E16',
+        'dark-on-secondary-container': '#EAAB7A',
+        'dark-tertiary': '#F7B6B4',
+        'dark-on-tertiary': '#4D2424',
+        'dark-tertiary-container': '#673938',
+        'dark-on-tertiary-container': '#E3A4A2',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414944',
+        'dark-on-surface-variant': '#C0C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414944',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3C6753',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Auth Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1280px] mx-auto px-gutter-md md:px-page-margin h-20 flex items-center justify-between">
+        <a href="../catalogue-produits/CatalogueProduits.html" class="flex items-center gap-gutter-sm text-light-primary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-primary">Jardin d&#39;Oranger</span>
+        </a>
+        <a href="../catalogue-produits/CatalogueProduits.html" data-design-text-token="label-md" class="inline-flex items-center gap-gutter-xs font-body text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Retour à la boutique</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Centered Split Card -->
+    <main class="flex-1 flex items-center justify-center px-gutter-md md:px-page-margin py-gutter-xl">
+      <div class="w-full max-w-5xl rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+        <!-- Left Editorial Visual -->
+        <div class="lg:col-span-5 relative bg-light-surface-container-low min-h-[280px] lg:min-h-[600px]">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAeg62pQqb6HNyyfW-FC8uEI9MlpFLSut2k1-Xfz6kUTq7ptgMgp3HPQCXAaoiIshYjjPlz3KJHfLM1RpKn9gMWNEbjfO6IWpqu9sNfoQVEmDhsEx6J59KwkaSoyWhFaFL16YTXo3aSv_BHfKaGy9XVdRmSBlR75ORu0uGuT59trIaJrX5C8gA18j7CxUsnIAxootKBJBjZDQ7GHf1GA9vADGfCAUT0Ghb5g6lVveTHN3avcOucaCEpGEPagK8wKF8TmQ" alt="Flacons de soins botaniques Jardin d&#39;Oranger et branche de fleur d&#39;oranger" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-light-primary/80 via-light-primary/20 to-transparent flex flex-col justify-end p-gutter-xl">
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-primary text-balance">
+              Votre rituel botanique personnalisé, suivi à chaque saison.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Auth Form -->
+        <div class="lg:col-span-7 p-gutter-lg md:p-section flex flex-col justify-center gap-gutter-lg">
+
+          <!-- Mode Switcher -->
+          <div class="inline-flex p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant self-start" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-mode="login" class="auth-tab px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Se connecter</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-mode="register" class="auth-tab px-gutter-lg py-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-body text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Créer un compte</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="auth-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+              Bon retour chez vous
+            </h1>
+            <p id="auth-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Accédez à vos commandes, vos soins favoris et votre diagnostic de peau.
+            </p>
+          </div>
+
+          <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+            <!-- Name field (only for register) -->
+            <div id="register-name-group" class="hidden">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Nom complet</span>
+                <input type="text" placeholder="Camille Laurent" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+            </div>
+
+            <!-- Email -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Adresse e-mail</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-[18px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">mail</span>
+                <input type="email" placeholder="camille@exemple.fr" inputmode="email" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </div>
+            </label>
+
+            <!-- Password -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <label for="auth-password" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Mot de passe</label>
+                <a href="#" id="forgot-link" data-design-text-token="label-md" class="font-body text-label-md text-light-primary hover:underline">Mot de passe oublié ?</a>
+              </div>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-[18px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">lock</span>
+                <input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-11 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <button type="button" id="toggle-pwd-btn" aria-label="Afficher le mot de passe" class="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface">
+                  <span id="toggle-pwd-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span id="auth-submit-label" data-design-text-token="label-lg">Se connecter</span>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="flex items-center gap-gutter-md">
+            <div class="flex-1 h-px bg-light-outline-variant"></div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">ou continuer avec</span>
+            <div class="flex-1 h-px bg-light-outline-variant"></div>
+          </div>
+
+          <!-- Social Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_circle</span>
+              <span data-design-text-token="label-md">Google</span>
+            </button>
+            <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">phone_iphone</span>
+              <span data-design-text-token="label-md">Apple</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      var pwdInput = document.getElementById('auth-password');
+      var pwdIcon = document.getElementById('toggle-pwd-icon');
+      document.getElementById('toggle-pwd-btn').addEventListener('click', function () {
+        var isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+        pwdIcon.textContent = isPwd ? 'visibility_off' : 'visibility';
+      });
+
+      var nameGroup = document.getElementById('register-name-group');
+      var titleEl = document.getElementById('auth-title');
+      var subtitleEl = document.getElementById('auth-subtitle');
+      var submitLabel = document.getElementById('auth-submit-label');
+      var forgotLink = document.getElementById('forgot-link');
+
+      document.querySelectorAll('.auth-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var isRegister = tab.getAttribute('data-mode') === 'register';
+          document.querySelectorAll('.auth-tab').forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('bg-light-primary', active);
+            t.classList.toggle('text-light-on-primary', active);
+            t.classList.toggle('text-light-on-surface-variant', !active);
+          });
+          nameGroup.classList.toggle('hidden', !isRegister);
+          forgotLink.classList.toggle('hidden', isRegister);
+          titleEl.textContent = isRegister ? 'Créer votre espace' : 'Bon retour chez vous';
+          subtitleEl.textContent = isRegister
+            ? 'Rejoignez Jardin d\'Oranger et recevez un échantillon offert dès la première commande.'
+            : 'Accédez à vos commandes, vos soins favoris et votre diagnostic de peau.';
+          submitLabel.textContent = isRegister ? 'Créer mon compte' : 'Se connecter';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Controller\AuthController;
+use App\Model\UtilisateurModel;
+use flight\Engine;
+use flight\Session;
+use PHPUnit\Framework\TestCase;
+
+class AuthControllerTest extends TestCase
+{
+    public function testRegisterFormRendersLoginTemplateInRegisterMode(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+        $app->expects($this->once())
+            ->method('render')
+            ->with('auth/login', ['mode' => 'register']);
+
+        $controller = new AuthController(
+            $app,
+            $this->createMock(UtilisateurModel::class),
+            $this->createMock(Session::class)
+        );
+
+        $controller->registerForm();
+    }
+
+    public function testInvalidRegistrationRendersLoginTemplateWithFormValues(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn((object) [
+            'data' => (object) [
+                'nom' => 'Camille Laurent',
+                'email' => 'camille@example.fr',
+                'password' => '123',
+            ],
+        ]);
+        $app->expects($this->once())
+            ->method('render')
+            ->with('auth/login', [
+                'mode' => 'register',
+                'error' => 'Champs invalides (mot de passe : 6 caractères minimum)',
+                'nom' => 'Camille Laurent',
+                'email' => 'camille@example.fr',
+            ]);
+
+        $utilisateurs = $this->createMock(UtilisateurModel::class);
+        $utilisateurs->expects($this->never())->method('getByEmail');
+
+        $controller = new AuthController(
+            $app,
+            $utilisateurs,
+            $this->createMock(Session::class)
+        );
+
+        $controller->register();
+    }
+}

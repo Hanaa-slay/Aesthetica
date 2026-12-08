@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+	.icon-filled {
+		font-variation-settings: "FILL" 1;
+	}
+
+	.cart-toast-hidden {
+		display: none;
+	}
+
+	.cart-toast-visible {
+		display: flex;
+	}
+}
