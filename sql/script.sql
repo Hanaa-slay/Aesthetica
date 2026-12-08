@@ -11,7 +11,7 @@ CREATE TABLE produit (
   id_categorie INTEGER NOT NULL REFERENCES categorie(id),
   image_path TEXT,
   actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0,1)),
-  stock_alerte integer not null default 5 check (stock_alterte >= 0)
+  stock_alerte integer not null default 5 check (stock_alerte >= 0)
 );
 
 CREATE TABLE prix_produit (
