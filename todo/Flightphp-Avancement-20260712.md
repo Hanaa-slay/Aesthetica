@@ -178,12 +178,15 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
+- [ok] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [ok] Messages de succès et d'erreur présents
 - [ ] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
+- Couleurs : Nature :  vert (#083726),orange (#C88D5E), tons clairs (#F9FAF6) et texte fonce (#1A1C1A).
+- Police : Fraunces pour les titres, Inter pour le texte 
+- Composants : cartes produits, filtres par catégorie, barre de recherche déroulante, boutons d'action, formulaires et notifications toast.
 
 ---
 
@@ -212,8 +215,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Partie client |
+| Membre 2 | Parttie Administrattteurs |
 
 ---
 
