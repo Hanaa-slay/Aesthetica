@@ -31,15 +31,16 @@ class SecurityHeadersMiddleware
         $nonce = (string) $this->app->get('csp_nonce');
 
         // Tracy debug bar injects inline CSS in development
-        $styleSrc = "'self' 'nonce-{$nonce}'";
+        $styleSrc = "'self' 'nonce-{$nonce}' https://fonts.googleapis.com";
         if (class_exists(Debugger::class) && Debugger::$showBar === true) {
-            $styleSrc = "'self' 'unsafe-inline'";
+            $styleSrc = "'self' 'unsafe-inline' https://fonts.googleapis.com";
         }
 
         $csp = "default-src 'self'; "
             . "script-src 'self' 'nonce-{$nonce}' 'strict-dynamic'; "
             . "style-src {$styleSrc}; "
-            . "img-src 'self' data:;";
+            . "font-src 'self' https://fonts.gstatic.com; "
+            . "img-src 'self' data: https://lh3.googleusercontent.com;";
 
         $response = $this->app->response();
         $response->header('X-Frame-Options', 'SAMEORIGIN');
