@@ -1,0 +1,145 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% block title %}Liste des utilisateurs{% endblock %}
+{% block page_title %}Liste des utilisateurs{% endblock %}
+
+{% block header_actions %}
+  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full tabular-nums">{{ total }} compte{{ total > 1 ? 's' : '' }}</span>
+  <a href="{{ base_url }}gestion/produits" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+    <span data-design-text-token="label-md">Liste des produits</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  {% include 'backoffice/_flash.twig' %}
+
+  <section aria-label="Liste des utilisateurs" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Comptes de la boutique</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Clients, gestionnaires et administrateurs inscrits.</p>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        {{ user is not null and user.role == 'admin' ? 'Modifiez le rôle directement dans la liste' : 'Modification des rôles réservée aux administrateurs' }}
+      </span>
+    </div>
+
+    <form method="get" action="{{ base_url }}gestion/utilisateurs" class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/40 flex flex-wrap items-end gap-gutter-sm">
+      <label class="flex flex-col gap-gutter-xs min-w-[220px] flex-1">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Recherche</span>
+        <input type="search" name="recherche" value="{{ filtres.recherche }}" placeholder="Nom, email ou téléphone…" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Rôle</span>
+        <select name="role" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="">Tous</option>
+          {% for role in roles %}
+            <option value="{{ role }}" {{ filtres.role == role ? 'selected' : '' }}>{{ role == 'admin' ? 'Administrateur' : (role == 'gestionnaire' ? 'Gestionnaire' : 'Client') }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+          <span data-design-text-token="label-md">Filtrer</span>
+        </button>
+        <a href="{{ base_url }}gestion/utilisateurs" class="inline-flex items-center px-gutter-md py-2 rounded-full text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Utilisateur</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Email</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Téléphone</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Rôle</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          {% for utilisateur in utilisateurs %}
+            {% set nameParts = utilisateur.nom|split(' ') %}
+            {% set initials = (nameParts|first|slice(0, 1)) ~ (nameParts|length > 1 ? (nameParts|last|slice(0, 1)) : '') %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                    <span data-design-text-token="label-md" class="font-body text-label-md">{{ initials|upper }}</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">{{ utilisateur.nom }}</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#U-{{ utilisateur.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">{{ utilisateur.email }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% if utilisateur.numero %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">{{ utilisateur.numero }}</span>
+                {% else %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">—</span>
+                {% endif %}
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% if user is not null and user.role == 'admin' and utilisateur.id != user.id %}
+                  <form action="{{ base_url }}gestion/utilisateurs/{{ utilisateur.id }}/role" method="post" class="flex items-center gap-gutter-xs">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label for="role-{{ utilisateur.id }}" class="sr-only">Rôle de {{ utilisateur.nom }}</label>
+                    <select id="role-{{ utilisateur.id }}" name="role" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                      <option value="client" {{ utilisateur.role == 'client' ? 'selected' : '' }}>Client</option>
+                      <option value="gestionnaire" {{ utilisateur.role == 'gestionnaire' ? 'selected' : '' }}>Gestionnaire</option>
+                      <option value="admin" {{ utilisateur.role == 'admin' ? 'selected' : '' }}>Administrateur</option>
+                    </select>
+                    <button type="submit" aria-label="Enregistrer le rôle de {{ utilisateur.nom }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+                    </button>
+                  </form>
+                {% else %}
+                  <div class="flex items-center gap-gutter-xs">
+                    {% if utilisateur.role == 'admin' %}
+                      <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">Administrateur</span>
+                    {% elseif utilisateur.role == 'gestionnaire' %}
+                      <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md">Gestionnaire</span>
+                    {% else %}
+                      <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface font-body text-label-md">Client</span>
+                    {% endif %}
+                    {% if user is not null and utilisateur.id == user.id %}
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Vous</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="px-gutter-lg py-gutter-xl">
+                <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
+                  <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">group</span>
+                  {% if filtres_query is not empty %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun utilisateur ne correspond aux filtres</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Essayez une autre recherche ou réinitialisez les filtres.</span>
+                    <a href="{{ base_url }}gestion/utilisateurs" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                      <span data-design-text-token="label-md">Réinitialiser les filtres</span>
+                    </a>
+                  {% else %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun utilisateur pour le moment</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les comptes créés apparaîtront dans cette liste.</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'backoffice/_pagination.twig' %}
+  </section>
+{% endblock %}

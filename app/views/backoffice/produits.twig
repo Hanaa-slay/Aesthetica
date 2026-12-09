@@ -1,0 +1,194 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% block title %}Liste des produits{% endblock %}
+{% block page_title %}Liste des produits{% endblock %}
+
+{% block header_actions %}
+  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full tabular-nums">{{ total }} référence{{ total > 1 ? 's' : '' }}</span>
+  <a href="{{ base_url }}gestion/produits/nouveau" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+    <span data-design-text-token="label-md">Nouveau produit</span>
+  </a>
+  <a href="{{ base_url }}produits" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+    <span data-design-text-token="label-md">Voir la boutique</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  {% include 'backoffice/_flash.twig' %}
+
+  <section aria-label="Catalogue des produits" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Catalogue des soins</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Toutes les références, y compris les produits inactifs.</p>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Prix et stock actuels</span>
+    </div>
+
+    <form method="get" action="{{ base_url }}gestion/produits" class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/40 flex flex-wrap items-end gap-gutter-sm">
+      <label class="flex flex-col gap-gutter-xs min-w-[200px] flex-1">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Recherche</span>
+        <input type="search" name="recherche" value="{{ filtres.recherche }}" placeholder="Nom, description, catégorie…" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Catégorie</span>
+        <select name="categorie" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="0">Toutes</option>
+          {% for categorie in categories %}
+            <option value="{{ categorie.id }}" {{ filtres.categorie == categorie.id ? 'selected' : '' }}>{{ categorie.nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Statut</span>
+        <select name="statut" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="">Tous</option>
+          <option value="actif" {{ filtres.statut == 'actif' ? 'selected' : '' }}>Actifs</option>
+          <option value="inactif" {{ filtres.statut == 'inactif' ? 'selected' : '' }}>Inactifs</option>
+        </select>
+      </label>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+          <span data-design-text-token="label-md">Filtrer</span>
+        </button>
+        <a href="{{ base_url }}gestion/produits" class="inline-flex items-center px-gutter-md py-2 rounded-full text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Produit</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Catégorie</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Prix</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Stock</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Statut</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          {% for produit in produits %}
+            {% set stock = produit.stock|default(0) %}
+            {% set seuil = produit.stock_alerte|default(0) %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex items-center gap-gutter-sm">
+                  {% if produit.image_path %}
+                    <img src="{{ base_url }}{{ produit.image_path }}" alt="" class="w-10 h-10 rounded-md object-cover border border-light-outline-variant shrink-0">
+                  {% else %}
+                    <div class="w-10 h-10 rounded-md bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+                    </div>
+                  {% endif %}
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">{{ produit.nom }}</span>
+                    {% if produit.description %}
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">{{ produit.description }}</span>
+                    {% endif %}
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#P-{{ produit.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">{{ produit.categorie }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                {% if produit.prix is not null %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ produit.prix|number_format(0, ',', ' ') }} Ar</span>
+                {% else %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">—</span>
+                {% endif %}
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                <div class="flex flex-col items-end">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums {% if stock == 0 %}text-light-error{% elseif stock <= seuil %}text-warning{% else %}text-light-on-surface{% endif %}">{{ stock }}</span>
+                  {% if stock == 0 %}
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-error">Rupture</span>
+                  {% elseif stock <= seuil %}
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-warning">Sous le seuil</span>
+                  {% else %}
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Disponible</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% if produit.actif %}
+                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">Actif</span>
+                {% else %}
+                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-body text-label-md">Inactif</span>
+                {% endif %}
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex items-center justify-end gap-gutter-xs">
+                  <a href="{{ base_url }}gestion/produits/{{ produit.id }}/modifier" aria-label="Modifier {{ produit.nom }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                  </a>
+                  {% if produit.actif %}
+                    <form action="{{ base_url }}gestion/produits/{{ produit.id }}/supprimer" method="post" data-confirm="Supprimer « {{ produit.nom }} » ? S’il est lié à des commandes, il sera désactivé." class="inline-flex">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" aria-label="Supprimer {{ produit.nom }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                      </button>
+                    </form>
+                  {% else %}
+                    <form action="{{ base_url }}gestion/produits/{{ produit.id }}/reactiver" method="post" class="inline-flex">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" aria-label="Réactiver {{ produit.nom }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restore</span>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="px-gutter-lg py-gutter-xl">
+                <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
+                  <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">inventory_2</span>
+                  {% if filtres_query is not empty %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun produit ne correspond aux filtres</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Essayez une autre recherche ou réinitialisez les filtres.</span>
+                    <a href="{{ base_url }}gestion/produits" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                      <span data-design-text-token="label-md">Réinitialiser les filtres</span>
+                    </a>
+                  {% else %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun produit pour le moment</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les produits ajoutés apparaîtront dans cette liste.</span>
+                    <a href="{{ base_url }}gestion/produits/nouveau" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                      <span data-design-text-token="label-md">Créer le premier produit</span>
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'backoffice/_pagination.twig' %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          if (!window.confirm(form.getAttribute('data-confirm'))) {
+            event.preventDefault();
+          }
+        });
+      });
+    })();
+  </script>
+{% endblock %}

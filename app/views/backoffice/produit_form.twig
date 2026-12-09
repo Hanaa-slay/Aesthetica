@@ -1,0 +1,170 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% set isEdit = mode == 'edit' %}
+
+{% block title %}{{ isEdit ? 'Modifier le produit' : 'Nouveau produit' }}{% endblock %}
+{% block page_title %}{{ isEdit ? 'Modifier le produit' : 'Nouveau produit' }}{% endblock %}
+{% block page_subtitle %}
+  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+    {{ isEdit ? 'Mettez à jour la fiche, le prix ou l’image du produit.' : 'Ajoutez une nouvelle référence au catalogue.' }}
+  </span>
+{% endblock %}
+
+{% block header_actions %}
+  <a href="{{ base_url }}gestion/produits" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+    <span data-design-text-token="label-md">Retour à la liste</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  <form
+    action="{{ base_url }}gestion/produits{{ isEdit ? '/' ~ produit_id : '' }}"
+    method="post"
+    enctype="multipart/form-data"
+    class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col gap-gutter-xs">
+      <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Informations du produit</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        Les champs marqués d’un astérisque sont obligatoires.
+      </p>
+    </div>
+
+    <div class="p-gutter-lg flex flex-col gap-gutter-xl">
+      {% if errors is not empty %}
+        <div role="alert" class="rounded-lg border border-light-error bg-light-error-container text-light-on-error-container px-gutter-lg py-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Vérifiez les informations saisies</span>
+          </div>
+          <ul class="list-disc pl-9 flex flex-col gap-1">
+            {% for error in errors %}
+              <li data-design-text-token="body-sm" class="font-body text-body-sm">{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-xl">
+        <!-- Image -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Image du produit</span>
+          <div class="aspect-square w-full rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex items-center justify-center">
+            {% if form.image_path %}
+              <img id="image-preview" src="{{ base_url }}{{ form.image_path }}" alt="Aperçu du produit" class="w-full h-full object-cover">
+            {% else %}
+              <div id="image-placeholder" class="flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-[40px]" aria-hidden="true">image</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Aucune image</span>
+              </div>
+              <img id="image-preview" src="" alt="Aperçu du produit" class="hidden w-full h-full object-cover">
+            {% endif %}
+          </div>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Téléverser une image</span>
+            <input id="image-input" type="file" name="image" accept="image/jpeg,image/png,image/webp" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface file:mr-gutter-sm file:rounded-full file:border-0 file:bg-light-surface-variant file:px-gutter-md file:py-1.5 file:font-body file:text-label-md file:text-light-primary hover:file:bg-light-surface-container-high focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            JPEG, PNG ou WebP — 2 Mo maximum. L’ancienne image est remplacée automatiquement.
+          </p>
+        </div>
+
+        <!-- Fields -->
+        <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-gutter-md content-start">
+          <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Nom du produit *</span>
+            <input type="text" name="nom" value="{{ form.nom }}" required maxlength="150" placeholder="Crème hydratante aloe vera" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Catégorie *</span>
+            <select name="id_categorie" required class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <option value="0" disabled {{ form.id_categorie == 0 ? 'selected' : '' }}>Choisir une catégorie</option>
+              {% for categorie in categories %}
+                <option value="{{ categorie.id }}" {{ form.id_categorie == categorie.id ? 'selected' : '' }}>{{ categorie.nom }}</option>
+              {% endfor %}
+            </select>
+            {% if categories is empty %}
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-error">Aucune catégorie disponible pour le moment.</span>
+            {% endif %}
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">
+              {{ isEdit ? 'Nouveau prix (Ar)' : 'Prix initial (Ar) *' }}
+            </span>
+            <input type="number" name="prix" value="{{ form.prix is not null ? form.prix : '' }}" min="1" step="1" {{ isEdit ? '' : 'required' }} placeholder="{{ isEdit ? 'Laisser vide pour conserver le prix actuel' : '28000' }}" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            {% if isEdit %}
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Un prix différent crée une nouvelle ligne dans l’historique.</span>
+            {% endif %}
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Seuil d’alerte stock</span>
+            <input type="number" name="stock_alerte" value="{{ form.stock_alerte }}" min="0" step="1" required class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alerte lorsque le stock atteint ce niveau.</span>
+          </label>
+
+          <label class="md:col-span-2 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Description</span>
+            <textarea name="description" rows="4" placeholder="Crème légère pour tous types de peau, 50 ml" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">{{ form.description }}</textarea>
+          </label>
+
+          <label class="md:col-span-2 inline-flex items-center gap-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-3">
+            <input type="checkbox" name="actif" value="1" {{ form.actif ? 'checked' : '' }} class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Produit actif et visible dans la boutique</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        {{ isEdit ? 'Produit #P-' ~ produit_id : 'Le stock initial se gère ensuite via les approvisionnements.' }}
+      </span>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <a href="{{ base_url }}gestion/produits" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+          Annuler
+        </a>
+        <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ isEdit ? 'save' : 'add' }}</span>
+          <span data-design-text-token="label-md">{{ isEdit ? 'Enregistrer les modifications' : 'Créer le produit' }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      var input = document.getElementById('image-input');
+      var preview = document.getElementById('image-preview');
+      var placeholder = document.getElementById('image-placeholder');
+
+      if (!input || !preview) {
+        return;
+      }
+
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        if (!file) {
+          return;
+        }
+
+        var reader = new FileReader();
+        reader.addEventListener('load', function () {
+          preview.src = String(reader.result || '');
+          preview.classList.remove('hidden');
+          if (placeholder) {
+            placeholder.classList.add('hidden');
+          }
+        });
+        reader.readAsDataURL(file);
+      });
+    })();
+  </script>
+{% endblock %}

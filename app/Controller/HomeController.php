@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Utils\Config;
 use flight\Engine;
 use flight\Session;
 
@@ -15,22 +14,18 @@ use flight\Session;
  */
 class HomeController
 {
-    /** @var Engine<object> */
+    /** @var Engine */
     private $app;
-
-    /** @var Config */
-    private $config;
 
     /** @var Session */
     private $session;
 
     /**
-     * @param Engine<object> $app
+     * @param Engine $app
      */
-    public function __construct(Engine $app, Config $config, Session $session)
+    public function __construct(Engine $app, Session $session)
     {
         $this->app = $app;
-        $this->config = $config;
         $this->session = $session;
     }
 

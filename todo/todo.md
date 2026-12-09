@@ -94,7 +94,7 @@ Les chemins `views/`, `models/`, `controllers/`, `middleware/`, `helpers/`, `rou
   - `database/schema.sql` · -lien- —
 - [ok] **P5** Données de test : statuts, 1 admin, 1 gestionnaire, 1 client, catégories, produits, prix, stock, commandes fictives (statuts variés, plusieurs mois)
   - `database/seed.sql` · -lien- —
-- [ ] **P6** Connexion PDO
+- [ok] **P6** Connexion PDO
   - `app/config/db.php` · -lien- —
 - [ ] **P7** Décider la règle du chiffre d'affaires : commandes **non annulées** ou seulement **livrées**
   - ce document · -lien- —

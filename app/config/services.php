@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine        $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -15,7 +15,9 @@
  */
 
 use App\Utils\Config;
+use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
+use App\Utils\ProduitImageUploader;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -109,6 +111,10 @@ if (PHP_SAPI === 'cli') {
 }
 $session = new Session($sessionOptions);
 
+// CSRF token shared by backoffice forms (Twig global + injected helper)
+$csrf = new Csrf($session);
+$twig->addGlobal('csrf_token', $csrf->token());
+
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
 // ---------------------------------------------------------------------------
@@ -120,6 +126,8 @@ $substitutions = [
     Config::class => $config,
     Environment::class => $twig,
     Session::class => $session,
+    Csrf::class => $csrf,
+    ProduitImageUploader::class => new ProduitImageUploader($projectRoot),
 ];
 
 if ($db instanceof SimplePdo) {

@@ -1,0 +1,12 @@
+{% if flash is defined and flash is not null and flash.message %}
+  {% set flashClass = flash.type == 'error'
+    ? 'bg-light-error-container text-light-on-error-container border-light-error'
+    : (flash.type == 'success'
+      ? 'bg-light-surface-variant text-light-primary border-light-outline-variant'
+      : 'bg-light-surface-container text-light-on-surface border-light-outline-variant') %}
+  {% set flashIcon = flash.type == 'error' ? 'error' : (flash.type == 'success' ? 'check_circle' : 'info') %}
+  <div role="status" class="flex items-start gap-gutter-sm rounded-lg border px-gutter-lg py-gutter-md {{ flashClass }}">
+    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ flashIcon }}</span>
+    <p data-design-text-token="body-md" class="font-body text-body-md">{{ flash.message }}</p>
+  </div>
+{% endif %}

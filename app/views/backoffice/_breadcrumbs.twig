@@ -1,0 +1,23 @@
+{% set trail = breadcrumbs|default([]) %}
+<nav aria-label="Fil d'Ariane" class="mb-1">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <li class="flex items-center">
+      <a href="{{ base_url }}gestion/dashboard" class="inline-flex items-center gap-1 text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">home</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Tableau de bord</span>
+      </a>
+    </li>
+    {% for crumb in trail %}
+      <li class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[14px] text-light-on-surface-variant/60" aria-hidden="true">chevron_right</span>
+        {% if crumb.url is defined and crumb.url is not empty %}
+          <a href="{{ base_url }}{{ crumb.url }}" class="text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">{{ crumb.label }}</span>
+          </a>
+        {% else %}
+          <span data-design-text-token="body-sm" aria-current="page" class="font-body text-body-sm text-light-on-surface">{{ crumb.label }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</nav>
