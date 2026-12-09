@@ -36,6 +36,14 @@ class ProduitTest extends TestCase
             )'
         );
         $db->runQuery(
+            'CREATE TABLE commande_fille (
+                id_commande INTEGER NOT NULL,
+                id_produit INTEGER NOT NULL,
+                qte INTEGER NOT NULL,
+                prix INTEGER NOT NULL
+            )'
+        );
+        $db->runQuery(
             'CREATE TABLE mouvement_stock (
                 id INTEGER PRIMARY KEY,
                 id_produit INTEGER NOT NULL,
@@ -47,7 +55,7 @@ class ProduitTest extends TestCase
             )'
         );
 
-        $db->runQuery("INSERT INTO categorie (id, nom) VALUES (1, 'Soins du visage')");
+        $db->runQuery("INSERT INTO categorie (id, nom) VALUES (1, 'Soins du visage'), (2, 'Maquillage')");
         $db->runQuery(
             "INSERT INTO produit (id, nom, description, id_categorie, actif, stock_alerte)
              VALUES (1, 'Crème hydratante', 'Crème légère', 1, 1, 5)"
@@ -93,5 +101,141 @@ class ProduitTest extends TestCase
         $this->assertNull($second['prix']);
         $this->assertSame(0, $second['stock']);
         $this->assertSame(0, $second['actif']);
+    }
+
+    public function testGetPrixActuelReturnsLatestPriceOrNull(): void
+    {
+        $produit = new Produit($this->createDatabase());
+
+        $this->assertSame(28000, $produit->getPrixActuel(1));
+        $this->assertNull($produit->getPrixActuel(2));
+    }
+
+    public function testCreateInsertsProductAndInitialPrice(): void
+    {
+        $db = $this->createDatabase();
+        $produit = new Produit($db);
+
+        $id = $produit->create([
+            'nom' => 'Sérum vitamine C',
+            'description' => 'Sérum éclat',
+            'id_categorie' => 1,
+            'image_path' => 'uploads/produits/serum.jpg',
+            'actif' => 1,
+            'stock_alerte' => 4,
+        ], 45000);
+
+        $this->assertSame(3, $id);
+
+        $row = $produit->getById($id);
+        $this->assertInstanceOf(Collection::class, $row);
+        $this->assertSame('Sérum vitamine C', $row['nom']);
+        $this->assertSame('uploads/produits/serum.jpg', $row['image_path']);
+        $this->assertSame(4, $row['stock_alerte']);
+        $this->assertSame(45000, $produit->getPrixActuel($id));
+
+        $prix = $db->fetchRow('SELECT COUNT(*) AS total FROM prix_produit WHERE id_produit = ?', [$id]);
+        $this->assertInstanceOf(Collection::class, $prix);
+        $this->assertSame(1, (int) $prix['total']);
+    }
+
+    public function testUpdateChangesFieldsAndAppendsNewPrice(): void
+    {
+        $db = $this->createDatabase();
+        $produit = new Produit($db);
+
+        $produit->update(1, [
+            'nom' => 'Crème hydratante enrichie',
+            'description' => null,
+            'id_categorie' => 2,
+            'image_path' => 'uploads/produits/creme.jpg',
+            'actif' => 1,
+            'stock_alerte' => 8,
+        ], 30000);
+
+        $row = $produit->getById(1);
+        $this->assertInstanceOf(Collection::class, $row);
+        $this->assertSame('Crème hydratante enrichie', $row['nom']);
+        $this->assertNull($row['description']);
+        $this->assertSame(2, $row['id_categorie']);
+        $this->assertSame(8, $row['stock_alerte']);
+        $this->assertSame(30000, $produit->getPrixActuel(1));
+
+        $prix = $db->fetchRow('SELECT COUNT(*) AS total FROM prix_produit WHERE id_produit = 1');
+        $this->assertInstanceOf(Collection::class, $prix);
+        $this->assertSame(3, (int) $prix['total']);
+    }
+
+    public function testUpdateDoesNotDuplicateUnchangedPrice(): void
+    {
+        $db = $this->createDatabase();
+        $produit = new Produit($db);
+
+        $produit->update(1, [
+            'nom' => 'Crème hydratante',
+            'description' => 'Crème légère',
+            'id_categorie' => 1,
+            'image_path' => null,
+            'actif' => 1,
+            'stock_alerte' => 5,
+        ], 28000);
+
+        $prix = $db->fetchRow('SELECT COUNT(*) AS total FROM prix_produit WHERE id_produit = 1');
+        $this->assertInstanceOf(Collection::class, $prix);
+        $this->assertSame(2, (int) $prix['total']);
+        $this->assertSame(28000, $produit->getPrixActuel(1));
+    }
+
+    public function testUpdateWithNullPriceKeepsCurrentPrice(): void
+    {
+        $produit = new Produit($this->createDatabase());
+
+        $produit->update(1, [
+            'nom' => 'Crème hydratante',
+            'description' => 'Crème légère',
+            'id_categorie' => 1,
+            'image_path' => null,
+            'actif' => 1,
+            'stock_alerte' => 5,
+        ], null);
+
+        $this->assertSame(28000, $produit->getPrixActuel(1));
+    }
+
+    public function testSetActifTogglesProduct(): void
+    {
+        $produit = new Produit($this->createDatabase());
+
+        $produit->setActif(1, false);
+        $row = $produit->getById(1);
+
+        $this->assertInstanceOf(Collection::class, $row);
+        $this->assertSame(0, $row['actif']);
+    }
+
+    public function testHasDependenciesDetectsStockOrOrderReferences(): void
+    {
+        $db = $this->createDatabase();
+        $produit = new Produit($db);
+
+        $this->assertTrue($produit->hasDependencies(1));
+        $this->assertFalse($produit->hasDependencies(2));
+
+        $db->runQuery('INSERT INTO commande_fille (id_commande, id_produit, qte, prix) VALUES (1, 2, 1, 28000)');
+        $this->assertTrue($produit->hasDependencies(2));
+    }
+
+    public function testDeleteRemovesProductAndPrices(): void
+    {
+        $db = $this->createDatabase();
+        $produit = new Produit($db);
+
+        $produit->delete(1);
+
+        $this->assertNull($produit->getById(1));
+
+        $prix = $db->fetchRow('SELECT COUNT(*) AS total FROM prix_produit WHERE id_produit = 1');
+        $this->assertInstanceOf(Collection::class, $prix);
+        $this->assertSame(0, (int) $prix['total']);
     }
 }

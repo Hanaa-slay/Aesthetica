@@ -9,6 +9,8 @@ use flight\util\Collection;
 
 class UtilisateurModel
 {
+    public const ROLES = ['client', 'gestionnaire', 'admin'];
+
     public function __construct(private SimplePdo $db) {}
 
     /**
@@ -35,5 +37,22 @@ class UtilisateurModel
             'INSERT INTO utilisateur (nom, email, mot_de_passe, role) VALUES (?, ?, ?, ?)',
             [$nom, $email, $hash, $role]
         );
+    }
+
+    /**
+     * Update a user's role. Returns false when the role is not allowed.
+     */
+    public function updateRole(int $id, string $role): bool
+    {
+        if (!in_array($role, self::ROLES, true)) {
+            return false;
+        }
+
+        $this->db->runQuery(
+            'UPDATE utilisateur SET role = ? WHERE id = ?',
+            [$role, $id]
+        );
+
+        return true;
     }
 }

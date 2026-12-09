@@ -12,13 +12,17 @@
 {% endblock %}
 
 {% block content %}
+  {% include 'backoffice/_flash.twig' %}
+
   <section aria-label="Liste des utilisateurs" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
     <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
       <div class="flex flex-col gap-gutter-xs">
         <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Comptes de la boutique</h2>
         <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Clients, gestionnaires et administrateurs inscrits.</p>
       </div>
-      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Accès selon le rôle</span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        {{ user is not null and user.role == 'admin' ? 'Modifiez le rôle directement dans la liste' : 'Modification des rôles réservée aux administrateurs' }}
+      </span>
     </div>
 
     <div class="overflow-x-auto">
@@ -58,12 +62,32 @@
                 {% endif %}
               </td>
               <td class="px-gutter-lg py-3.5">
-                {% if utilisateur.role == 'admin' %}
-                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">Administrateur</span>
-                {% elseif utilisateur.role == 'gestionnaire' %}
-                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md">Gestionnaire</span>
+                {% if user is not null and user.role == 'admin' and utilisateur.id != user.id %}
+                  <form action="{{ base_url }}gestion/utilisateurs/{{ utilisateur.id }}/role" method="post" class="flex items-center gap-gutter-xs">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label for="role-{{ utilisateur.id }}" class="sr-only">Rôle de {{ utilisateur.nom }}</label>
+                    <select id="role-{{ utilisateur.id }}" name="role" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                      <option value="client" {{ utilisateur.role == 'client' ? 'selected' : '' }}>Client</option>
+                      <option value="gestionnaire" {{ utilisateur.role == 'gestionnaire' ? 'selected' : '' }}>Gestionnaire</option>
+                      <option value="admin" {{ utilisateur.role == 'admin' ? 'selected' : '' }}>Administrateur</option>
+                    </select>
+                    <button type="submit" aria-label="Enregistrer le rôle de {{ utilisateur.nom }}" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+                    </button>
+                  </form>
                 {% else %}
-                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface font-body text-label-md">Client</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    {% if utilisateur.role == 'admin' %}
+                      <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">Administrateur</span>
+                    {% elseif utilisateur.role == 'gestionnaire' %}
+                      <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md">Gestionnaire</span>
+                    {% else %}
+                      <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface font-body text-label-md">Client</span>
+                    {% endif %}
+                    {% if user is not null and utilisateur.id == user.id %}
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Vous</span>
+                    {% endif %}
+                  </div>
                 {% endif %}
               </td>
             </tr>

@@ -29,7 +29,14 @@ $router->group('', function (Router $router) {
     $router->group('/gestion', function (Router $router) {
         $router->get('/dashboard', [BackofficeController::class, 'dashboard']);
         $router->get('/produits', [BackofficeController::class, 'produits']);
+        $router->get('/produits/nouveau', [BackofficeController::class, 'produitNouveau']);
+        $router->post('/produits', [BackofficeController::class, 'produitCreer']);
+        $router->get('/produits/@id/modifier', [BackofficeController::class, 'produitModifier']);
+        $router->post('/produits/@id', [BackofficeController::class, 'produitMettreAJour']);
+        $router->post('/produits/@id/supprimer', [BackofficeController::class, 'produitSupprimer']);
+        $router->post('/produits/@id/reactiver', [BackofficeController::class, 'produitReactiver']);
         $router->get('/utilisateurs', [BackofficeController::class, 'utilisateurs']);
+        $router->post('/utilisateurs/@id/role', [BackofficeController::class, 'utilisateurChangerRole']);
     }, [RoleMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);

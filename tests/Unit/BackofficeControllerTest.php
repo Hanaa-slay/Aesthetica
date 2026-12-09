@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Controller\BackofficeController;
+use App\Model\Categories;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
+use App\Utils\Csrf;
+use App\Utils\ProduitImageUploader;
 use flight\Engine;
+use flight\net\Request;
 use flight\Session;
+use flight\util\Collection;
 use PHPUnit\Framework\TestCase;
 
 class BackofficeControllerTest extends TestCase
@@ -29,16 +34,11 @@ class BackofficeControllerTest extends TestCase
             ]);
 
         $session = $this->createMock(Session::class);
-        $session->method('get')->with('user')->willReturn($user);
-
-        $controller = new BackofficeController(
-            $app,
-            $session,
-            $this->createMock(Produit::class),
-            $this->createMock(UtilisateurModel::class)
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
         );
 
-        $controller->dashboard();
+        $this->controller($app, $session)->dashboard();
     }
 
     public function testProduitsRendersProductList(): void
@@ -59,24 +59,47 @@ class BackofficeControllerTest extends TestCase
                 'active_nav' => 'produits',
                 'produits' => $produits,
                 'total' => 1,
+                'flash' => null,
             ]);
 
         $session = $this->createMock(Session::class);
-        $session->method('get')->with('user')->willReturn($user);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
 
         $produitModel = $this->createMock(Produit::class);
         $produitModel->expects($this->once())
             ->method('getAllWithDetails')
             ->willReturn($produits);
 
-        $controller = new BackofficeController(
-            $app,
-            $session,
-            $produitModel,
-            $this->createMock(UtilisateurModel::class)
-        );
+        $this->controller($app, $session, $produitModel)->produits();
+    }
 
-        $controller->produits();
+    public function testProduitsShowsAndConsumesFlashMessage(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $flash = ['type' => 'success', 'message' => 'Le produit a été créé.'];
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/produits', $this->callback(
+                static fn (array $data): bool => $data['flash'] === $flash
+            ));
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : ($key === 'flash' ? $flash : null)
+        );
+        $session->expects($this->once())->method('delete')->with('flash');
+
+        $produitModel = $this->createMock(Produit::class);
+        $produitModel->method('getAllWithDetails')->willReturn([]);
+
+        $this->controller($app, $session, $produitModel)->produits();
     }
 
     public function testUtilisateursRendersUserList(): void
@@ -98,23 +121,592 @@ class BackofficeControllerTest extends TestCase
                 'active_nav' => 'utilisateurs',
                 'utilisateurs' => $utilisateurs,
                 'total' => 2,
+                'flash' => null,
             ]);
 
         $session = $this->createMock(Session::class);
-        $session->method('get')->with('user')->willReturn($user);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
 
         $utilisateurModel = $this->createMock(UtilisateurModel::class);
         $utilisateurModel->expects($this->once())
             ->method('getAll')
             ->willReturn($utilisateurs);
 
-        $controller = new BackofficeController(
+        $this->controller($app, $session, null, null, $utilisateurModel)->utilisateurs();
+    }
+
+    public function testUtilisateurChangerRoleUpdatesRoleAsAdmin(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $target = new Collection(['id' => 5, 'nom' => 'Miora Rabe', 'role' => 'client']);
+        $request = $this->request(['csrf_token' => 'valid-token', 'role' => 'gestionnaire']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->never())->method('render');
+        $app->expects($this->once())->method('redirect')->with('/gestion/utilisateurs');
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'success',
+            'message' => 'Le rôle de Miora Rabe a été mis à jour.',
+        ]);
+
+        $utilisateurs = $this->createMock(UtilisateurModel::class);
+        $utilisateurs->method('getById')->with(5)->willReturn($target);
+        $utilisateurs->expects($this->once())->method('updateRole')->with(5, 'gestionnaire')->willReturn(true);
+
+        $this->controller(
             $app,
             $session,
-            $this->createMock(Produit::class),
-            $utilisateurModel
+            null,
+            null,
+            $utilisateurs,
+            $this->validCsrf()
+        )->utilisateurChangerRole('5');
+    }
+
+    public function testUtilisateurChangerRoleIsForbiddenForGestionnaire(): void
+    {
+        $user = ['id' => 2, 'nom' => 'Hery Rakoto', 'role' => 'gestionnaire'];
+        $request = $this->request(['csrf_token' => 'valid-token', 'role' => 'admin']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/utilisateurs');
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'Seul un administrateur peut modifier les rôles.',
+        ]);
+
+        $utilisateurs = $this->createMock(UtilisateurModel::class);
+        $utilisateurs->expects($this->never())->method('getById');
+        $utilisateurs->expects($this->never())->method('updateRole');
+
+        $this->controller(
+            $app,
+            $session,
+            null,
+            null,
+            $utilisateurs,
+            $this->validCsrf()
+        )->utilisateurChangerRole('5');
+    }
+
+    public function testUtilisateurChangerRoleRejectsInvalidRole(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $request = $this->request(['csrf_token' => 'valid-token', 'role' => 'superadmin']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/utilisateurs');
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'Rôle invalide.',
+        ]);
+
+        $utilisateurs = $this->createMock(UtilisateurModel::class);
+        $utilisateurs->expects($this->never())->method('getById');
+        $utilisateurs->expects($this->never())->method('updateRole');
+
+        $this->controller(
+            $app,
+            $session,
+            null,
+            null,
+            $utilisateurs,
+            $this->validCsrf()
+        )->utilisateurChangerRole('5');
+    }
+
+    public function testUtilisateurChangerRoleRejectsOwnRole(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $target = new Collection(['id' => 1, 'nom' => 'Admine', 'role' => 'admin']);
+        $request = $this->request(['csrf_token' => 'valid-token', 'role' => 'client']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/utilisateurs');
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'Vous ne pouvez pas modifier votre propre rôle.',
+        ]);
+
+        $utilisateurs = $this->createMock(UtilisateurModel::class);
+        $utilisateurs->method('getById')->with(1)->willReturn($target);
+        $utilisateurs->expects($this->never())->method('updateRole');
+
+        $this->controller(
+            $app,
+            $session,
+            null,
+            null,
+            $utilisateurs,
+            $this->validCsrf()
+        )->utilisateurChangerRole('1');
+    }
+
+    public function testProduitNouveauRendersEmptyForm(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $categories = [new Collection(['id' => 1, 'nom' => 'Soins du visage'])];
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/produit_form', [
+                'user' => $user,
+                'active_nav' => 'produits',
+                'mode' => 'create',
+                'produit_id' => 0,
+                'form' => [
+                    'nom' => '',
+                    'description' => '',
+                    'id_categorie' => 0,
+                    'prix' => null,
+                    'stock_alerte' => 5,
+                    'actif' => 1,
+                    'image_path' => null,
+                ],
+                'categories' => $categories,
+                'errors' => [],
+            ]);
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
         );
 
-        $controller->utilisateurs();
+        $categoriesModel = $this->createMock(Categories::class);
+        $categoriesModel->method('getAll')->willReturn($categories);
+
+        $this->controller($app, $session, null, $categoriesModel)->produitNouveau();
+    }
+
+    public function testProduitCreerCreatesProductAndRedirects(): void
+    {
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'nom' => 'Sérum vitamine C',
+            'description' => 'Sérum éclat',
+            'id_categorie' => '1',
+            'prix' => '45000',
+            'stock_alerte' => '6',
+            'actif' => '1',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->never())->method('render');
+        $app->expects($this->once())->method('redirect')->with('/gestion/produits');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())
+            ->method('set')
+            ->with('flash', ['type' => 'success', 'message' => 'Le produit a été créé.']);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->expects($this->once())
+            ->method('create')
+            ->with([
+                'nom' => 'Sérum vitamine C',
+                'description' => 'Sérum éclat',
+                'id_categorie' => 1,
+                'prix' => 45000,
+                'stock_alerte' => 6,
+                'actif' => 1,
+                'image_path' => null,
+            ], 45000)
+            ->willReturn(3);
+
+        $categories = $this->createMock(Categories::class);
+        $categories->method('getById')->with(1)->willReturn(new Collection(['id' => 1]));
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            $categories,
+            null,
+            $this->validCsrf()
+        )->produitCreer();
+    }
+
+    public function testProduitCreerRejectsInvalidForm(): void
+    {
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'nom' => '',
+            'id_categorie' => '0',
+            'prix' => '',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->never())->method('redirect');
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/produit_form', $this->callback(
+                static fn (array $data): bool => $data['mode'] === 'create' && count($data['errors']) >= 2
+            ));
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturn(null);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->expects($this->never())->method('create');
+
+        $categories = $this->createMock(Categories::class);
+        $categories->method('getAll')->willReturn([]);
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            $categories,
+            null,
+            $this->validCsrf()
+        )->produitCreer();
+    }
+
+    public function testProduitCreerRejectsInvalidCsrf(): void
+    {
+        $request = $this->request(['csrf_token' => 'bad-token']);
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->never())->method('render');
+        $app->expects($this->once())->method('redirect')->with('/gestion/produits');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'Votre session a expiré. Veuillez réessayer.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->expects($this->never())->method('create');
+
+        $csrf = $this->createMock(Csrf::class);
+        $csrf->method('validate')->with('bad-token')->willReturn(false);
+
+        $this->controller($app, $session, $produits, null, null, $csrf)->produitCreer();
+    }
+
+    public function testProduitModifierRendersFilledForm(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $produit = new Collection([
+            'id' => 4,
+            'nom' => 'Mascara volume',
+            'description' => 'Mascara noir',
+            'id_categorie' => 2,
+            'image_path' => 'uploads/produits/mascara.jpg',
+            'stock_alerte' => 8,
+            'actif' => 1,
+        ]);
+        $categories = [new Collection(['id' => 2, 'nom' => 'Maquillage'])];
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render'])
+            ->getMock();
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/produit_form', [
+                'user' => $user,
+                'active_nav' => 'produits',
+                'mode' => 'edit',
+                'produit_id' => 4,
+                'form' => [
+                    'nom' => 'Mascara volume',
+                    'description' => 'Mascara noir',
+                    'id_categorie' => 2,
+                    'prix' => 22000,
+                    'stock_alerte' => 8,
+                    'actif' => 1,
+                    'image_path' => 'uploads/produits/mascara.jpg',
+                ],
+                'categories' => $categories,
+                'errors' => [],
+            ]);
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(4)->willReturn($produit);
+        $produits->method('getPrixActuel')->with(4)->willReturn(22000);
+
+        $categoriesModel = $this->createMock(Categories::class);
+        $categoriesModel->method('getAll')->willReturn($categories);
+
+        $this->controller($app, $session, $produits, $categoriesModel)->produitModifier('4');
+    }
+
+    public function testProduitMettreAJourUpdatesProduct(): void
+    {
+        $produit = new Collection([
+            'id' => 4,
+            'image_path' => 'uploads/produits/old.jpg',
+        ]);
+
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'nom' => 'Mascara volume intense',
+            'description' => 'Mascara noir waterproof',
+            'id_categorie' => '2',
+            'prix' => '24000',
+            'stock_alerte' => '8',
+            'actif' => '1',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->never())->method('render');
+        $app->expects($this->once())->method('redirect')->with('/gestion/produits');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'success',
+            'message' => 'Le produit a été mis à jour.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(4)->willReturn($produit);
+        $produits->expects($this->once())
+            ->method('update')
+            ->with(4, [
+                'nom' => 'Mascara volume intense',
+                'description' => 'Mascara noir waterproof',
+                'id_categorie' => 2,
+                'prix' => 24000,
+                'stock_alerte' => 8,
+                'actif' => 1,
+                'image_path' => 'uploads/produits/old.jpg',
+            ], 24000);
+
+        $categories = $this->createMock(Categories::class);
+        $categories->method('getById')->with(2)->willReturn(new Collection(['id' => 2]));
+
+        $images = $this->createMock(ProduitImageUploader::class);
+        $images->expects($this->never())->method('store');
+        $images->expects($this->never())->method('delete');
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            $categories,
+            null,
+            $this->validCsrf(),
+            $images
+        )->produitMettreAJour('4');
+    }
+
+    public function testProduitSupprimerDeletesUnusedProduct(): void
+    {
+        $produit = new Collection([
+            'id' => 4,
+            'image_path' => 'uploads/produits/mascara.jpg',
+        ]);
+
+        $request = $this->request(['csrf_token' => 'valid-token']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/produits');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'success',
+            'message' => 'Le produit a été supprimé.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(4)->willReturn($produit);
+        $produits->method('hasDependencies')->with(4)->willReturn(false);
+        $produits->expects($this->once())->method('delete')->with(4);
+        $produits->expects($this->never())->method('setActif');
+
+        $images = $this->createMock(ProduitImageUploader::class);
+        $images->expects($this->once())->method('delete')->with('uploads/produits/mascara.jpg');
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            null,
+            null,
+            $this->validCsrf(),
+            $images
+        )->produitSupprimer('4');
+    }
+
+    public function testProduitSupprimerDeactivatesReferencedProduct(): void
+    {
+        $produit = new Collection([
+            'id' => 4,
+            'image_path' => 'uploads/produits/mascara.jpg',
+        ]);
+
+        $request = $this->request(['csrf_token' => 'valid-token']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/produits');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'info',
+            'message' => 'Ce produit est lié à des commandes ou des mouvements de stock : il a été désactivé.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(4)->willReturn($produit);
+        $produits->method('hasDependencies')->with(4)->willReturn(true);
+        $produits->expects($this->once())->method('setActif')->with(4, false);
+        $produits->expects($this->never())->method('delete');
+
+        $images = $this->createMock(ProduitImageUploader::class);
+        $images->expects($this->never())->method('delete');
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            null,
+            null,
+            $this->validCsrf(),
+            $images
+        )->produitSupprimer('4');
+    }
+
+    public function testProduitReactiverActivatesProduct(): void
+    {
+        $produit = new Collection(['id' => 4]);
+        $request = $this->request(['csrf_token' => 'valid-token']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/produits');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'success',
+            'message' => 'Le produit a été réactivé.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(4)->willReturn($produit);
+        $produits->expects($this->once())->method('setActif')->with(4, true);
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            null,
+            null,
+            $this->validCsrf()
+        )->produitReactiver('4');
+    }
+
+    private function validCsrf(): Csrf
+    {
+        $csrf = $this->createMock(Csrf::class);
+        $csrf->method('validate')->willReturn(true);
+
+        return $csrf;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function request(array $data = []): Request
+    {
+        $request = new Request();
+        $request->data = new Collection($data);
+        $request->files = new Collection([]);
+
+        return $request;
+    }
+
+    private function controller(
+        Engine $app,
+        Session $session,
+        ?Produit $produits = null,
+        ?Categories $categories = null,
+        ?UtilisateurModel $utilisateurs = null,
+        ?Csrf $csrf = null,
+        ?ProduitImageUploader $images = null
+    ): BackofficeController {
+        return new BackofficeController(
+            $app,
+            $session,
+            $produits ?? $this->createMock(Produit::class),
+            $categories ?? $this->createMock(Categories::class),
+            $utilisateurs ?? $this->createMock(UtilisateurModel::class),
+            $csrf ?? $this->createMock(Csrf::class),
+            $images ?? $this->createMock(ProduitImageUploader::class)
+        );
     }
 }
