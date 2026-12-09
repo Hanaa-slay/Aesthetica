@@ -77,13 +77,13 @@ Les chemins `views/`, `models/`, `controllers/`, `middleware/`, `helpers/`, `rou
 
 # 2. Phase 0 (ensemble, avant les sprints)
 
-- [ ] **P1** Créer le dépôt, les branches `main` et `dev`
+- [ok] **P1** Créer le dépôt, les branches `main` et `dev`
   - `.gitignore` (ignorer `vendor/`, `database/*.db`, `public/uploads/*`, logs) · -lien- —
-- [ ] **P2** `composer require flightphp/core`, autoload `classmap` sur `app/` (relancer `composer dump-autoload` après chaque nouvelle classe)
+- [ok] **P2** `composer require flightphp/core`, autoload `classmap` sur `app/` (relancer `composer dump-autoload` après chaque nouvelle classe)
   - `composer.json` · -lien- —
-- [ ] **P3** Créer l'arborescence (voir 1.2)
+- [ok] **P3** Créer l'arborescence (voir 1.2)
   - `app/`, `public/`, `database/` · -lien- —
-- [ ] **P4** Écrire le schéma :
+- [ok] **P4** Écrire le schéma :
   - `commande` : ajouter `id_user` (FK vers `user`)
   - `commande_status` : colonne `id_statut_commande`
   - `produit` : `description`, `image_path`, `actif` (défaut 1), `stock_alerte`
@@ -92,9 +92,9 @@ Les chemins `views/`, `models/`, `controllers/`, `middleware/`, `helpers/`, `rou
   - `login_attempts(email, date)`
   - Index : `prix_produit(id_produit, date)`, `commande(id_user)`, `commande_status(id_commande, date)`
   - `database/schema.sql` · -lien- —
-- [ ] **P5** Données de test : statuts, 1 admin, 1 gestionnaire, 1 client, catégories, produits, prix, stock, commandes fictives (statuts variés, plusieurs mois)
+- [ok] **P5** Données de test : statuts, 1 admin, 1 gestionnaire, 1 client, catégories, produits, prix, stock, commandes fictives (statuts variés, plusieurs mois)
   - `database/seed.sql` · -lien- —
-- [ ] **P6** Connexion PDO
+- [ok] **P6** Connexion PDO
   - `app/config/db.php` · -lien- —
 - [ ] **P7** Décider la règle du chiffre d'affaires : commandes **non annulées** ou seulement **livrées**
   - ce document · -lien- —

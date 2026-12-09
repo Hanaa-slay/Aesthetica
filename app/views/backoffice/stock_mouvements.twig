@@ -1,0 +1,153 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% block title %}Mouvements de stock{% endblock %}
+{% block page_title %}Mouvements de stock{% endblock %}
+{% block page_subtitle %}
+  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+    Historique des entrées et sorties, filtrable par date, catégorie et mot-clé.
+  </span>
+{% endblock %}
+
+{% block header_actions %}
+  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full tabular-nums">{{ total }} mouvement{{ total > 1 ? 's' : '' }}</span>
+  <a href="{{ base_url }}gestion/stock" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+    <span data-design-text-token="label-md">Réapprovisionner</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  {% include 'backoffice/_flash.twig' %}
+
+  <section aria-label="Historique des mouvements de stock" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Journal du stock</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les entrées manuelles et les sorties liées aux commandes.</p>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Plus récent en premier</span>
+    </div>
+
+    <form method="get" action="{{ base_url }}gestion/stock/mouvements" class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-sm items-end">
+      <label class="flex flex-col gap-gutter-xs lg:col-span-2">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Recherche</span>
+        <input type="search" name="recherche" value="{{ filtres.recherche }}" placeholder="Nom du produit ou catégorie…" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Catégorie</span>
+        <select name="categorie" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="0">Toutes</option>
+          {% for categorie in categories %}
+            <option value="{{ categorie.id }}" {{ filtres.categorie == categorie.id ? 'selected' : '' }}>{{ categorie.nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Type</span>
+        <select name="type" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="">Tous</option>
+          <option value="entree" {{ filtres.type == 'entree' ? 'selected' : '' }}>Entrées</option>
+          <option value="sortie" {{ filtres.type == 'sortie' ? 'selected' : '' }}>Sorties</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Du</span>
+        <input type="date" name="date_debut" value="{{ filtres.date_debut }}" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Au</span>
+        <input type="date" name="date_fin" value="{{ filtres.date_fin }}" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <div class="flex items-center gap-gutter-xs lg:col-span-6">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+          <span data-design-text-token="label-md">Filtrer</span>
+        </button>
+        <a href="{{ base_url }}gestion/stock/mouvements" class="inline-flex items-center px-gutter-md py-2 rounded-full text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Date</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Produit</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Catégorie</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Type</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Quantité</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Prix d’achat</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          {% for mouvement in mouvements %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{{ mouvement.date_mouvement|date('d/m/Y H:i') }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">{{ mouvement.produit }}</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#P-{{ mouvement.id_produit }}</span>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">{{ mouvement.categorie }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% if mouvement.type == 'entree' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">south_west</span>
+                    Entrée
+                  </span>
+                {% else %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">north_east</span>
+                    Sortie
+                  </span>
+                {% endif %}
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums {{ mouvement.type == 'entree' ? 'text-success' : 'text-light-error' }}">{{ mouvement.type == 'entree' ? '+' : '−' }}{{ mouvement.quantite }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                {% if mouvement.prix_achat is not null %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ mouvement.prix_achat|number_format(0, ',', ' ') }} Ar</span>
+                {% else %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="px-gutter-lg py-gutter-xl">
+                <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
+                  <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">history</span>
+                  {% if filtres_query is not empty %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun mouvement ne correspond aux filtres</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Élargissez la période ou réinitialisez les filtres.</span>
+                    <a href="{{ base_url }}gestion/stock/mouvements" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                      <span data-design-text-token="label-md">Réinitialiser les filtres</span>
+                    </a>
+                  {% else %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun mouvement enregistré</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les entrées de réapprovisionnement apparaîtront ici.</span>
+                    <a href="{{ base_url }}gestion/stock" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+                      <span data-design-text-token="label-md">Réapprovisionner un produit</span>
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'backoffice/_pagination.twig' %}
+  </section>
+{% endblock %}

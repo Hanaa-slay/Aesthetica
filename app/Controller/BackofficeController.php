@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Categories;
+use App\Model\MouvementStock;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
 use App\Utils\Csrf;
+use App\Utils\Paginator;
 use App\Utils\ProduitImageUploader;
 use flight\Engine;
 use flight\net\UploadedFile;
@@ -27,7 +29,8 @@ class BackofficeController
         private Categories $categories,
         private UtilisateurModel $utilisateurs,
         private Csrf $csrf,
-        private ProduitImageUploader $images
+        private ProduitImageUploader $images,
+        private MouvementStock $mouvements
     ) {
     }
 
@@ -41,13 +44,138 @@ class BackofficeController
 
     public function produits(): void
     {
-        $produits = $this->produits->getAllWithDetails();
+        $filtres = $this->produitFilters();
+        $pagination = new Paginator(
+            $this->produits->countWithDetails($filtres),
+            $this->currentPage(),
+            10
+        );
+        $produits = $this->produits->searchWithDetails(
+            $filtres,
+            $pagination->perPage(),
+            $pagination->offset()
+        );
 
         $this->app->render('backoffice/produits', [
             'user' => $this->currentUser(),
             'active_nav' => 'produits',
+            'breadcrumbs' => [['label' => 'Produits']],
             'produits' => $produits,
-            'total' => count($produits),
+            'total' => $pagination->total(),
+            'pagination' => $pagination,
+            'pagination_path' => 'gestion/produits',
+            'filtres' => $filtres,
+            'filtres_query' => $this->queryString($filtres),
+            'categories' => $this->categories->getAll(),
+            'flash' => $this->pullFlash(),
+        ]);
+    }
+
+    public function stock(): void
+    {
+        $filtres = $this->stockFilters();
+        $pagination = new Paginator(
+            $this->produits->countWithDetails($filtres),
+            $this->currentPage(),
+            12
+        );
+        $produits = $this->produits->searchWithDetails(
+            $filtres,
+            $pagination->perPage(),
+            $pagination->offset()
+        );
+
+        $this->app->render('backoffice/stock', [
+            'user' => $this->currentUser(),
+            'active_nav' => 'stock',
+            'breadcrumbs' => [['label' => 'Réapprovisionnement']],
+            'produits' => $produits,
+            'total' => $pagination->total(),
+            'pagination' => $pagination,
+            'pagination_path' => 'gestion/stock',
+            'filtres' => $filtres,
+            'filtres_query' => $this->queryString($filtres),
+            'retour' => $this->queryString(array_merge($filtres, ['page' => $pagination->page()])),
+            'categories' => $this->categories->getAll(),
+            'flash' => $this->pullFlash(),
+        ]);
+    }
+
+    public function stockEntree(): void
+    {
+        if (!$this->csrfIsValid()) {
+            $this->rejectCsrf('/gestion/stock');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $idProduit = (int) ($data->id_produit ?? 0);
+        $quantite = (int) ($data->quantite ?? 0);
+        $prixAchatBrut = trim((string) ($data->prix_achat ?? ''));
+        $prixAchat = $prixAchatBrut === '' ? null : (int) $prixAchatBrut;
+        $retour = $this->safeRetour((string) ($data->retour ?? ''));
+
+        $produit = $this->produits->getById($idProduit);
+        if ($produit === null) {
+            $this->flash('error', 'Produit introuvable.');
+            $this->app->redirect($this->stockRedirect($retour));
+            return;
+        }
+
+        if ($quantite <= 0) {
+            $this->flash('error', 'La quantité doit être supérieure à zéro.');
+            $this->app->redirect($this->stockRedirect($retour));
+            return;
+        }
+
+        if ($prixAchat !== null && $prixAchat < 0) {
+            $this->flash('error', 'Le prix d’achat doit être un nombre positif.');
+            $this->app->redirect($this->stockRedirect($retour));
+            return;
+        }
+
+        $this->mouvements->addEntree($idProduit, $quantite, $prixAchat);
+
+        $stock = $this->produits->getStock($idProduit);
+        $this->flash('success', sprintf(
+            '+%d unité%s ajoutée%s à « %s ». Stock actuel : %d.',
+            $quantite,
+            $quantite > 1 ? 's' : '',
+            $quantite > 1 ? 's' : '',
+            (string) $produit['nom'],
+            $stock
+        ));
+        $this->app->redirect($this->stockRedirect($retour));
+    }
+
+    public function stockMouvements(): void
+    {
+        $filtres = $this->mouvementFilters();
+        $pagination = new Paginator(
+            $this->mouvements->countWithDetails($filtres),
+            $this->currentPage(),
+            15
+        );
+        $mouvements = $this->mouvements->searchWithDetails(
+            $filtres,
+            $pagination->perPage(),
+            $pagination->offset()
+        );
+
+        $this->app->render('backoffice/stock_mouvements', [
+            'user' => $this->currentUser(),
+            'active_nav' => 'stock',
+            'breadcrumbs' => [
+                ['label' => 'Réapprovisionnement', 'url' => 'gestion/stock'],
+                ['label' => 'Mouvements'],
+            ],
+            'mouvements' => $mouvements,
+            'total' => $pagination->total(),
+            'pagination' => $pagination,
+            'pagination_path' => 'gestion/stock/mouvements',
+            'filtres' => $filtres,
+            'filtres_query' => $this->queryString($filtres),
+            'categories' => $this->categories->getAll(),
             'flash' => $this->pullFlash(),
         ]);
     }
@@ -217,13 +345,29 @@ class BackofficeController
 
     public function utilisateurs(): void
     {
-        $utilisateurs = $this->utilisateurs->getAll();
+        $filtres = $this->utilisateurFilters();
+        $pagination = new Paginator(
+            $this->utilisateurs->countSearch($filtres),
+            $this->currentPage(),
+            10
+        );
+        $utilisateurs = $this->utilisateurs->search(
+            $filtres,
+            $pagination->perPage(),
+            $pagination->offset()
+        );
 
         $this->app->render('backoffice/utilisateurs', [
             'user' => $this->currentUser(),
             'active_nav' => 'utilisateurs',
+            'breadcrumbs' => [['label' => 'Utilisateurs']],
             'utilisateurs' => $utilisateurs,
-            'total' => count($utilisateurs),
+            'total' => $pagination->total(),
+            'pagination' => $pagination,
+            'pagination_path' => 'gestion/utilisateurs',
+            'filtres' => $filtres,
+            'filtres_query' => $this->queryString($filtres),
+            'roles' => UtilisateurModel::ROLES,
             'flash' => $this->pullFlash(),
         ]);
     }
@@ -360,12 +504,134 @@ class BackofficeController
         $this->app->render('backoffice/produit_form', [
             'user' => $this->currentUser(),
             'active_nav' => 'produits',
+            'breadcrumbs' => [
+                ['label' => 'Produits', 'url' => 'gestion/produits'],
+                ['label' => $mode === 'create' ? 'Nouveau produit' : 'Modifier le produit'],
+            ],
             'mode' => $mode,
             'produit_id' => $produitId,
             'form' => $form,
             'categories' => $this->categories->getAll(),
             'errors' => $errors,
         ]);
+    }
+
+    /**
+     * @return array{recherche: string, categorie: int, statut: string}
+     */
+    private function produitFilters(): array
+    {
+        $query = $this->app->request()->query;
+
+        $statut = (string) ($query->statut ?? '');
+        if (!in_array($statut, ['actif', 'inactif'], true)) {
+            $statut = '';
+        }
+
+        return [
+            'recherche' => trim((string) ($query->recherche ?? '')),
+            'categorie' => max(0, (int) ($query->categorie ?? 0)),
+            'statut' => $statut,
+        ];
+    }
+
+    /**
+     * @return array{recherche: string, categorie: int, stock_faible: int}
+     */
+    private function stockFilters(): array
+    {
+        $query = $this->app->request()->query;
+
+        return [
+            'recherche' => trim((string) ($query->recherche ?? '')),
+            'categorie' => max(0, (int) ($query->categorie ?? 0)),
+            'stock_faible' => ((string) ($query->stock_faible ?? '')) === '1' ? 1 : 0,
+        ];
+    }
+
+    /**
+     * @return array{recherche: string, categorie: int, type: string, date_debut: string, date_fin: string}
+     */
+    private function mouvementFilters(): array
+    {
+        $query = $this->app->request()->query;
+
+        $type = (string) ($query->type ?? '');
+        if (!in_array($type, MouvementStock::TYPES, true)) {
+            $type = '';
+        }
+
+        return [
+            'recherche' => trim((string) ($query->recherche ?? '')),
+            'categorie' => max(0, (int) ($query->categorie ?? 0)),
+            'type' => $type,
+            'date_debut' => $this->validDate((string) ($query->date_debut ?? '')),
+            'date_fin' => $this->validDate((string) ($query->date_fin ?? '')),
+        ];
+    }
+
+    /**
+     * @return array{recherche: string, role: string}
+     */
+    private function utilisateurFilters(): array
+    {
+        $query = $this->app->request()->query;
+
+        $role = (string) ($query->role ?? '');
+        if (!in_array($role, UtilisateurModel::ROLES, true)) {
+            $role = '';
+        }
+
+        return [
+            'recherche' => trim((string) ($query->recherche ?? '')),
+            'role' => $role,
+        ];
+    }
+
+    private function currentPage(): int
+    {
+        return max(1, (int) ($this->app->request()->query->page ?? 1));
+    }
+
+    /**
+     * Drop empty filter values and build a query string for pagination links.
+     *
+     * @param array<string, mixed> $filters
+     */
+    private function queryString(array $filters): string
+    {
+        $clean = [];
+        foreach ($filters as $key => $value) {
+            if ($value === '' || $value === 0 || $value === null || $value === false) {
+                continue;
+            }
+            $clean[$key] = $value;
+        }
+
+        return http_build_query($clean);
+    }
+
+    private function validDate(string $value): string
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $matches)) {
+            return '';
+        }
+
+        return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]) ? $value : '';
+    }
+
+    private function safeRetour(string $value): string
+    {
+        if ($value === '' || strlen($value) > 500) {
+            return '';
+        }
+
+        return preg_match('/^[A-Za-z0-9%&=_.\-+]*$/', $value) === 1 ? $value : '';
+    }
+
+    private function stockRedirect(string $retour): string
+    {
+        return $retour === '' ? '/gestion/stock' : '/gestion/stock?' . $retour;
     }
 
     private function uploadedImage(): ?UploadedFile

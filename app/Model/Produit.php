@@ -9,6 +9,22 @@ use flight\util\Collection;
 
 class Produit
 {
+    private const DETAILS_SELECT = "SELECT p.id, p.nom, p.description, p.image_path, p.actif, p.stock_alerte,
+                c.nom AS categorie,
+                (SELECT pp.prix
+                   FROM prix_produit pp
+                  WHERE pp.id_produit = p.id
+                  ORDER BY pp.date_prix_produit DESC, pp.id DESC
+                  LIMIT 1) AS prix,
+                COALESCE((SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+                            FROM mouvement_stock m
+                           WHERE m.id_produit = p.id), 0) AS stock
+           FROM produit p
+           INNER JOIN categorie c ON c.id = p.id_categorie";
+
+    private const DETAILS_FROM = " FROM produit p
+           INNER JOIN categorie c ON c.id = p.id_categorie";
+
     public function __construct(private SimplePdo $db) {}
 
     /**
@@ -25,27 +41,49 @@ class Produit
     }
 
     /**
-     * Produits with their category, current price and current stock.
+     * Every product with its category, current price and current stock.
      *
      * @return array<int, array<string, mixed>|Collection>
      */
     public function getAllWithDetails(): array
     {
-        return $this->db->fetchAll(
-            "SELECT p.id, p.nom, p.description, p.image_path, p.actif, p.stock_alerte,
-                    c.nom AS categorie,
-                    (SELECT pp.prix
-                       FROM prix_produit pp
-                      WHERE pp.id_produit = p.id
-                      ORDER BY pp.date_prix_produit DESC, pp.id DESC
-                      LIMIT 1) AS prix,
-                    COALESCE((SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
-                                FROM mouvement_stock m
-                               WHERE m.id_produit = p.id), 0) AS stock
-               FROM produit p
-               INNER JOIN categorie c ON c.id = p.id_categorie
-              ORDER BY p.nom"
-        );
+        return $this->searchWithDetails([], 100000, 0);
+    }
+
+    /**
+     * Filtered and paginated product list with category, current price and stock.
+     *
+     * Supported filters: recherche, categorie, statut (actif|inactif),
+     * stock_faible (truthy to keep rows at or below the alert threshold).
+     *
+     * @param array<string, mixed> $filters
+     * @return array<int, array<string, mixed>|Collection>
+     */
+    public function searchWithDetails(array $filters = [], int $limit = 20, int $offset = 0): array
+    {
+        $limit = max(0, $limit);
+        $offset = max(0, $offset);
+
+        $sql = self::DETAILS_SELECT
+            . $this->detailsWhere($filters)
+            . ' ORDER BY p.nom'
+            . ' LIMIT ' . $limit . ' OFFSET ' . $offset;
+
+        return $this->db->fetchAll($sql, $this->detailsParams($filters));
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     */
+    public function countWithDetails(array $filters = []): int
+    {
+        $sql = 'SELECT COUNT(*) AS total'
+            . self::DETAILS_FROM
+            . $this->detailsWhere($filters);
+
+        $row = $this->db->fetchRow($sql, $this->detailsParams($filters));
+
+        return $row === null ? 0 : (int) $row['total'];
     }
 
     /**
@@ -62,6 +100,21 @@ class Produit
         );
 
         return $row === null ? null : (int) $row['prix'];
+    }
+
+    /**
+     * Current stock: sum of entries minus exits.
+     */
+    public function getStock(int $id): int
+    {
+        $row = $this->db->fetchRow(
+            "SELECT COALESCE(SUM(CASE WHEN type = 'entree' THEN quantite ELSE -quantite END), 0) AS stock
+               FROM mouvement_stock
+              WHERE id_produit = ?",
+            [$id]
+        );
+
+        return $row === null ? 0 : (int) $row['stock'];
     }
 
     /**
@@ -156,5 +209,62 @@ class Produit
             $this->db->runQuery('DELETE FROM prix_produit WHERE id_produit = ?', [$id]);
             $this->db->runQuery('DELETE FROM produit WHERE id = ?', [$id]);
         });
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     */
+    private function detailsWhere(array $filters): string
+    {
+        $conditions = [];
+
+        $recherche = isset($filters['recherche']) ? trim((string) $filters['recherche']) : '';
+        if ($recherche !== '') {
+            $conditions[] = '(p.nom LIKE ? OR p.description LIKE ? OR c.nom LIKE ?)';
+        }
+
+        $categorie = isset($filters['categorie']) ? (int) $filters['categorie'] : 0;
+        if ($categorie > 0) {
+            $conditions[] = 'p.id_categorie = ?';
+        }
+
+        $statut = isset($filters['statut']) ? (string) $filters['statut'] : '';
+        if ($statut === 'actif') {
+            $conditions[] = 'p.actif = 1';
+        } elseif ($statut === 'inactif') {
+            $conditions[] = 'p.actif = 0';
+        }
+
+        if (!empty($filters['stock_faible'])) {
+            $conditions[] = "COALESCE((SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+                                          FROM mouvement_stock m
+                                         WHERE m.id_produit = p.id), 0) <= p.stock_alerte";
+        }
+
+        return $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+    }
+
+    /**
+     * @param array<string, mixed> $filters
+     * @return array<int, mixed>
+     */
+    private function detailsParams(array $filters): array
+    {
+        $params = [];
+
+        $recherche = isset($filters['recherche']) ? trim((string) $filters['recherche']) : '';
+        if ($recherche !== '') {
+            $like = '%' . $recherche . '%';
+            $params[] = $like;
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $categorie = isset($filters['categorie']) ? (int) $filters['categorie'] : 0;
+        if ($categorie > 0) {
+            $params[] = $categorie;
+        }
+
+        return $params;
     }
 }

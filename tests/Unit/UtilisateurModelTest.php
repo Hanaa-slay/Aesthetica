@@ -55,4 +55,33 @@ class UtilisateurModelTest extends TestCase
         $this->assertInstanceOf(Collection::class, $utilisateur);
         $this->assertSame('client', $utilisateur['role']);
     }
+
+    public function testSearchFiltersByKeywordAndRole(): void
+    {
+        $model = new UtilisateurModel($this->createDatabase());
+
+        $byName = $model->search(['recherche' => 'Miora']);
+        $this->assertCount(1, $byName);
+        $this->assertSame('Miora Rabe', $byName[0]['nom']);
+
+        $byEmail = $model->search(['recherche' => 'admin@aesthetica.mg']);
+        $this->assertCount(1, $byEmail);
+
+        $byRole = $model->search(['role' => 'client']);
+        $this->assertCount(1, $byRole);
+        $this->assertSame('client', $byRole[0]['role']);
+
+        $this->assertSame(1, $model->countSearch(['role' => 'admin']));
+        $this->assertSame(0, $model->countSearch(['recherche' => 'introuvable']));
+    }
+
+    public function testSearchPaginates(): void
+    {
+        $model = new UtilisateurModel($this->createDatabase());
+
+        $page = $model->search([], 1, 1);
+        $this->assertCount(1, $page);
+        $this->assertSame('Miora Rabe', $page[0]['nom']);
+        $this->assertSame(2, $model->countSearch());
+    }
 }

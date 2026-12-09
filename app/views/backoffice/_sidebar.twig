@@ -26,6 +26,10 @@
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
         <span data-design-text-token="label-lg" class="font-body text-label-lg">Liste des produits</span>
       </a>
+      <a href="{{ base_url }}gestion/stock" {% if current == 'stock' %}aria-current="page"{% endif %} class="{{ current == 'stock' ? navActive : navIdle }}">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Réapprovisionnement</span>
+      </a>
       <a href="{{ base_url }}gestion/utilisateurs" {% if current == 'utilisateurs' %}aria-current="page"{% endif %} class="{{ current == 'utilisateurs' ? navActive : navIdle }}">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
         <span data-design-text-token="label-lg" class="font-body text-label-lg">Liste des utilisateurs</span>

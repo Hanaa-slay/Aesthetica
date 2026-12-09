@@ -238,4 +238,39 @@ class ProduitTest extends TestCase
         $this->assertInstanceOf(Collection::class, $prix);
         $this->assertSame(0, (int) $prix['total']);
     }
+
+    public function testGetStockSumsEntriesAndExits(): void
+    {
+        $produit = new Produit($this->createDatabase());
+
+        $this->assertSame(7, $produit->getStock(1));
+        $this->assertSame(0, $produit->getStock(2));
+    }
+
+    public function testSearchWithDetailsFiltersByKeywordCategoryAndStatus(): void
+    {
+        $produit = new Produit($this->createDatabase());
+
+        $this->assertCount(1, $produit->searchWithDetails(['recherche' => 'hydratante']));
+        $this->assertCount(2, $produit->searchWithDetails(['recherche' => 'soins']));
+        $this->assertCount(2, $produit->searchWithDetails(['categorie' => 1]));
+        $this->assertCount(1, $produit->searchWithDetails(['statut' => 'inactif']));
+        $this->assertCount(0, $produit->searchWithDetails(['recherche' => 'introuvable']));
+    }
+
+    public function testSearchWithDetailsFiltersLowStockAndPaginates(): void
+    {
+        $produit = new Produit($this->createDatabase());
+
+        // Product 2 has stock 0 and threshold 0; product 1 has 7 > 5.
+        $lowStock = $produit->searchWithDetails(['stock_faible' => 1]);
+        $this->assertCount(1, $lowStock);
+        $this->assertSame('Produit retiré', $lowStock[0]['nom']);
+        $this->assertSame(1, $produit->countWithDetails(['stock_faible' => 1]));
+
+        $page = $produit->searchWithDetails([], 1, 1);
+        $this->assertCount(1, $page);
+        $this->assertSame('Produit retiré', $page[0]['nom']);
+        $this->assertSame(2, $produit->countWithDetails());
+    }
 }

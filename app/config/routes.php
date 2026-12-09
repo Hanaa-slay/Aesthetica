@@ -35,6 +35,9 @@ $router->group('', function (Router $router) {
         $router->post('/produits/@id', [BackofficeController::class, 'produitMettreAJour']);
         $router->post('/produits/@id/supprimer', [BackofficeController::class, 'produitSupprimer']);
         $router->post('/produits/@id/reactiver', [BackofficeController::class, 'produitReactiver']);
+        $router->get('/stock', [BackofficeController::class, 'stock']);
+        $router->post('/stock', [BackofficeController::class, 'stockEntree']);
+        $router->get('/stock/mouvements', [BackofficeController::class, 'stockMouvements']);
         $router->get('/utilisateurs', [BackofficeController::class, 'utilisateurs']);
         $router->post('/utilisateurs/@id/role', [BackofficeController::class, 'utilisateurChangerRole']);
     }, [RoleMiddleware::class]);

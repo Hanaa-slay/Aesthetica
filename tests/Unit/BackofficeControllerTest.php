@@ -6,9 +6,11 @@ namespace Tests\Unit;
 
 use App\Controller\BackofficeController;
 use App\Model\Categories;
+use App\Model\MouvementStock;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
 use App\Utils\Csrf;
+use App\Utils\Paginator;
 use App\Utils\ProduitImageUploader;
 use flight\Engine;
 use flight\net\Request;
@@ -47,20 +49,27 @@ class BackofficeControllerTest extends TestCase
         $produits = [
             ['id' => 1, 'nom' => 'Crème aloe vera', 'categorie' => 'Soins du visage', 'prix' => 28000, 'stock' => 12],
         ];
+        $categories = [new Collection(['id' => 1, 'nom' => 'Soins du visage'])];
 
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
-            ->addMethods(['render'])
+            ->addMethods(['render', 'request'])
             ->getMock();
+        $app->method('request')->willReturn($this->request());
         $app->expects($this->once())
             ->method('render')
-            ->with('backoffice/produits', [
-                'user' => $user,
-                'active_nav' => 'produits',
-                'produits' => $produits,
-                'total' => 1,
-                'flash' => null,
-            ]);
+            ->with('backoffice/produits', $this->callback(
+                static function (array $data) use ($user, $produits, $categories): bool {
+                    return $data['user'] === $user
+                        && $data['active_nav'] === 'produits'
+                        && $data['produits'] === $produits
+                        && $data['total'] === 1
+                        && $data['pagination'] instanceof Paginator
+                        && $data['pagination']->page() === 1
+                        && $data['categories'] === $categories
+                        && $data['flash'] === null;
+                }
+            ));
 
         $session = $this->createMock(Session::class);
         $session->method('get')->willReturnCallback(
@@ -69,8 +78,62 @@ class BackofficeControllerTest extends TestCase
 
         $produitModel = $this->createMock(Produit::class);
         $produitModel->expects($this->once())
-            ->method('getAllWithDetails')
+            ->method('countWithDetails')
+            ->willReturn(1);
+        $produitModel->expects($this->once())
+            ->method('searchWithDetails')
             ->willReturn($produits);
+
+        $categoriesModel = $this->createMock(Categories::class);
+        $categoriesModel->method('getAll')->willReturn($categories);
+
+        $this->controller($app, $session, $produitModel, $categoriesModel)->produits();
+    }
+
+    public function testProduitsAppliesSearchFiltersAndPagination(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $query = [
+            'recherche' => 'crème',
+            'categorie' => '2',
+            'statut' => 'actif',
+            'page' => '2',
+        ];
+        $filtres = ['recherche' => 'crème', 'categorie' => 2, 'statut' => 'actif'];
+
+        $request = $this->request([], $query);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/produits', $this->callback(
+                static function (array $data) use ($filtres): bool {
+                    return $data['filtres'] === $filtres
+                        && $data['filtres_query'] === 'recherche=cr%C3%A8me&categorie=2&statut=actif'
+                        && $data['pagination'] instanceof Paginator
+                        && $data['pagination']->page() === 2
+                        && $data['pagination']->offset() === 10;
+                }
+            ));
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+
+        $produitModel = $this->createMock(Produit::class);
+        $produitModel->expects($this->once())
+            ->method('countWithDetails')
+            ->with($filtres)
+            ->willReturn(15);
+        $produitModel->expects($this->once())
+            ->method('searchWithDetails')
+            ->with($filtres, 10, 10)
+            ->willReturn([]);
 
         $this->controller($app, $session, $produitModel)->produits();
     }
@@ -82,8 +145,9 @@ class BackofficeControllerTest extends TestCase
 
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
-            ->addMethods(['render'])
+            ->addMethods(['render', 'request'])
             ->getMock();
+        $app->method('request')->willReturn($this->request());
         $app->expects($this->once())
             ->method('render')
             ->with('backoffice/produits', $this->callback(
@@ -97,7 +161,8 @@ class BackofficeControllerTest extends TestCase
         $session->expects($this->once())->method('delete')->with('flash');
 
         $produitModel = $this->createMock(Produit::class);
-        $produitModel->method('getAllWithDetails')->willReturn([]);
+        $produitModel->method('countWithDetails')->willReturn(0);
+        $produitModel->method('searchWithDetails')->willReturn([]);
 
         $this->controller($app, $session, $produitModel)->produits();
     }
@@ -112,17 +177,22 @@ class BackofficeControllerTest extends TestCase
 
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
-            ->addMethods(['render'])
+            ->addMethods(['render', 'request'])
             ->getMock();
+        $app->method('request')->willReturn($this->request());
         $app->expects($this->once())
             ->method('render')
-            ->with('backoffice/utilisateurs', [
-                'user' => $user,
-                'active_nav' => 'utilisateurs',
-                'utilisateurs' => $utilisateurs,
-                'total' => 2,
-                'flash' => null,
-            ]);
+            ->with('backoffice/utilisateurs', $this->callback(
+                static function (array $data) use ($user, $utilisateurs): bool {
+                    return $data['user'] === $user
+                        && $data['active_nav'] === 'utilisateurs'
+                        && $data['utilisateurs'] === $utilisateurs
+                        && $data['total'] === 2
+                        && $data['pagination'] instanceof Paginator
+                        && $data['roles'] === UtilisateurModel::ROLES
+                        && $data['flash'] === null;
+                }
+            ));
 
         $session = $this->createMock(Session::class);
         $session->method('get')->willReturnCallback(
@@ -131,7 +201,10 @@ class BackofficeControllerTest extends TestCase
 
         $utilisateurModel = $this->createMock(UtilisateurModel::class);
         $utilisateurModel->expects($this->once())
-            ->method('getAll')
+            ->method('countSearch')
+            ->willReturn(2);
+        $utilisateurModel->expects($this->once())
+            ->method('search')
             ->willReturn($utilisateurs);
 
         $this->controller($app, $session, null, null, $utilisateurModel)->utilisateurs();
@@ -294,6 +367,10 @@ class BackofficeControllerTest extends TestCase
             ->with('backoffice/produit_form', [
                 'user' => $user,
                 'active_nav' => 'produits',
+                'breadcrumbs' => [
+                    ['label' => 'Produits', 'url' => 'gestion/produits'],
+                    ['label' => 'Nouveau produit'],
+                ],
                 'mode' => 'create',
                 'produit_id' => 0,
                 'form' => [
@@ -461,6 +538,10 @@ class BackofficeControllerTest extends TestCase
             ->with('backoffice/produit_form', [
                 'user' => $user,
                 'active_nav' => 'produits',
+                'breadcrumbs' => [
+                    ['label' => 'Produits', 'url' => 'gestion/produits'],
+                    ['label' => 'Modifier le produit'],
+                ],
                 'mode' => 'edit',
                 'produit_id' => 4,
                 'form' => [
@@ -670,6 +751,239 @@ class BackofficeControllerTest extends TestCase
         )->produitReactiver('4');
     }
 
+    public function testStockRendersReplenishmentPage(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $produits = [
+            ['id' => 1, 'nom' => 'Crème hydratante', 'categorie' => 'Soins du visage', 'stock' => 7, 'stock_alerte' => 5],
+        ];
+        $categories = [new Collection(['id' => 1, 'nom' => 'Soins du visage'])];
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($this->request());
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/stock', $this->callback(
+                static function (array $data) use ($user, $produits): bool {
+                    return $data['user'] === $user
+                        && $data['active_nav'] === 'stock'
+                        && $data['produits'] === $produits
+                        && $data['total'] === 1
+                        && $data['pagination'] instanceof Paginator
+                        && $data['pagination_path'] === 'gestion/stock'
+                        && $data['flash'] === null;
+                }
+            ));
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+
+        $produitModel = $this->createMock(Produit::class);
+        $produitModel->expects($this->once())->method('countWithDetails')->willReturn(1);
+        $produitModel->expects($this->once())->method('searchWithDetails')->willReturn($produits);
+
+        $categoriesModel = $this->createMock(Categories::class);
+        $categoriesModel->method('getAll')->willReturn($categories);
+
+        $this->controller($app, $session, $produitModel, $categoriesModel)->stock();
+    }
+
+    public function testStockEntreeRecordsMovementAndRedirects(): void
+    {
+        $produit = new Collection(['id' => 1, 'nom' => 'Crème hydratante']);
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'id_produit' => '1',
+            'quantite' => '5',
+            'prix_achat' => '12000',
+            'retour' => 'recherche=cr%C3%A8me&page=2',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->never())->method('render');
+        $app->expects($this->once())
+            ->method('redirect')
+            ->with('/gestion/stock?recherche=cr%C3%A8me&page=2');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'success',
+            'message' => '+5 unités ajoutées à « Crème hydratante ». Stock actuel : 17.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(1)->willReturn($produit);
+        $produits->method('getStock')->with(1)->willReturn(17);
+
+        $mouvements = $this->createMock(MouvementStock::class);
+        $mouvements->expects($this->once())
+            ->method('addEntree')
+            ->with(1, 5, 12000);
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            null,
+            null,
+            $this->validCsrf(),
+            null,
+            $mouvements
+        )->stockEntree();
+    }
+
+    public function testStockEntreeRejectsInvalidQuantity(): void
+    {
+        $produit = new Collection(['id' => 1, 'nom' => 'Crème hydratante']);
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'id_produit' => '1',
+            'quantite' => '0',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/stock');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'La quantité doit être supérieure à zéro.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(1)->willReturn($produit);
+
+        $mouvements = $this->createMock(MouvementStock::class);
+        $mouvements->expects($this->never())->method('addEntree');
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            null,
+            null,
+            $this->validCsrf(),
+            null,
+            $mouvements
+        )->stockEntree();
+    }
+
+    public function testStockEntreeRejectsInvalidCsrf(): void
+    {
+        $request = $this->request(['csrf_token' => 'bad-token']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/stock');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'Votre session a expiré. Veuillez réessayer.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->expects($this->never())->method('getById');
+
+        $mouvements = $this->createMock(MouvementStock::class);
+        $mouvements->expects($this->never())->method('addEntree');
+
+        $csrf = $this->createMock(Csrf::class);
+        $csrf->method('validate')->with('bad-token')->willReturn(false);
+
+        $this->controller($app, $session, $produits, null, null, $csrf, null, $mouvements)->stockEntree();
+    }
+
+    public function testStockMouvementsRendersHistory(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
+        $query = ['type' => 'entree', 'categorie' => '1', 'date_debut' => '2026-12-01'];
+        $filtres = [
+            'recherche' => '',
+            'categorie' => 1,
+            'type' => 'entree',
+            'date_debut' => '2026-12-01',
+            'date_fin' => '',
+        ];
+        $mouvements = [
+            [
+                'id' => 4,
+                'id_produit' => 1,
+                'produit' => 'Crème hydratante',
+                'categorie' => 'Soins du visage',
+                'type' => 'entree',
+                'quantite' => 5,
+                'prix_achat' => 12000,
+                'date_mouvement' => '2026-12-08 10:00:00',
+            ],
+        ];
+        $categories = [new Collection(['id' => 1, 'nom' => 'Soins du visage'])];
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($this->request([], $query));
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/stock_mouvements', $this->callback(
+                static function (array $data) use ($user, $mouvements, $filtres): bool {
+                    return $data['user'] === $user
+                        && $data['active_nav'] === 'stock'
+                        && $data['mouvements'] === $mouvements
+                        && $data['total'] === 1
+                        && $data['filtres'] === $filtres
+                        && $data['pagination'] instanceof Paginator
+                        && $data['flash'] === null;
+                }
+            ));
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+
+        $mouvementsModel = $this->createMock(MouvementStock::class);
+        $mouvementsModel->expects($this->once())
+            ->method('countWithDetails')
+            ->with($filtres)
+            ->willReturn(1);
+        $mouvementsModel->expects($this->once())
+            ->method('searchWithDetails')
+            ->with($filtres, 15, 0)
+            ->willReturn($mouvements);
+
+        $categoriesModel = $this->createMock(Categories::class);
+        $categoriesModel->method('getAll')->willReturn($categories);
+
+        $this->controller(
+            $app,
+            $session,
+            null,
+            $categoriesModel,
+            null,
+            null,
+            null,
+            $mouvementsModel
+        )->stockMouvements();
+    }
+
     private function validCsrf(): Csrf
     {
         $csrf = $this->createMock(Csrf::class);
@@ -680,12 +994,14 @@ class BackofficeControllerTest extends TestCase
 
     /**
      * @param array<string, mixed> $data
+     * @param array<string, mixed> $query
      */
-    private function request(array $data = []): Request
+    private function request(array $data = [], array $query = []): Request
     {
         $request = new Request();
         $request->data = new Collection($data);
         $request->files = new Collection([]);
+        $request->query = new Collection($query);
 
         return $request;
     }
@@ -697,7 +1013,8 @@ class BackofficeControllerTest extends TestCase
         ?Categories $categories = null,
         ?UtilisateurModel $utilisateurs = null,
         ?Csrf $csrf = null,
-        ?ProduitImageUploader $images = null
+        ?ProduitImageUploader $images = null,
+        ?MouvementStock $mouvements = null
     ): BackofficeController {
         return new BackofficeController(
             $app,
@@ -706,7 +1023,8 @@ class BackofficeControllerTest extends TestCase
             $categories ?? $this->createMock(Categories::class),
             $utilisateurs ?? $this->createMock(UtilisateurModel::class),
             $csrf ?? $this->createMock(Csrf::class),
-            $images ?? $this->createMock(ProduitImageUploader::class)
+            $images ?? $this->createMock(ProduitImageUploader::class),
+            $mouvements ?? $this->createMock(MouvementStock::class)
         );
     }
 }

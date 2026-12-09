@@ -27,6 +27,39 @@
       <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Prix et stock actuels</span>
     </div>
 
+    <form method="get" action="{{ base_url }}gestion/produits" class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/40 flex flex-wrap items-end gap-gutter-sm">
+      <label class="flex flex-col gap-gutter-xs min-w-[200px] flex-1">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Recherche</span>
+        <input type="search" name="recherche" value="{{ filtres.recherche }}" placeholder="Nom, description, catégorie…" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Catégorie</span>
+        <select name="categorie" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="0">Toutes</option>
+          {% for categorie in categories %}
+            <option value="{{ categorie.id }}" {{ filtres.categorie == categorie.id ? 'selected' : '' }}>{{ categorie.nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Statut</span>
+        <select name="statut" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="">Tous</option>
+          <option value="actif" {{ filtres.statut == 'actif' ? 'selected' : '' }}>Actifs</option>
+          <option value="inactif" {{ filtres.statut == 'inactif' ? 'selected' : '' }}>Inactifs</option>
+        </select>
+      </label>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+          <span data-design-text-token="label-md">Filtrer</span>
+        </button>
+        <a href="{{ base_url }}gestion/produits" class="inline-flex items-center px-gutter-md py-2 rounded-full text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
@@ -119,12 +152,21 @@
               <td colspan="6" class="px-gutter-lg py-gutter-xl">
                 <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
                   <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">inventory_2</span>
-                  <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun produit pour le moment</span>
-                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les produits ajoutés apparaîtront dans cette liste.</span>
-                  <a href="{{ base_url }}gestion/produits/nouveau" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-                    <span data-design-text-token="label-md">Créer le premier produit</span>
-                  </a>
+                  {% if filtres_query is not empty %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun produit ne correspond aux filtres</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Essayez une autre recherche ou réinitialisez les filtres.</span>
+                    <a href="{{ base_url }}gestion/produits" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                      <span data-design-text-token="label-md">Réinitialiser les filtres</span>
+                    </a>
+                  {% else %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun produit pour le moment</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les produits ajoutés apparaîtront dans cette liste.</span>
+                    <a href="{{ base_url }}gestion/produits/nouveau" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                      <span data-design-text-token="label-md">Créer le premier produit</span>
+                    </a>
+                  {% endif %}
                 </div>
               </td>
             </tr>
@@ -132,6 +174,8 @@
         </tbody>
       </table>
     </div>
+
+    {% include 'backoffice/_pagination.twig' %}
   </section>
 {% endblock %}
 
