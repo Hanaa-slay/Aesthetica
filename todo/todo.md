@@ -119,13 +119,13 @@ Toute modification ultérieure du schéma demande l'accord des deux, avec `seed.
 
 ### A1. Point d'entrée
 
-- [ ] **A1.1** `session_start()`, cookie `httponly` et `samesite=Lax`
+- [ok] **A1.1** `session_start()`, cookie `httponly` et `samesite=Lax`
   - `public/index.php` · -lien- toutes
-- [ ] **A1.2** Fuseau horaire `date_default_timezone_set('Indian/Antananarivo')`
+- [ok] **A1.2** Fuseau horaire `date_default_timezone_set('Indian/Antananarivo')`
   - `public/index.php` · -lien- toutes
-- [ ] **A1.3** `display_errors=0` en production, erreurs écrites dans un log
+- [ok] **A1.3** `display_errors=0` en production, erreurs écrites dans un log
   - `public/index.php` · -lien- toutes
-- [ ] **A1.4** Chargement automatique des routes, pour que B n'ait jamais à toucher `index.php`
+- [ok] **A1.4** Chargement automatique des routes, pour que B n'ait jamais à toucher `index.php`
   - `public/index.php` · -lien- toutes
 
 ```php
@@ -136,52 +136,52 @@ foreach (glob(__DIR__ . '/../app/routes/*.php') as $fichier) {
 
 ### A2. Helpers communs (B en dépend)
 
-- [ ] **A2.1** `flash()` : stocke en session, affiche une fois, supprime
+- [ok] **A2.1** `flash()` : stocke en session, affiche une fois, supprime
   - `app/helpers/flash.php` · -lien- —
 - [ ] **A2.2** `csrf_field()` et token `bin2hex(random_bytes(32))`
   - `app/helpers/csrf.php` · -lien- —
 - [ ] **A2.3** Vérification CSRF avec `hash_equals` sur toutes les requêtes POST (filtre global `Flight::before('start', ...)`)
   - `app/middleware/CsrfMiddleware.php`, `public/index.php` · -lien- tous les `POST`
-- [ ] **A2.4** `validate()` (requis, longueur, email, nombre positif) et `old()`
+- [ok] **A2.4** `validate()` (requis, longueur, email, nombre positif) et `old()`
   - `app/helpers/validation.php` · -lien- —
-- [ ] **A2.5** `paginate()`, avec conservation de la query string
+- [ok] **A2.5** `paginate()`, avec conservation de la query string
   - `app/helpers/pagination.php` · -lien- —
-- [ ] **A2.6** `e()` pour `htmlspecialchars($x, ENT_QUOTES)`
+- [ok] **A2.6** `e()` pour `htmlspecialchars($x, ENT_QUOTES)`
   - `app/helpers/html.php` · -lien- —
-- [ ] **A2.7** Désactiver le bouton à la soumission (anti double envoi, indicateur de chargement)
+- [ok] **A2.7** Désactiver le bouton à la soumission (anti double envoi, indicateur de chargement)
   - `public/js/form.js` · -lien- tous les formulaires
 
 ### A3. Layout et navigation
 
-- [ ] **A3.1** En-tête et pied de page
+- [ok] **A3.1** En-tête et pied de page
   - `views/layout/header.php`, `views/layout/footer.php`, `public/css/style.css` · -lien- —
-- [ ] **A3.2** Zone de messages flash : icône + texte, bouton de fermeture, pas de disparition avant 5 s
+- [ok] **A3.2** Zone de messages flash : icône + texte, bouton de fermeture, pas de disparition avant 5 s
   - `views/layout/header.php` · -lien- —
-- [ ] **A3.3** Menu visiteur (Produits, Panier, Connexion, Inscription) et client (Produits, Panier, Mes commandes, Mon profil, Déconnexion)
+- [ok] **A3.3** Menu visiteur (Produits, Panier, Connexion, Inscription) et client (Produits, Panier, Mes commandes, Mon profil, Déconnexion)
   - `views/layout/menu.php` · -lien- —
-- [ ] **A3.4** Inclure `menu_gestion.php` (fichier de B) si le rôle est gestionnaire ou admin
+- [ok] **A3.4** Inclure `menu_gestion.php` (fichier de B) si le rôle est gestionnaire ou admin
   - `views/layout/menu.php` · -lien- —
-- [ ] **A3.5** Surligner le lien actif
+- [ok] **A3.5** Surligner le lien actif
   - `views/layout/menu.php` · -lien- —
 
 ### A4. Pages d'erreur
 
-- [ ] **A4.1** Page 404
+- [ok] **A4.1** Page 404
   - `views/erreurs/404.php`, `public/index.php` (`Flight::map('notFound', ...)`) · -lien- URL inconnues
-- [ ] **A4.2** Page 403
+- [ok] **A4.2** Page 403
   - `views/erreurs/403.php` · -lien- accès refusés
-- [ ] **A4.3** Page « Une erreur est survenue » ; capture aussi les `PDOException`, détail dans le log uniquement
+- [ok] **A4.3** Page « Une erreur est survenue » ; capture aussi les `PDOException`, détail dans le log uniquement
   - `views/erreurs/500.php`, `public/index.php` (`Flight::map('error', ...)`) · -lien- toutes
 
 ### A5. Authentification
 
-- [ ] **A5.1** Modèle utilisateur : `find`, `findByEmail`, `creer`
+- [ok] **A5.1** Modèle utilisateur : recherche par id/email et création (`getById`, `getByEmail`, `create`)
   - `models/User.php` · -lien- —
 - [ ] **A5.2** Formulaire d'inscription : nom, email, numéro, mot de passe, confirmation
   - `views/auth/register.php` · -lien- `GET /inscription`
-- [ ] **A5.3** Inscription : valider, vérifier l'email unique, `password_hash`, `role = 'client'` forcé côté serveur
+- [ok] **A5.3** Inscription : valider, vérifier l'email unique, `password_hash`, `role = 'client'` forcé côté serveur
   - `controllers/AuthController.php` (`register`), `routes/a_auth.php` · -lien- `POST /inscription`
-- [ ] **A5.4** Formulaire de connexion
+- [ok] **A5.4** Formulaire de connexion
   - `views/auth/login.php` · -lien- `GET /connexion`
 - [ ] **A5.5** Connexion : `password_verify`, `session_regenerate_id(true)`, conserver le panier
   - `controllers/AuthController.php` (`login`) · -lien- `POST /connexion`
@@ -196,11 +196,11 @@ foreach (glob(__DIR__ . '/../app/routes/*.php') as $fichier) {
 
 ### A6. Autorisation (jalon J1)
 
-- [ ] **A6.1** Rediriger vers `/connexion` si non connecté
+- [ok] **A6.1** Rediriger vers `/login` si non connecté
   - `middleware/AuthMiddleware.php` · -lien- routes protégées
-- [ ] **A6.2** Recharger le rôle depuis la base à chaque requête protégée
+- [ok] **A6.2** Recharger le rôle depuis la base à chaque requête protégée
   - `middleware/AuthMiddleware.php` · -lien- routes protégées
-- [ ] **A6.3** Hiérarchie `client = 1`, `gestionnaire = 2`, `admin = 3` ; 403 si insuffisant
+- [ok] **A6.3** Hiérarchie `client = 1`, `gestionnaire = 2`, `admin = 3` ; 403 si insuffisant
   - `middleware/RoleMiddleware.php` · -lien- `/gestion/*`, `/admin/*`
 
 ```php
@@ -218,83 +218,83 @@ class RoleMiddleware {
 
 ### A7. Accueil et catalogue (après JB1)
 
-- [ ] **A7.1** Accueil : produits récents et accès aux catégories
+- [ok] **A7.1** Accueil : produits récents et accès aux catégories
   - `controllers/HomeController.php`, `views/client/accueil.php`, `routes/a_catalogue.php` · -lien- `GET /`
-- [ ] **A7.2** Grille de cartes : image, nom, prix actuel, bouton « Voir »
+- [ok] **A7.2** Grille de cartes : image, nom, prix actuel, bouton « Voir »
   - `controllers/CatalogueController.php` (`index`), `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.3** Filtres `q`, `categorie`, `prix_min`, `prix_max`, `page`, en forçant `actif = 1`
+- [ok] **A7.3** Filtres `q`, `categorie`, `prix_min`, `prix_max`, `page`, en forçant `actif = 1`
   - `controllers/CatalogueController.php`, `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.4** Pagination conservant les filtres
+- [ok] **A7.4** Pagination conservant les filtres
   - `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.5** Message « Aucun produit ne correspond à votre recherche »
+- [ok] **A7.5** Message « Aucun produit ne correspond à votre recherche »
   - `views/client/produits.php` · -lien- `GET /produits`
-- [ ] **A7.6** Détail : image, nom, description, catégorie, prix, stock disponible
+- [ok] **A7.6** Détail : image, nom, description, catégorie, prix, stock disponible
   - `controllers/CatalogueController.php` (`detail`), `views/client/produit_detail.php` · -lien- `GET /produits/@id`
-- [ ] **A7.7** Produit inexistant ou inactif : 404
+- [ok] **A7.7** Produit inexistant ou inactif : 404
   - `controllers/CatalogueController.php` · -lien- `GET /produits/@id`
-- [ ] **A7.8** Fil d'Ariane (Accueil > Catégorie > Produit) et « Retour aux produits » avec les filtres
+- [ok] **A7.8** Fil d'Ariane (Accueil > Catégorie > Produit) et « Retour aux produits » avec les filtres
   - `views/client/produit_detail.php` · -lien- `GET /produits/@id`
 
 ## Sprint 2 : panier et commandes
 
 ### A8. Panier
 
-- [ ] **A8.1** Page panier avec lignes, sous-totaux, total et état « panier vide »
+- [ok] **A8.1** Page panier avec lignes, sous-totaux, total et état « panier vide »
   - `controllers/PanierController.php`, `views/client/panier.php`, `routes/a_panier.php` · -lien- `GET /panier`
-- [ ] **A8.2** Bouton « Ajouter au panier », quantité limitée au stock
+- [ok] **A8.2** Bouton « Ajouter au panier », quantité limitée au stock
   - `views/client/produit_detail.php` · -lien- `POST /panier/ajouter`
-- [ ] **A8.3** Ajouter : refuser un produit inactif ou une quantité supérieure au stock
+- [ok] **A8.3** Ajouter : refuser un produit inactif ou une quantité supérieure au stock
   - `controllers/PanierController.php` (`ajouter`) · -lien- `POST /panier/ajouter`
-- [ ] **A8.4** Modifier la quantité, avec les mêmes contrôles
+- [ok] **A8.4** Modifier la quantité, avec les mêmes contrôles
   - `controllers/PanierController.php` (`modifier`) · -lien- `POST /panier/modifier`
-- [ ] **A8.5** Retirer une ligne
+- [ok] **A8.5** Retirer une ligne
   - `controllers/PanierController.php` (`retirer`) · -lien- `POST /panier/retirer`
-- [ ] **A8.6** Vider le panier
+- [ok] **A8.6** Vider le panier
   - `controllers/PanierController.php` (`vider`) · -lien- `POST /panier/vider`
 
 ### A9. Paiement factice et création de commande
 
-- [ ] **A9.1** Visiteur : redirection vers `/connexion` en gardant le panier, puis retour au paiement
+- [ok] **A9.1** Visiteur : redirection vers `/login` en gardant le panier, puis retour au paiement
   - `routes/a_panier.php`, `controllers/AuthController.php` · -lien- `GET /panier/valider`
-- [ ] **A9.2** Page de simulation : récapitulatif, mode de paiement, bouton « Payer »
+- [ok] **A9.2** Page de simulation : récapitulatif, mode de paiement, bouton « Payer »
   - `views/client/paiement.php` · -lien- `GET /panier/valider`
-- [ ] **A9.3** `Commande::creer` dans une **transaction PDO** :
+- [ok] **A9.3** `CommandeModel::creer` dans une **transaction PDO** :
   - revérifier le stock et l'état actif de chaque produit
   - insérer `commande`
   - insérer `commande_fille` avec le **prix figé**
   - insérer le statut « commandé »
   - insérer les `mouvement_stock` de type `sortie`
   - `models/Commande.php` · -lien- `POST /panier/valider`
-- [ ] **A9.4** Vider le panier, message de confirmation, redirection vers le détail
+- [ok] **A9.4** Vider le panier, message de confirmation, redirection vers le détail
   - `controllers/PanierController.php` (`valider`) · -lien- `POST /panier/valider`
 
 ### A10. Statuts (jalon J2)
 
-- [ ] **A10.1** `find`, `lignes`, `historiqueStatuts` avec des JOIN, sans requête dans une boucle
+- [ok] **A10.1** `find`, `lignes`, `historiqueStatuts` avec des JOIN, sans requête dans une boucle
   - `models/Commande.php` · -lien- —
-- [ ] **A10.2** `changerStatut` n'autorise que :
+- [ok] **A10.2** `changerStatut` n'autorise que :
   - `commandé → en cours` (gestionnaire ou admin)
   - `commandé → annulé` (client)
   - `en cours → livré` (gestionnaire ou admin)
   - `models/Commande.php` · -lien- —
-- [ ] **A10.3** Chaque changement ajoute une ligne `commande_status` avec date et heure
+- [ok] **A10.3** Chaque changement ajoute une ligne `commande_statut` avec date et heure
   - `models/Commande.php` · -lien- —
-- [ ] **A10.4** Annulation : statut « annulé » + mouvements d'`entree` de compensation, dans une transaction
+- [ok] **A10.4** Annulation : statut « annulé » + mouvements d'`entree` de compensation, dans une transaction
   - `models/Commande.php` · -lien- —
 
 ### A11. Mes commandes
 
-- [ ] **A11.1** Historique : date, total, statut courant, lien détail, filtré sur l'utilisateur connecté
+- [ok] **A11.1** Historique : date, total, statut courant, lien détail, filtré sur l'utilisateur connecté
   - `controllers/CommandeController.php` (`index`), `views/client/commandes.php`, `routes/a_commandes.php` · -lien- `GET /mes-commandes`
-- [ ] **A11.2** Pagination et message si aucune commande
+- [ok] **A11.2** Pagination et message si aucune commande
   - `views/client/commandes.php` · -lien- `GET /mes-commandes`
-- [ ] **A11.3** Détail : produits, quantités, prix figés, sous-totaux, total, historique des statuts, bouton « Retour »
+- [ok] **A11.3** Détail : produits, quantités, prix figés, sous-totaux, total, historique des statuts, bouton « Retour »
   - `controllers/CommandeController.php` (`detail`), `views/client/commande_detail.php` · -lien- `GET /mes-commandes/@id`
-- [ ] **A11.4** Commande inexistante ou appartenant à un autre client : 404
+- [ok] **A11.4** Commande inexistante ou appartenant à un autre client : 404
   - `controllers/CommandeController.php` · -lien- `GET /mes-commandes/@id`
-- [ ] **A11.5** Bouton « Annuler » visible seulement à l'état « commandé »
+- [ok] **A11.5** Bouton « Annuler » visible seulement à l'état « commandé »
   - `views/client/commande_detail.php` · -lien- `GET /mes-commandes/@id`
-- [ ] **A11.6** Annuler : vérifier le propriétaire, appeler `changerStatut` avec le rôle `client`, message
+- [ok] **A11.6** Annuler : vérifier le propriétaire, appeler `changerStatut` avec le rôle `client`, message
   - `controllers/CommandeController.php` (`annuler`) · -lien- `POST /mes-commandes/@id/annuler`
 
 ## Sprint 3 : profil et sécurité

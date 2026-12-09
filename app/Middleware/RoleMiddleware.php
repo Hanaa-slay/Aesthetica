@@ -6,10 +6,11 @@ namespace App\Middleware;
 
 use flight\Engine;
 use flight\Session;
+use App\Utils\PhpView;
 
 class RoleMiddleware
 {
-    private const DEFAULT_ALLOWED_ROLES = ['admin', 'gestionnaire'];
+    private const LEVELS = ['client' => 1, 'gestionnaire' => 2, 'admin' => 3];
 
     public function __construct(
         private Engine $app,
@@ -29,15 +30,15 @@ class RoleMiddleware
             exit;
         }
 
-        $allowedRoles = $params['roles'] ?? self::DEFAULT_ALLOWED_ROLES;
         $role = $user['role'] ?? null;
+        $requiredRole = (string) ($params['role'] ?? 'gestionnaire');
 
         if (
-            !is_array($allowedRoles) ||
             !is_string($role) ||
-            !in_array($role, $allowedRoles, true)
+            (self::LEVELS[$role] ?? 0) < (self::LEVELS[$requiredRole] ?? PHP_INT_MAX)
         ) {
-            $this->app->halt(403, 'Accès interdit');
+            $html = PhpView::render($this->app, 'erreurs/403', ['user' => is_array($user) ? $user : null]);
+            $this->app->halt(403, $html);
         }
     }
 }

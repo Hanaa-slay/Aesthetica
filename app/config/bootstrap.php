@@ -20,6 +20,10 @@ $projectRoot = dirname(__DIR__, 2);
 
 require $projectRoot . $ds . 'vendor' . $ds . 'autoload.php';
 
+foreach (glob(__DIR__ . $ds . '..' . $ds . 'helpers' . $ds . '*.php') ?: [] as $helperFile) {
+    require_once $helperFile;
+}
+
 use App\Utils\Config;
 use App\Utils\Env;
 
@@ -48,6 +52,21 @@ $config = new Config($merged);
 $timezone = (string) $config->get('app.timezone', 'UTC');
 if ($timezone !== '') {
     date_default_timezone_set($timezone);
+}
+
+// Session cookie defaults are set before flightphp/session starts it.
+if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    ]);
+}
+
+if ($config->env() === 'production') {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', $projectRoot . $ds . 'app' . $ds . 'log' . $ds . 'php-error.log');
 }
 
 if (function_exists('mb_internal_encoding') === true) {
@@ -82,6 +101,19 @@ $app->set('app.project_root', $projectRoot);
 require __DIR__ . $ds . 'services.php';
 
 $router = $app->router();
+foreach (glob($projectRoot . $ds . 'app' . $ds . 'routes' . $ds . '*.php') ?: [] as $routeFile) {
+    require $routeFile;
+}
 require __DIR__ . $ds . 'routes.php';
+
+$app->map('notFound', function () use ($app): void {
+    $app->response()->status(404);
+    App\Utils\PhpView::render($app, 'erreurs/404');
+});
+$app->map('error', function (Throwable $exception) use ($app): void {
+    error_log((string) $exception);
+    $app->response()->status(500);
+    App\Utils\PhpView::render($app, 'erreurs/500');
+});
 
 $app->start();
