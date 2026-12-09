@@ -239,62 +239,62 @@ class RoleMiddleware {
 
 ### A8. Panier
 
-- [ ] **A8.1** Page panier avec lignes, sous-totaux, total et état « panier vide »
+- [ok] **A8.1** Page panier avec lignes, sous-totaux, total et état « panier vide »
   - `controllers/PanierController.php`, `views/client/panier.php`, `routes/a_panier.php` · -lien- `GET /panier`
-- [ ] **A8.2** Bouton « Ajouter au panier », quantité limitée au stock
+- [ok] **A8.2** Bouton « Ajouter au panier », quantité limitée au stock
   - `views/client/produit_detail.php` · -lien- `POST /panier/ajouter`
-- [ ] **A8.3** Ajouter : refuser un produit inactif ou une quantité supérieure au stock
+- [ok] **A8.3** Ajouter : refuser un produit inactif ou une quantité supérieure au stock
   - `controllers/PanierController.php` (`ajouter`) · -lien- `POST /panier/ajouter`
-- [ ] **A8.4** Modifier la quantité, avec les mêmes contrôles
+- [ok] **A8.4** Modifier la quantité, avec les mêmes contrôles
   - `controllers/PanierController.php` (`modifier`) · -lien- `POST /panier/modifier`
-- [ ] **A8.5** Retirer une ligne
+- [ok] **A8.5** Retirer une ligne
   - `controllers/PanierController.php` (`retirer`) · -lien- `POST /panier/retirer`
-- [ ] **A8.6** Vider le panier
+- [ok] **A8.6** Vider le panier
   - `controllers/PanierController.php` (`vider`) · -lien- `POST /panier/vider`
 
 ### A9. Paiement factice et création de commande
 
-- [ ] **A9.1** Visiteur : redirection vers `/connexion` en gardant le panier, puis retour au paiement
+- [ok] **A9.1** Visiteur : redirection vers `/login` en gardant le panier, puis retour au paiement
   - `routes/a_panier.php`, `controllers/AuthController.php` · -lien- `GET /panier/valider`
-- [ ] **A9.2** Page de simulation : récapitulatif, mode de paiement, bouton « Payer »
+- [ok] **A9.2** Page de simulation : récapitulatif, mode de paiement, bouton « Payer »
   - `views/client/paiement.php` · -lien- `GET /panier/valider`
-- [ ] **A9.3** `Commande::creer` dans une **transaction PDO** :
+- [ok] **A9.3** `CommandeModel::creer` dans une **transaction PDO** :
   - revérifier le stock et l'état actif de chaque produit
   - insérer `commande`
   - insérer `commande_fille` avec le **prix figé**
   - insérer le statut « commandé »
   - insérer les `mouvement_stock` de type `sortie`
   - `models/Commande.php` · -lien- `POST /panier/valider`
-- [ ] **A9.4** Vider le panier, message de confirmation, redirection vers le détail
+- [ok] **A9.4** Vider le panier, message de confirmation, redirection vers le détail
   - `controllers/PanierController.php` (`valider`) · -lien- `POST /panier/valider`
 
 ### A10. Statuts (jalon J2)
 
-- [ ] **A10.1** `find`, `lignes`, `historiqueStatuts` avec des JOIN, sans requête dans une boucle
+- [ok] **A10.1** `find`, `lignes`, `historiqueStatuts` avec des JOIN, sans requête dans une boucle
   - `models/Commande.php` · -lien- —
-- [ ] **A10.2** `changerStatut` n'autorise que :
+- [ok] **A10.2** `changerStatut` n'autorise que :
   - `commandé → en cours` (gestionnaire ou admin)
   - `commandé → annulé` (client)
   - `en cours → livré` (gestionnaire ou admin)
   - `models/Commande.php` · -lien- —
-- [ ] **A10.3** Chaque changement ajoute une ligne `commande_status` avec date et heure
+- [ok] **A10.3** Chaque changement ajoute une ligne `commande_statut` avec date et heure
   - `models/Commande.php` · -lien- —
-- [ ] **A10.4** Annulation : statut « annulé » + mouvements d'`entree` de compensation, dans une transaction
+- [ok] **A10.4** Annulation : statut « annulé » + mouvements d'`entree` de compensation, dans une transaction
   - `models/Commande.php` · -lien- —
 
 ### A11. Mes commandes
 
-- [ ] **A11.1** Historique : date, total, statut courant, lien détail, filtré sur l'utilisateur connecté
+- [ok] **A11.1** Historique : date, total, statut courant, lien détail, filtré sur l'utilisateur connecté
   - `controllers/CommandeController.php` (`index`), `views/client/commandes.php`, `routes/a_commandes.php` · -lien- `GET /mes-commandes`
-- [ ] **A11.2** Pagination et message si aucune commande
+- [ok] **A11.2** Pagination et message si aucune commande
   - `views/client/commandes.php` · -lien- `GET /mes-commandes`
-- [ ] **A11.3** Détail : produits, quantités, prix figés, sous-totaux, total, historique des statuts, bouton « Retour »
+- [ok] **A11.3** Détail : produits, quantités, prix figés, sous-totaux, total, historique des statuts, bouton « Retour »
   - `controllers/CommandeController.php` (`detail`), `views/client/commande_detail.php` · -lien- `GET /mes-commandes/@id`
-- [ ] **A11.4** Commande inexistante ou appartenant à un autre client : 404
+- [ok] **A11.4** Commande inexistante ou appartenant à un autre client : 404
   - `controllers/CommandeController.php` · -lien- `GET /mes-commandes/@id`
-- [ ] **A11.5** Bouton « Annuler » visible seulement à l'état « commandé »
+- [ok] **A11.5** Bouton « Annuler » visible seulement à l'état « commandé »
   - `views/client/commande_detail.php` · -lien- `GET /mes-commandes/@id`
-- [ ] **A11.6** Annuler : vérifier le propriétaire, appeler `changerStatut` avec le rôle `client`, message
+- [ok] **A11.6** Annuler : vérifier le propriétaire, appeler `changerStatut` avec le rôle `client`, message
   - `controllers/CommandeController.php` (`annuler`) · -lien- `POST /mes-commandes/@id/annuler`
 
 ## Sprint 3 : profil et sécurité

@@ -36,7 +36,13 @@ class CatalogueModel
         if ($max !== '' && is_numeric($max)) { $where .= ' AND price.prix <= ?'; $params[] = (float) $max; }
         $base = ' FROM produit p JOIN categorie c ON c.id = p.id_categorie LEFT JOIN prix_produit price ON price.id = (SELECT pp.id FROM prix_produit pp WHERE pp.id_produit = p.id AND pp.date_prix_produit <= ? ORDER BY pp.date_prix_produit DESC, pp.id DESC LIMIT 1) WHERE ' . $where;
         $total = (int) $this->db->fetchField('SELECT COUNT(DISTINCT p.id)' . $base, $params);
-        $items = $this->db->fetchAll('SELECT p.*, c.nom AS categorie, price.prix AS prix_actuel' . $base . ' ORDER BY p.id DESC LIMIT ? OFFSET ?', array_merge($params, [$perPage, $offset]));
+        $items = $this->db->fetchAll(
+            'SELECT p.*, c.nom AS categorie, price.prix AS prix_actuel,
+                    (SELECT COALESCE(SUM(CASE type WHEN \'sortie\' THEN -quantite ELSE quantite END), 0)
+                     FROM mouvement_stock WHERE id_produit = p.id) AS stock' . $base .
+            ' ORDER BY p.id DESC LIMIT ? OFFSET ?',
+            array_merge($params, [$perPage, $offset])
+        );
         return ['items' => $items, 'total' => $total];
     }
 
