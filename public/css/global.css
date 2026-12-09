@@ -1073,6 +1073,10 @@ input:where([type='file']):focus {
   overflow: hidden;
 }
 
+.overflow-hidden {
+  overflow: hidden;
+}
+
 .text-balance {
   text-wrap: balance;
 }
