@@ -1,0 +1,85 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% block title %}Liste des utilisateurs{% endblock %}
+{% block page_title %}Liste des utilisateurs{% endblock %}
+
+{% block header_actions %}
+  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full tabular-nums">{{ total }} compte{{ total > 1 ? 's' : '' }}</span>
+  <a href="{{ base_url }}gestion/produits" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+    <span data-design-text-token="label-md">Liste des produits</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  <section aria-label="Liste des utilisateurs" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Comptes de la boutique</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Clients, gestionnaires et administrateurs inscrits.</p>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Accès selon le rôle</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Utilisateur</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Email</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Téléphone</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Rôle</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          {% for utilisateur in utilisateurs %}
+            {% set nameParts = utilisateur.nom|split(' ') %}
+            {% set initials = (nameParts|first|slice(0, 1)) ~ (nameParts|length > 1 ? (nameParts|last|slice(0, 1)) : '') %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                    <span data-design-text-token="label-md" class="font-body text-label-md">{{ initials|upper }}</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">{{ utilisateur.nom }}</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">#U-{{ utilisateur.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">{{ utilisateur.email }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% if utilisateur.numero %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">{{ utilisateur.numero }}</span>
+                {% else %}
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">—</span>
+                {% endif %}
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% if utilisateur.role == 'admin' %}
+                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-body text-label-md">Administrateur</span>
+                {% elseif utilisateur.role == 'gestionnaire' %}
+                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md">Gestionnaire</span>
+                {% else %}
+                  <span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface font-body text-label-md">Client</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="px-gutter-lg py-gutter-xl">
+                <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
+                  <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">group</span>
+                  <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucun utilisateur pour le moment</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les comptes créés apparaîtront dans cette liste.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

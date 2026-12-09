@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Utils\Config;
 use App\Controller\HomeController;
 use flight\Engine;
 use flight\Session;
@@ -24,14 +23,7 @@ class HomeControllerTest extends TestCase
             ->method('redirect')
             ->with('/produits');
 
-        $config = new Config([
-            'app' => [
-                'env' => 'testing',
-                'debug' => true,
-            ],
-        ]);
-
-        $controller = new HomeController($app, $config, $this->createMock(Session::class));
+        $controller = new HomeController($app, $this->createMock(Session::class));
         $controller->index();
     }
 
@@ -49,14 +41,7 @@ class HomeControllerTest extends TestCase
             ->method('render')
             ->with('produits/liste', ['user' => $user]);
 
-        $config = new Config([
-            'app' => [
-                'env' => 'testing',
-                'debug' => true,
-            ],
-        ]);
-
-        $controller = new HomeController($app, $config, $session);
+        $controller = new HomeController($app, $session);
         $controller->produitsPage();
     }
 }
