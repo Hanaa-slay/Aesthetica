@@ -232,7 +232,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 | Partie client |
-| Membre 2 | Partie Administrattteurs |
+| Membre 2 | Partie Administrateur |
 
 ---
 

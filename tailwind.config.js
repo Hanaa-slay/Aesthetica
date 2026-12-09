@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./app/views/**/*.twig"],
+  content: ["./app/views/**/*.{php,twig}"],
   darkMode: 'class',
   theme: {
     extend: {
