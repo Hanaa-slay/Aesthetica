@@ -40,9 +40,11 @@ class AuthController
         }
 
         $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role']]);
+        $returnTo = $this->session->get('return_after_login');
+        $this->session->delete('return_after_login');
 
         if ($utilisateur['role'] === 'client') {
-            $this->app->redirect('/produits');
+            $this->app->redirect($returnTo === '/panier/valider' ? '/panier/valider' : '/produits');
         } else if ($utilisateur['role'] === 'gestionnaire') {
             $this->app->redirect('/gestion/dashboard');
         } else {
@@ -93,7 +95,9 @@ class AuthController
         }
 
         $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role']]);
-        $this->app->redirect('/produits');
+        $returnTo = $this->session->get('return_after_login');
+        $this->session->delete('return_after_login');
+        $this->app->redirect($returnTo === '/panier/valider' ? '/panier/valider' : '/produits');
     }
 
     public function logout(): void

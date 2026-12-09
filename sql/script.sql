@@ -33,7 +33,7 @@ CREATE TABLE utilisateur (
 
 CREATE TABLE statut_commande (
   id INTEGER PRIMARY KEY,
-  nom TEXT NOT NULL UNIQUE check (nom in 'commandé', 'en cours', 'annulé', 'livré')
+  nom TEXT NOT NULL UNIQUE check (nom IN ('commandé', 'en cours', 'annulé', 'livré'))
 );
 
 CREATE TABLE commande (
@@ -70,15 +70,43 @@ CREATE TABLE mouvement_stock (
 );
 
 
-CREATE INDEX idx_prix ON prix_produit(id_produit, date);
-CREATE INDEX idx_commande_user ON commande(id_user);
-CREATE INDEX idx_statut ON commande_status(id_commande, date);
-CREATE INDEX idx_mvt ON mouvement_stock(id_produit);
-CREATE INDEX idx_fille ON commande_fille(id_commande);
--- statut courant de chaque commande
+-- Index
+CREATE INDEX idx_prix
+ON prix_produit(id_produit, date_prix_produit);
+
+CREATE INDEX idx_commande_user
+ON commande(id_utilisateur);
+
+CREATE INDEX idx_statut
+ON commande_statut(id_commande, date);
+
+CREATE INDEX idx_mvt
+ON mouvement_stock(id_produit);
+
+CREATE INDEX idx_fille
+ON commande_fille(id_commande);
+
+-- Vue : statut courant de chaque commande
 CREATE VIEW v_commande AS
-SELECT c.id, c.id_user, c.date,
-  (SELECT s.nom FROM commande_status cs JOIN statut_commande s ON s.id = cs.id_statut_commande
-    WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) AS statut,
-  (SELECT COALESCE(SUM(qte * prix), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS total
+SELECT
+    c.id,
+    c.id_utilisateur,
+    c.date,
+
+    (
+        SELECT s.nom
+        FROM commande_statut cs
+        JOIN statut_commande s
+            ON s.id = cs.id_statut_commande
+        WHERE cs.id_commande = c.id
+        ORDER BY cs.date DESC, cs.id DESC
+        LIMIT 1
+    ) AS statut,
+
+    (
+        SELECT COALESCE(SUM(qte * prix), 0)
+        FROM commande_fille f
+        WHERE f.id_commande = c.id
+    ) AS total
+
 FROM commande c;

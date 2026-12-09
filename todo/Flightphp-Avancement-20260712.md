@@ -11,6 +11,13 @@
 | ETU 1 (numéro étudiant du membre 1) | ETU004273 |
 | Membre 2 (nom, prénom) | ArsenohThierry |
 | ETU 2 (numéro étudiant du membre 2) | ETU004031 |
+| Contexte choisi (gargote, papeterie, autre) | E-commerce |
+| Nom du projet | Aesthetica |
+| Adresse du dépôt Git | https://github.com/Hanaa-slay/Aesthetica |
+| Membre 1 (nom, prénom) | Hanaa-slay |
+| ETU 1 (numéro étudiant du membre 1) | ETU004273 |
+| Membre 2 (nom, prénom) | ArsenohThierry |
+| ETU 2 (numéro étudiant du membre 2) | ETU004031 |
 | Contexte choisi (gargote, papeterie, autre) | E-Commerce |
 | Nom du projet | Aesthetica |
 | Adresse du dépôt Git | https://github.com/Hanaa-slay/Aesthetica |
@@ -23,6 +30,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
+| 1 | Organisation du binôme | Terminé | 07-12-2026 |
+| 2 | Environnement installé | Terminé | 07-12-2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07-12-2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07-12-2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 07-12-2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 07-12-2026 |
+| 7 | Authentification et rôles | Terminé | 07-12-2026 |
+| 8 | Maquettes et retours visuels | Terminé | 07-12-2026 |
+| 9 | Jalon de fin de séance | Terminé | 07-12-2026 |
 | 1 | Organisation du binôme | Terminé | 07/12/2026 |
 | 2 | Environnement installé | Terminé | 07/12/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
