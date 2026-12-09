@@ -29,11 +29,32 @@ class UtilisateurModel
         return $this->db->fetchRow('SELECT * FROM utilisateur WHERE email = ?', [$email]) ?: null;
     }
 
-    public function create(string $nom, string $email, string $hash, string $role = 'client'): void
+    public function emailUsedByAnotherUser(string $email, int $idUtilisateur): bool
+    {
+        return $this->db->fetchField(
+            'SELECT 1 FROM utilisateur WHERE email = ? AND id <> ?',
+            [$email, $idUtilisateur]
+        ) !== false;
+    }
+
+    public function updateProfile(int $id, string $nom, string $email, ?string $numero): void
     {
         $this->db->runQuery(
-            'INSERT INTO utilisateur (nom, email, mot_de_passe, role) VALUES (?, ?, ?, ?)',
-            [$nom, $email, $hash, $role]
+            'UPDATE utilisateur SET nom = ?, email = ?, numero = ? WHERE id = ?',
+            [$nom, $email, $numero, $id]
+        );
+    }
+
+    public function updatePassword(int $id, string $passwordHash): void
+    {
+        $this->db->runQuery('UPDATE utilisateur SET mot_de_passe = ? WHERE id = ?', [$passwordHash, $id]);
+    }
+
+    public function create(string $nom, string $email, string $hash, string $role = 'client', ?string $numero = null): void
+    {
+        $this->db->runQuery(
+            'INSERT INTO utilisateur (nom, email, mot_de_passe, role, numero) VALUES (?, ?, ?, ?, ?)',
+            [$nom, $email, $hash, $role, $numero]
         );
     }
 }

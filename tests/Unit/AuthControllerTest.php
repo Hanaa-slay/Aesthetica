@@ -20,7 +20,11 @@ class AuthControllerTest extends TestCase
             ->getMock();
         $app->expects($this->once())
             ->method('render')
-            ->with('auth/login', ['mode' => 'register']);
+            ->with('auth/login', $this->callback(static function (array $data): bool {
+                return $data['mode'] === 'register'
+                    && isset($data['csrf'])
+                    && strlen($data['csrf']) === 64;
+            }));
 
         $controller = new AuthController(
             $app,
@@ -46,12 +50,14 @@ class AuthControllerTest extends TestCase
         ]);
         $app->expects($this->once())
             ->method('render')
-            ->with('auth/login', [
-                'mode' => 'register',
-                'error' => 'Champs invalides (mot de passe : 6 caractères minimum)',
-                'nom' => 'Camille Laurent',
-                'email' => 'camille@example.fr',
-            ]);
+            ->with('auth/login', $this->callback(static function (array $data): bool {
+                return $data['mode'] === 'register'
+                    && $data['nom'] === 'Camille Laurent'
+                    && $data['email'] === 'camille@example.fr'
+                    && isset($data['errors']['password'])
+                    && isset($data['errors']['password_confirmation'])
+                    && isset($data['csrf']);
+            }));
 
         $utilisateurs = $this->createMock(UtilisateurModel::class);
         $utilisateurs->expects($this->never())->method('getByEmail');

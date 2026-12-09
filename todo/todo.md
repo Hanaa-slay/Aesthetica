@@ -177,21 +177,21 @@ foreach (glob(__DIR__ . '/../app/routes/*.php') as $fichier) {
 
 - [ok] **A5.1** Modèle utilisateur : recherche par id/email et création (`getById`, `getByEmail`, `create`)
   - `models/User.php` · -lien- —
-- [ ] **A5.2** Formulaire d'inscription : nom, email, numéro, mot de passe, confirmation
+- [ok] **A5.2** Formulaire d'inscription : nom, email, numéro, mot de passe, confirmation
   - `views/auth/register.php` · -lien- `GET /inscription`
 - [ok] **A5.3** Inscription : valider, vérifier l'email unique, `password_hash`, `role = 'client'` forcé côté serveur
   - `controllers/AuthController.php` (`register`), `routes/a_auth.php` · -lien- `POST /inscription`
 - [ok] **A5.4** Formulaire de connexion
   - `views/auth/login.php` · -lien- `GET /connexion`
-- [ ] **A5.5** Connexion : `password_verify`, `session_regenerate_id(true)`, conserver le panier
+- [ok] **A5.5** Connexion : `password_verify`, régénérer l'identifiant de session, conserver le panier
   - `controllers/AuthController.php` (`login`) · -lien- `POST /connexion`
-- [ ] **A5.6** Message d'erreur unique : « Email ou mot de passe incorrect »
+- [ok] **A5.6** Message d'erreur unique : « Email ou mot de passe incorrect »
   - `controllers/AuthController.php` · -lien- `POST /connexion`
 - [ ] **A5.7** Blocage de 5 min après 5 échecs (table `login_attempts`)
   - `controllers/AuthController.php`, `models/User.php` · -lien- `POST /connexion`
-- [ ] **A5.8** Redirection selon le rôle : client vers `/produits`, gestionnaire et admin vers `/gestion/dashboard`
+- [ok] **A5.8** Redirection selon le rôle : client vers `/produits`, gestionnaire et admin vers `/gestion/dashboard`
   - `controllers/AuthController.php` · -lien- `POST /connexion`
-- [ ] **A5.9** Déconnexion : `session_destroy()` et redirection
+- [ok] **A5.9** Déconnexion : invalider la session Flight et rediriger
   - `controllers/AuthController.php` (`logout`) · -lien- `POST /deconnexion`
 
 ### A6. Autorisation (jalon J1)
@@ -301,22 +301,22 @@ class RoleMiddleware {
 
 ### A12. Profil (commun aux 3 rôles)
 
-- [ ] **A12.1** Page avec deux formulaires séparés (infos, mot de passe)
+- [ok] **A12.1** Page avec deux formulaires séparés (infos, mot de passe)
   - `controllers/ProfilController.php`, `views/client/profil.php`, `routes/a_compte.php` · -lien- `GET /mon-compte`
-- [ ] **A12.2** Modifier nom, email, numéro ; email unique hors soi-même ; jamais la colonne `role`
+- [ok] **A12.2** Modifier nom, email, numéro ; email unique hors soi-même ; jamais la colonne `role`
   - `controllers/ProfilController.php`, `models/User.php` · -lien- `POST /mon-compte`
-- [ ] **A12.3** Mot de passe : vérifier l'ancien, hasher le nouveau, `session_regenerate_id(true)`
+- [ok] **A12.3** Mot de passe : vérifier l'ancien, hasher le nouveau, régénérer l'identifiant de session
   - `controllers/ProfilController.php`, `models/User.php` · -lien- `POST /mon-compte/mot-de-passe`
-- [ ] **A12.4** L'id modifié vient de la session, jamais de l'URL ni d'un champ caché
+- [ok] **A12.4** L'id modifié vient de la session, jamais de l'URL ni d'un champ caché
   - `controllers/ProfilController.php` · -lien- `POST /mon-compte*`
 
 ### A13. Finitions
 
-- [ ] **A13.1** Messages après inscription, connexion, panier, commande, annulation, profil
+- [ok] **A13.1** Messages après inscription, connexion, panier, commande, annulation, profil
   - contrôleurs de A · -lien- `POST` de A
-- [ ] **A13.2** Boutons « Enregistrer » et « Annuler » sur ses formulaires, erreurs par champ, champs repeuplés
+- [ok] **A13.2** Boutons « Enregistrer » et « Annuler » sur ses formulaires, erreurs par champ, champs repeuplés
   - `views/auth/`, `views/client/` · -lien- formulaires de A
-- [ ] **A13.3** Revue : CSRF, contrôle d'accès, sorties échappées
+- [ok] **A13.3** Revue : CSRF, contrôle d'accès, sorties échappées
   - `routes/a_*.php`, vues de A · -lien- routes de A
 
 ---
