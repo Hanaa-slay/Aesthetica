@@ -19,7 +19,7 @@ class AuthController
 
     public function loginForm(): void
     {
-        $this->app->render('auth/login', ['mode' => 'login']);
+        $this->renderAuth(['mode' => 'login']);
     }
 
     public function login(): void
@@ -31,17 +31,20 @@ class AuthController
         $utilisateur = $this->utilisateurs->getByEmail($email);
 
         if ($utilisateur === null || !password_verify($password, (string) $utilisateur['mot_de_passe'])) {
-            $this->app->render('auth/login', [
+            $this->renderAuth([
                 'mode' => 'login',
-                'error' => 'Identifiants incorrects. Vérifiez votre email et votre mot de passe.',
+                'error' => 'Email ou mot de passe incorrect',
                 'email' => $email,
             ]);
             return;
         }
 
+        // Keep the anonymous session cart while replacing the session identifier.
+        $this->session->regenerate(true);
         $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role']]);
         $returnTo = $this->session->get('return_after_login');
         $this->session->delete('return_after_login');
+        flash('success', 'Connexion réussie.', $this->session);
 
         if ($utilisateur['role'] === 'client') {
             $this->app->redirect($returnTo === '/panier/valider' ? '/panier/valider' : '/produits');
@@ -54,7 +57,7 @@ class AuthController
 
     public function registerForm(): void
     {
-        $this->app->render('auth/login', ['mode' => 'register']);
+        $this->renderAuth(['mode' => 'register']);
     }
 
     public function register(): void
@@ -63,29 +66,33 @@ class AuthController
         $nom = trim((string) ($d->nom ?? ''));
         $email = trim((string) ($d->email ?? ''));
         $password = (string) ($d->password ?? '');
+        $confirmation = (string) ($d->password_confirmation ?? '');
+        $numero = trim((string) ($d->numero ?? ''));
 
-        $error = null;
-        if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
-            $error = 'Champs invalides (mot de passe : 6 caractères minimum)';
-        } elseif ($this->utilisateurs->getByEmail($email) !== null) {
-            $error = 'Cet email est déjà utilisé';
+        $errors = [];
+        if (strlen($nom) < 2) $errors['nom'] = 'Le nom doit contenir au moins 2 caractères.';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Adresse email invalide.';
+        if (strlen($password) < 6) $errors['password'] = 'Le mot de passe doit contenir au moins 6 caractères.';
+        if ($password !== $confirmation) $errors['password_confirmation'] = 'La confirmation ne correspond pas.';
+        if (strlen($numero) > 30) $errors['numero'] = 'Le numéro ne peut pas dépasser 30 caractères.';
+        if ($errors === [] && $this->utilisateurs->getByEmail($email) !== null) {
+            $errors['email'] = 'Cette adresse email est déjà utilisée.';
         }
 
-        if ($error !== null) {
-            $this->app->render('auth/login', [
+        if ($errors !== []) {
+            $this->renderAuth([
                 'mode' => 'register',
-                'error' => $error,
-                'nom' => $nom,
-                'email' => $email,
+                'errors' => $errors,
+                'nom' => $nom, 'email' => $email, 'numero' => $numero,
             ]);
             return;
         }
 
-        $this->utilisateurs->create($nom, $email, password_hash($password, PASSWORD_DEFAULT));
+        $this->utilisateurs->create($nom, $email, password_hash($password, PASSWORD_DEFAULT), 'client', $numero !== '' ? $numero : null);
 
         $utilisateur = $this->utilisateurs->getByEmail($email);
         if ($utilisateur === null || !password_verify($password, (string) $utilisateur['mot_de_passe'])) {
-            $this->app->render('auth/login', [
+            $this->renderAuth([
                 'mode' => 'register',
                 'error' => 'Une erreur est survenue',
                 'nom' => $nom,
@@ -94,15 +101,37 @@ class AuthController
             return;
         }
 
+        $this->session->regenerate(true);
         $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role']]);
         $returnTo = $this->session->get('return_after_login');
         $this->session->delete('return_after_login');
+        flash('success', 'Compte créé avec succès.', $this->session);
         $this->app->redirect($returnTo === '/panier/valider' ? '/panier/valider' : '/produits');
     }
 
     public function logout(): void
     {
         $this->session->clear();
+        $this->session->regenerate(true);
+        flash('info', 'Vous êtes déconnecté.', $this->session);
         $this->app->redirect('/produits');
+    }
+
+    /** @param array<string, mixed> $data */
+    private function renderAuth(array $data): void
+    {
+        $data['csrf'] = $this->csrfToken();
+        $data['flashMessage'] = flash(null, null, $this->session);
+        $this->app->render('auth/login', $data);
+    }
+
+    private function csrfToken(): string
+    {
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+        return $token;
     }
 }

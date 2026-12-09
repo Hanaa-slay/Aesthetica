@@ -27,6 +27,10 @@
         <!-- Right Auth Form -->
         <div class="lg:col-span-7 w-full max-w-2xl mx-auto p-gutter-lg md:p-section flex flex-col justify-center gap-gutter-lg">
 
+          {% if flashMessage is defined and flashMessage %}
+            <p class="text-light-primary" role="status">{{ flashMessage.message }}</p>
+          {% endif %}
+
           <!-- Mode Switcher -->
           <div class="inline-flex p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant self-start" role="tablist">
             <button type="button" role="tab" aria-selected="true" data-mode="login" class="auth-tab px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md transition-colors duration-state-change">
@@ -55,12 +59,22 @@
             data-register-action="{{ base_url }}register"
             class="flex flex-col gap-gutter-md"
           >
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
             <!-- Name field (only for register) -->
             <div id="register-name-group" class="{{ mode|default('login') == 'register' ? '' : 'hidden' }}">
               <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
                 <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Nom complet</span>
                 <input id="auth-name" type="text" name="nom" value="{{ nom|default('') }}" autocomplete="name" placeholder="Camille Laurent" {% if mode|default('login') == 'register' %}required{% endif %} class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
               </label>
+              {% if errors.nom|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.nom }}</p>{% endif %}
+            </div>
+
+            <div id="register-phone-group" class="{{ mode|default('login') == 'register' ? '' : 'hidden' }}">
+              <label for="auth-phone" class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface">Numéro de téléphone</span>
+                <input id="auth-phone" type="tel" name="numero" value="{{ numero|default('') }}" autocomplete="tel" {% if mode|default('login') == 'register' %}maxlength="30"{% endif %}>
+              </label>
+              {% if errors.numero|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.numero }}</p>{% endif %}
             </div>
 
             <!-- Email -->
@@ -70,6 +84,7 @@
                 <span class="material-symbols-outlined absolute left-3 text-[18px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">mail</span>
                 <input id="auth-email" type="email" name="email" value="{{ email|default('') }}" autocomplete="email" placeholder="camille@exemple.fr" inputmode="email" required class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
               </div>
+              {% if errors.email|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.email }}</p>{% endif %}
             </label>
 
             <!-- Password -->
@@ -85,6 +100,15 @@
                   <span id="toggle-pwd-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
                 </button>
               </div>
+              {% if errors.password|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.password }}</p>{% endif %}
+            </div>
+
+            <div id="register-confirmation-group" class="{{ mode|default('login') == 'register' ? '' : 'hidden' }}">
+              <label for="auth-password-confirmation" class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-label-md text-light-on-surface">Confirmer le mot de passe</span>
+                <input id="auth-password-confirmation" type="password" name="password_confirmation" autocomplete="new-password" {% if mode|default('login') == 'register' %}required minlength="6"{% endif %}>
+              </label>
+              {% if errors.password_confirmation|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.password_confirmation }}</p>{% endif %}
             </div>
 
             {% if error|default('') %}
@@ -95,6 +119,7 @@
             <button id="auth-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
               <span id="auth-submit-label" data-design-text-token="label-lg">Se connecter</span>
             </button>
+            <a href="{{ base_url }}produits" class="text-center">Annuler et retourner aux produits</a>
           </form>
 
           <!-- Divider -->
@@ -128,6 +153,9 @@
       var pwdIcon = document.getElementById('toggle-pwd-icon');
       var authForm = document.getElementById('auth-form');
       var nameInput = document.getElementById('auth-name');
+      var phoneGroup = document.getElementById('register-phone-group');
+      var confirmationGroup = document.getElementById('register-confirmation-group');
+      var confirmationInput = document.getElementById('auth-password-confirmation');
       document.getElementById('toggle-pwd-btn').addEventListener('click', function () {
         var isPwd = pwdInput.type === 'password';
         pwdInput.type = isPwd ? 'text' : 'password';
@@ -143,7 +171,10 @@
       function setAuthMode(isRegister) {
         authForm.action = isRegister ? authForm.dataset.registerAction : authForm.dataset.loginAction;
         nameGroup.classList.toggle('hidden', !isRegister);
+        phoneGroup.classList.toggle('hidden', !isRegister);
+        confirmationGroup.classList.toggle('hidden', !isRegister);
         nameInput.required = isRegister;
+        confirmationInput.required = isRegister;
         pwdInput.autocomplete = isRegister ? 'new-password' : 'current-password';
         pwdInput.minLength = isRegister ? 6 : 0;
         forgotLink.classList.toggle('hidden', isRegister);
@@ -171,6 +202,7 @@
       });
     })();
   </script>
+  <script src="{{ base_url }}js/form.js" defer></script>
 
 
 </body></html>

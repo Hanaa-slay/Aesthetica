@@ -21,7 +21,7 @@ class CommandeController
         $result = $this->commandes->pourUtilisateur((int) $user['id'], $page);
         $pagination = paginate($result['total'], $page, 10);
         PhpView::render($this->app, 'client/commandes', [
-            'user' => $user, 'currentPath' => '/mes-commandes', 'flashMessage' => flash(null, null, $this->session),
+            'user' => $user, 'currentPath' => '/mes-commandes', 'csrf' => $this->csrfToken(), 'flashMessage' => flash(null, null, $this->session),
             'items' => $result['items'], 'total' => $result['total'],
             'page' => $pagination['page'], 'pages' => $pagination['pages'],
         ]);

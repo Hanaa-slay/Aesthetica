@@ -37,7 +37,15 @@ class RoleMiddleware
             !is_string($role) ||
             (self::LEVELS[$role] ?? 0) < (self::LEVELS[$requiredRole] ?? PHP_INT_MAX)
         ) {
-            $html = PhpView::render($this->app, 'erreurs/403', ['user' => is_array($user) ? $user : null]);
+            $token = $this->session->get('csrf_token');
+            if (!is_string($token) || $token === '') {
+                $token = bin2hex(random_bytes(32));
+                $this->session->set('csrf_token', $token);
+            }
+            $html = PhpView::render($this->app, 'erreurs/403', [
+                'user' => is_array($user) ? $user : null,
+                'csrf' => $token,
+            ]);
             $this->app->halt(403, $html);
         }
     }

@@ -19,15 +19,24 @@ use App\Controller\AuthController;
 use App\Controller\CatalogueController;
 use App\Controller\PanierController;
 use App\Controller\CommandeController;
+use App\Controller\ProfilController;
 
-$router->group('', function (Router $router) use ($config) {
+$router->group('', function (Router $router) {
     $router->get('/', [CatalogueController::class, 'accueil']);
     
-    $router->get('/login', [AuthController::class, 'loginForm']);
-    $router->post('/login', [AuthController::class, 'login']);
-    $router->get('/register', [AuthController::class, 'registerForm']);
-    $router->post('/register', [AuthController::class, 'register']);
-    $router->get('/logout', [AuthController::class, 'logout']);
+    $router->group('', function (Router $router) {
+        $router->get('/login', [AuthController::class, 'loginForm']);
+        $router->post('/login', [AuthController::class, 'login']);
+        $router->get('/register', [AuthController::class, 'registerForm']);
+        $router->post('/register', [AuthController::class, 'register']);
+        $router->post('/logout', [AuthController::class, 'logout']);
+    }, [CsrfMiddleware::class]);
+
+    $router->group('/mon-compte', function (Router $router) {
+        $router->get('/', [ProfilController::class, 'index']);
+        $router->post('/', [ProfilController::class, 'update']);
+        $router->post('/mot-de-passe', [ProfilController::class, 'updatePassword']);
+    }, [AuthMiddleware::class, CsrfMiddleware::class]);
 
     $router->get('/produits', [CatalogueController::class, 'index']);
     $router->get('/produits/@id:[0-9]+', [CatalogueController::class, 'detail']);
