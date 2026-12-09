@@ -16,3 +16,4 @@
 /clover.xml
 .env.example
 /node_modules
+/sql/database.db
