@@ -2,7 +2,7 @@
 $lines = is_array($lines ?? null) ? $lines : [];
 $total = max(0, (int) ($total ?? 0));
 $csrf = is_string($csrf ?? null) ? $csrf : '';
-$title = "Paiement — Jardin d'Oranger";
+$title = "Paiement — Aesthettica";
 $cart = [];
 require __DIR__ . '/_header.php';
 ?>

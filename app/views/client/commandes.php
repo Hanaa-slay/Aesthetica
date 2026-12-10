@@ -2,7 +2,7 @@
 $items = is_array($items ?? null) ? $items : [];
 $page = max(1, (int) ($page ?? 1));
 $pages = max(1, (int) ($pages ?? 1));
-$title = "Mes commandes — Jardin d'Oranger";
+$title = "Mes commandes — Aesthettica";
 require __DIR__ . '/_header.php';
 ?>
 <section class="flex flex-col gap-gutter-lg">

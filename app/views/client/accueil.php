@@ -1,7 +1,7 @@
 <?php
 $items = is_array($items ?? null) ? $items : [];
 $cart = is_array($cart ?? null) ? $cart : [];
-$title = "Jardin d'Oranger — Soins botaniques de saison";
+$title = "Aesthettica — Soins botaniques de saison";
 require __DIR__ . '/_header.php';
 ?>
 			<section class="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
@@ -30,7 +30,7 @@ require __DIR__ . '/_header.php';
 					<div class="relative flex flex-col gap-gutter-lg">
 						<span class="material-symbols-outlined text-[48px] text-light-primary" aria-hidden="true">spa</span>
 						<div class="flex flex-col gap-gutter-xs">
-							<span class="font-headline text-headline-sm text-light-on-surface">Le rituel Jardin d'Oranger</span>
+							<span class="font-headline text-headline-sm text-light-on-surface">Le rituel Aesthettica</span>
 							<p class="font-body text-body-md text-light-on-surface-variant">Nettoyer, hydrater, protéger. Trois gestes essentiels pour une peau lumineuse au fil des saisons.</p>
 						</div>
 						<ul class="flex flex-col gap-gutter-sm">

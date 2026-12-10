@@ -1,40 +1,37 @@
 <!DOCTYPE html><html lang="fr"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Espace gestionnaire{% endblock %} — Jardin d&#39;Oranger</title>
-  <link rel="stylesheet" href="{{ base_url }}css/global.css">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style nonce="{{ csp_nonce }}">.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-  {% block head %}{% endblock %}
-</head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Espace gestionnaire{% endblock %} — Jardin d&#39;Oranger</title>
+    <link rel="stylesheet" href="{{ base_url }}css/global.css">
+    {% block head %}{% endblock %}
+  </head>
+  <body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-screen flex">
 
-    {% include 'backoffice/_sidebar.twig' %}
+      {% include 'backoffice/_sidebar.twig' %}
 
-    <div class="flex-1 min-w-0 flex flex-col">
+      <div class="flex-1 min-w-0 flex flex-col">
 
-      <!-- Top Bar -->
-      <header class="min-h-20 px-gutter-xl border-b border-light-outline-variant bg-light-surface flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md py-gutter-sm">
-        <div class="flex flex-col">
-          {% if breadcrumbs is defined and breadcrumbs is not empty %}
-            {% include 'backoffice/_breadcrumbs.twig' %}
-          {% endif %}
-          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">{% block page_title %}{% endblock %}</h1>
-          {% block page_subtitle %}{% endblock %}
-        </div>
-        <div class="flex flex-wrap items-center gap-gutter-md">
-          {% block header_actions %}{% endblock %}
-        </div>
-      </header>
+        <!-- Top Bar -->
+        <header class="min-h-20 px-gutter-xl border-b border-light-outline-variant bg-light-surface flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md py-gutter-sm">
+          <div class="flex flex-col">
+            {% if breadcrumbs is defined and breadcrumbs is not empty %}
+              {% include 'backoffice/_breadcrumbs.twig' %}
+            {% endif %}
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">{% block page_title %}{% endblock %}</h1>
+            {% block page_subtitle %}{% endblock %}
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            {% block header_actions %}{% endblock %}
+          </div>
+        </header>
 
-      <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl max-w-[1200px] w-full">
-        {% block content %}{% endblock %}
-      </main>
+        <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl max-w-[1200px] w-full">
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+
     </div>
 
-  </div>
-
-  {% block scripts %}{% endblock %}
-</body></html>
+    {% block scripts %}{% endblock %}
+  </body></html>

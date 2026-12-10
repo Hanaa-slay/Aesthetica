@@ -5,7 +5,7 @@ $cartCount = isset($cartCount)
 	? max(0, (int) $cartCount)
 	: array_sum(array_map('intval', is_array($cart ?? null) ? $cart : []));
 $currentPath = (string) ($currentPath ?? '');
-$pageTitle = isset($title) && $title !== '' ? (string) $title : "Jardin d'Oranger";
+$pageTitle = isset($title) && $title !== '' ? (string) $title : "Aesthettica";
 $isProduits = strpos($currentPath, '/produits') === 0;
 $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
 ?>
@@ -16,8 +16,6 @@ $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= e($pageTitle) ?></title>
 	<link rel="stylesheet" href="/css/global.css">
-	<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-light-surface text-light-on-surface font-body antialiased">
 	<div class="min-h-screen flex flex-col">
@@ -25,7 +23,7 @@ $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
 			<div class="mx-auto flex h-20 w-full max-w-[1280px] items-center justify-between gap-gutter-lg px-gutter-md md:px-page-margin">
 				<a href="/" class="flex items-center gap-gutter-sm text-light-primary">
 					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
-					<span class="font-headline text-headline-sm">Jardin d'Oranger</span>
+					<span class="font-headline text-headline-sm">Aesthettica</span>
 				</a>
 				<nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
 					<a href="/produits" <?= $isProduits ? 'aria-current="page"' : '' ?> class="<?= $isProduits ? 'border-b-2 border-light-primary py-1 font-body text-label-lg text-light-primary' : 'py-1 font-body text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface' ?>">Tous les soins</a>

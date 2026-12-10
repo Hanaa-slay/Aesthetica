@@ -19,10 +19,8 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Catalogue des produits — Jardin d'Oranger</title>
+	<title>Catalogue des produits — Aesthettica</title>
 	<link rel="stylesheet" href="/css/global.css">
-	<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-light-surface text-light-on-surface font-body antialiased">
 	<div class="min-h-screen flex flex-col">
@@ -30,7 +28,7 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 			<div class="mx-auto flex h-20 w-full max-w-[1280px] items-center justify-between gap-gutter-lg px-gutter-md md:px-page-margin">
 				<a href="/" class="flex items-center gap-gutter-sm text-light-primary">
 					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
-					<span class="font-headline text-headline-sm">Jardin d'Oranger</span>
+					<span class="font-headline text-headline-sm">Aesthettica</span>
 				</a>
 				<nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
 					<a href="/produits" aria-current="page" class="border-b-2 border-light-primary py-1 font-body text-label-lg text-light-primary">Tous les soins</a>
@@ -216,7 +214,7 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 		<footer class="mt-auto border-t border-light-outline-variant bg-light-surface-container-low">
 			<div class="mx-auto flex w-full max-w-[1280px] flex-col justify-between gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:px-page-margin">
 				<div>
-					<span class="font-headline text-headline-sm text-light-primary">Jardin d'Oranger</span>
+					<span class="font-headline text-headline-sm text-light-primary">Aesthettica</span>
 					<p class="font-body text-body-sm text-light-on-surface-variant">Soins botaniques formulés en France · Livraison offerte dès 60 000 Ar</p>
 				</div>
 				<nav aria-label="Informations" class="flex flex-wrap gap-gutter-lg font-body text-label-md text-light-on-surface-variant">
