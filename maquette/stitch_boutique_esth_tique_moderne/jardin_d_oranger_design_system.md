@@ -1,11 +1,11 @@
 ---
-name: "Jardin d'Oranger"
+name: "Aesthettica"
 description: "Système de design éditorial et botanique pour une boutique moderne de soins esthétiques visage et corps."
 ---
 
 ## Overview
 
-**Jardin d'Oranger** incarne l'esthétique d'une maison française de soins botaniques méditerranéens : moderne, apaisée, lumineuse et rigoureuse. L'interface privilégie l'espace respirant, une hiérarchie typographique chaleureuse et une mise en valeur photographique nette des flacons et textures, sans surcharge promotionnelle.
+**Aesthettica** incarne l'esthétique d'une maison française de soins botaniques méditerranéens : moderne, apaisée, lumineuse et rigoureuse. L'interface privilégie l'espace respirant, une hiérarchie typographique chaleureuse et une mise en valeur photographique nette des flacons et textures, sans surcharge promotionnelle.
 
 Le style s'appuie sur un **minimalisme architectural doux** : surfaces tonales claires inspirées de la pierre calcaire (`#F9FAF6`), vert botanique profond (`#083726` / `#234E3C`) pour l'action principale, et argile ambrée (`#C88D5E` / `#845329`) pour les repères sensoriels et éditoriaux.
 

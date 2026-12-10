@@ -8,7 +8,7 @@ $product = array_replace([
 	'prix_actuel' => null,
 	'image_path' => null,
 ], is_array($product ?? null) ? $product : []);
-$title = e($product['nom']) . " — Jardin d'Oranger";
+$title = e($product['nom']) . " — Aesthettica";
 require __DIR__ . '/_header.php';
 $productId = (int) $product['id'];
 $remaining = max(0, (int) ($remainingStock ?? 0));

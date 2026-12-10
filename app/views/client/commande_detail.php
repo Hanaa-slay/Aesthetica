@@ -5,7 +5,7 @@ $commande = $commande instanceof \flight\util\Collection
 $lines = is_array($lines ?? null) ? $lines : [];
 $history = is_array($history ?? null) ? $history : [];
 $csrf = is_string($csrf ?? null) ? $csrf : '';
-$title = 'Commande #' . e($commande['id']) . " — Jardin d'Oranger";
+$title = 'Commande #' . e($commande['id']) . " — Aesthettica";
 require __DIR__ . '/_header.php';
 ?>
 <section class="flex flex-col gap-gutter-lg">
