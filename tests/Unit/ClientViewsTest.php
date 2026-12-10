@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
+use flight\util\Collection;
 
 require_once dirname(__DIR__, 2) . '/app/helpers/html.php';
 require_once dirname(__DIR__, 2) . '/app/helpers/csrf.php';
@@ -22,6 +23,15 @@ final class ClientViewsTest extends TestCase
         self::assertStringContainsString('action="/panier/ajouter"', $html);
         self::assertStringContainsString('max="3"', $html);
         self::assertStringContainsString('name="_csrf" value="token"', $html);
+    }
+
+    public function testProductDetailUsesSafeDefaultsForIncompleteProductData(): void
+    {
+        $html = $this->render('produit_detail', ['product' => []]);
+
+        self::assertStringContainsString('Soin botanique', $html);
+        self::assertStringContainsString('Prix indisponible', $html);
+        self::assertStringContainsString('Stock indisponible', $html);
     }
 
     public function testCartRendersEmptyStateAndCheckoutActions(): void
@@ -60,6 +70,21 @@ final class ClientViewsTest extends TestCase
         self::assertStringContainsString('Historique des statuts', $detail);
         self::assertStringContainsString('action="/mes-commandes/12/annuler"', $detail);
         self::assertStringContainsString('name="_csrf" value="token"', $detail);
+    }
+
+    public function testOrderDetailAcceptsFlightCollectionFromDatabase(): void
+    {
+        $html = $this->render('commande_detail', [
+            'commande' => new Collection([
+                'id' => 10,
+                'date' => '2026-12-10',
+                'statut' => 'commandé',
+                'total' => 25000,
+            ]),
+        ]);
+
+        self::assertStringContainsString('Commande #10', $html);
+        self::assertStringContainsString('action="/mes-commandes/10/annuler"', $html);
     }
 
     public function testPaymentKeepsAllPaymentOptionsAndOrderSummary(): void

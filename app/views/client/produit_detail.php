@@ -1,5 +1,13 @@
 <?php
-$product = is_array($product ?? null) ? $product : [];
+$product = array_replace([
+	'id' => 0,
+	'id_categorie' => 0,
+	'nom' => 'Soin botanique',
+	'categorie' => 'Soins',
+	'description' => '',
+	'prix_actuel' => null,
+	'image_path' => null,
+], is_array($product ?? null) ? $product : []);
 $title = e($product['nom']) . " — Jardin d'Oranger";
 require __DIR__ . '/_header.php';
 $productId = (int) $product['id'];
@@ -22,7 +30,7 @@ $remaining = max(0, (int) ($remainingStock ?? 0));
 					<div class="flex flex-col gap-gutter-sm">
 						<span class="font-body text-label-md text-light-secondary"><?= e($product['categorie']) ?></span>
 						<h1 class="font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg"><?= e($product['nom']) ?></h1>
-						<p class="font-body text-title-lg text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Prix indisponible' ?></p>
+						<div class="flex flex-col gap-1"><span class="font-body text-label-sm text-light-on-surface-variant">Prix</span><p class="font-body text-headline-md text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Prix indisponible' ?></p></div>
 					</div>
 					<p class="whitespace-pre-line font-body text-body-lg text-light-on-surface-variant"><?= e($product['description'] ?? '') ?></p>
 					<div class="flex items-center gap-gutter-xs border-y border-light-outline-variant py-gutter-md font-body text-label-md <?= $remaining > 0 ? 'text-light-secondary' : 'text-light-on-surface-variant' ?>">

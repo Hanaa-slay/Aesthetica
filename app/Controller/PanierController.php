@@ -43,10 +43,15 @@ class PanierController
     public function ajouter(): void
     {
         $data = $this->app->request()->data;
+        $ajax = (string) ($data->ajax ?? '') === '1';
         $id = (int) ($data->id_produit ?? 0);
         $quantity = filter_var($data->quantite ?? null, FILTER_VALIDATE_INT);
         $product = $id > 0 ? $this->catalogue->find($id) : null;
         if ($product === null || $quantity === false || $quantity === null || $quantity < 1) {
+            if ($ajax) {
+                $this->app->json(['success' => false, 'message' => 'Produit indisponible ou quantité invalide.'], 422);
+                return;
+            }
             flash('error', 'Produit indisponible ou quantité invalide.', $this->session);
             $this->app->redirect('/panier');
             return;
@@ -54,10 +59,22 @@ class PanierController
         $cart = $this->panier();
         $newQuantity = ($cart[$id] ?? 0) + $quantity;
         if ($newQuantity > (int) ($product['stock'] ?? 0)) {
+            if ($ajax) {
+                $this->app->json(['success' => false, 'message' => 'La quantité demandée dépasse le stock disponible.'], 422);
+                return;
+            }
             flash('error', 'La quantité demandée dépasse le stock disponible.', $this->session);
         } else {
             $cart[$id] = $newQuantity;
             $this->session->set('panier', $cart);
+            if ($ajax) {
+                $this->app->json([
+                    'success' => true,
+                    'message' => 'Produit ajouté au panier.',
+                    'cartCount' => array_sum($cart),
+                ]);
+                return;
+            }
             flash('success', 'Produit ajouté au panier.', $this->session);
         }
         $this->app->redirect('/panier');

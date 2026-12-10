@@ -50,11 +50,12 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 					<a href="/panier" aria-label="Panier, <?= e($cartCount) ?> article(s)" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary px-gutter-md py-2 text-light-on-primary transition-colors hover:bg-light-primary-container">
 						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
 						<span class="font-body text-label-md">Panier</span>
-						<span class="rounded-full bg-light-surface-container-lowest px-1.5 py-0.5 font-mono text-mono-sm text-light-primary"><?= e($cartCount) ?></span>
+						<span data-cart-count class="rounded-full bg-light-surface-container-lowest px-1.5 py-0.5 font-mono text-mono-sm text-light-primary"><?= e($cartCount) ?></span>
 					</a>
 				</div>
 			</div>
 		</header>
+		<div id="cart-feedback" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 		<main class="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-section px-gutter-md pb-24 pt-gutter-xl md:px-page-margin">
 			<?php if (is_array($flashMessage ?? null)): ?>
@@ -141,8 +142,9 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 									<div class="flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
 										<span class="font-body text-title-lg text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Prix indisponible' ?></span>
 										<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
-											<form method="post" action="/panier/ajouter" class="flex items-center gap-gutter-xs">
+											<form method="post" action="/panier/ajouter" class="flex items-center gap-gutter-xs" data-cart-add>
 												<?= csrf_field($csrf ?? '') ?>
+												<input type="hidden" name="ajax" value="1">
 												<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 												<label class="sr-only" for="featured-quantity-<?= e($productId) ?>">Quantité</label>
 												<input id="featured-quantity-<?= e($productId) ?>" type="number" name="quantite" value="1" min="1" max="<?= e($remaining) ?>" required class="w-16 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-2 py-2 text-center font-mono text-mono-sm text-light-on-surface">
@@ -184,8 +186,9 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 								<footer class="flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
 									<span class="font-body text-title-md text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Indisponible' ?></span>
 									<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
-										<form method="post" action="/panier/ajouter">
+										<form method="post" action="/panier/ajouter" data-cart-add>
 											<?= csrf_field($csrf ?? '') ?>
+											<input type="hidden" name="ajax" value="1">
 											<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 											  <label class="sr-only" for="quantity-<?= e($productId) ?>">Quantité</label>
 											  <input id="quantity-<?= e($productId) ?>" type="number" name="quantite" value="1" min="1" max="<?= e($remaining) ?>" required class="w-14 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-1 py-2 text-center font-mono text-mono-sm text-light-on-surface">
@@ -223,5 +226,6 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 			</div>
 		</footer>
 	</div>
+	<script src="/js/cart.js" defer></script>
 </body>
 </html>

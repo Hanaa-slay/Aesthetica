@@ -45,11 +45,12 @@ $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
 					<a href="/panier" aria-label="Panier, <?= e($cartCount) ?> article(s)" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary px-gutter-md py-2 text-light-on-primary transition-colors hover:bg-light-primary-container">
 						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
 						<span class="font-body text-label-md">Panier</span>
-						<span class="rounded-full bg-light-surface-container-lowest px-1.5 py-0.5 font-mono text-mono-sm text-light-primary"><?= e($cartCount) ?></span>
+						<span data-cart-count class="rounded-full bg-light-surface-container-lowest px-1.5 py-0.5 font-mono text-mono-sm text-light-primary"><?= e($cartCount) ?></span>
 					</a>
 				</div>
 			</div>
 		</header>
+		<div id="cart-feedback" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 		<main class="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-section px-gutter-md pb-24 pt-gutter-xl md:px-page-margin">
 			<?php if (is_array($flashMessage ?? null)): ?>
