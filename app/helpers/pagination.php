@@ -1,5 +1,6 @@
 <?php
 
+/** @return array{offset: int, pages: int, page: int, per_page: int} */
 function paginate(int $total, int $page, int $perPage = 12): array
 {
     $perPage = max(1, $perPage);

@@ -1,7 +1,8 @@
 <?php
-$commande = $commande instanceof \flight\util\Collection
-	? $commande->getData()
-	: (is_array($commande ?? null) ? $commande : []);
+$commandeBrute = $commande ?? null;
+$commande = $commandeBrute instanceof \flight\util\Collection
+	? $commandeBrute->getData()
+	: (is_array($commandeBrute) ? $commandeBrute : []);
 $lines = is_array($lines ?? null) ? $lines : [];
 $history = is_array($history ?? null) ? $history : [];
 $csrf = is_string($csrf ?? null) ? $csrf : '';

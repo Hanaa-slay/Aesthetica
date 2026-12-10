@@ -5,6 +5,7 @@ $cartCount = isset($cartCount)
 	? max(0, (int) $cartCount)
 	: array_sum(array_map('intval', is_array($cart ?? null) ? $cart : []));
 $currentPath = (string) ($currentPath ?? '');
+$csrf = is_string($csrf ?? null) ? $csrf : '';
 $pageTitle = isset($title) && $title !== '' ? (string) $title : "Aesthettica";
 $isProduits = strpos($currentPath, '/produits') === 0;
 $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
@@ -36,7 +37,10 @@ $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
 				<div class="flex items-center gap-gutter-sm">
 					<?php if ($user !== null): ?>
 						<a href="/mes-commandes" class="hidden rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md sm:inline-flex <?= $isCommandes ? 'text-light-primary' : 'text-light-on-surface' ?>">Mes commandes</a>
-						<a href="/logout" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface">Déconnexion</a>
+						<form method="post" action="/logout" class="inline-flex">
+							<input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+							<button type="submit" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface">Déconnexion</button>
+						</form>
 					<?php else: ?>
 						<a href="/login" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface">Connexion</a>
 					<?php endif; ?>

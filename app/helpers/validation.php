@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * @param array<string, mixed> $data
+ * @param array<string, string> $rules
+ * @return array<string, string>
+ */
 function validate(array $data, array $rules): array
 {
     $errors = [];
@@ -15,6 +20,7 @@ function validate(array $data, array $rules): array
     return $errors;
 }
 
+/** @param array<string, mixed> $values */
 function old(string $field, array $values = []): string
 {
     return e($values[$field] ?? '');

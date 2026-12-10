@@ -69,6 +69,9 @@ $router->group('', function (Router $router) {
         $router->get('/stock', [BackofficeController::class, 'stock']);
         $router->post('/stock', [BackofficeController::class, 'stockEntree']);
         $router->get('/stock/mouvements', [BackofficeController::class, 'stockMouvements']);
+        $router->get('/commandes', [BackofficeController::class, 'commandes']);
+        $router->post('/commandes/@id:[0-9]+/confirmer', [BackofficeController::class, 'commandeConfirmer']);
+        $router->post('/commandes/@id:[0-9]+/livrer', [BackofficeController::class, 'commandeLivrer']);
         $router->get('/utilisateurs', [BackofficeController::class, 'utilisateurs']);
         $router->post('/utilisateurs/@id/role', [BackofficeController::class, 'utilisateurChangerRole']);
     }, [RoleMiddleware::class]);

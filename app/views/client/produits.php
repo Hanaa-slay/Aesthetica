@@ -8,6 +8,7 @@ $total = max(0, (int) ($total ?? 0));
 $page = max(1, (int) ($page ?? 1));
 $pages = max(1, (int) ($pages ?? 1));
 $cartCount = array_sum(array_map('intval', $cart));
+$csrf = is_string($csrf ?? null) ? $csrf : '';
 $gridItems = count($items) > 1 ? array_slice($items, 2) : $items;
 $selectedCategory = (string) ($filters['categorie'] ?? '');
 $filterQuery = static function (array $changes = []) use ($filters): string {
@@ -41,7 +42,10 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 				<div class="flex items-center gap-gutter-sm">
 					<?php if ($user !== null): ?>
 						<a href="/mes-commandes" class="hidden rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface sm:inline-flex">Mes commandes</a>
-						<a href="/logout" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface">Déconnexion</a>
+						<form method="post" action="/logout" class="inline-flex">
+							<input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+							<button type="submit" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface">Déconnexion</button>
+						</form>
 					<?php else: ?>
 						<a href="/login" class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface">Connexion</a>
 					<?php endif; ?>
@@ -141,7 +145,7 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 										<span class="font-body text-title-lg text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Prix indisponible' ?></span>
 										<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
 											<form method="post" action="/panier/ajouter" class="flex items-center gap-gutter-xs" data-cart-add>
-												<?= csrf_field($csrf ?? '') ?>
+												<?= csrf_field($csrf) ?>
 												<input type="hidden" name="ajax" value="1">
 												<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 												<label class="sr-only" for="featured-quantity-<?= e($productId) ?>">Quantité</label>
@@ -185,7 +189,7 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 									<span class="font-body text-title-md text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Indisponible' ?></span>
 									<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
 										<form method="post" action="/panier/ajouter" data-cart-add>
-											<?= csrf_field($csrf ?? '') ?>
+											<?= csrf_field($csrf) ?>
 											<input type="hidden" name="ajax" value="1">
 											<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 											  <label class="sr-only" for="quantity-<?= e($productId) ?>">Quantité</label>
