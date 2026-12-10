@@ -42,7 +42,7 @@ class CatalogueController
         $cart = $this->session->get('panier', []);
         $inCart = is_array($cart) ? (int) ($cart[(int) $id] ?? 0) : 0;
         $remainingStock = max(0, (int) ($product['stock'] ?? 0) - $inCart);
-        PhpView::render($this->app, 'client/produit_detail', ['user' => is_array($user) ? $user : null, 'currentPath' => '/produits', 'csrf' => $this->csrfToken(), 'flashMessage' => flash(null, null, $this->session), 'backQuery' => $backQuery, 'product' => $product, 'remainingStock' => $remainingStock]);
+        PhpView::render($this->app, 'client/produit_detail', ['user' => is_array($user) ? $user : null, 'currentPath' => '/produits', 'csrf' => $this->csrfToken(), 'flashMessage' => flash(null, null, $this->session), 'backQuery' => $backQuery, 'product' => $product, 'remainingStock' => $remainingStock, 'cart' => is_array($cart) ? $cart : []]);
     }
 
     private function csrfToken(): string

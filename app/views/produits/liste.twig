@@ -26,10 +26,20 @@
           <button type="button" id="toggle-search-btn" aria-label="Rechercher un soin" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
           </button>
-          <a href="{{ base_url }}{{ user is defined and user.role|default('') == 'client' ? 'logout' : 'login' }}" aria-label="{{ user is defined and user.role|default('') == 'client' ? 'Déconnexion' : 'Mon compte' }}" class="inline-flex items-center gap-gutter-xs px-gutter-md h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
-            <span data-design-text-token="label-md" class="hidden sm:inline font-body text-label-md">{{ user is defined and user.role|default('') == 'client' ? 'Déconnexion' : 'Connexion' }}</span>
-          </a>
+          {% if user is defined and user.role|default('') == 'client' %}
+            <form method="post" action="{{ base_url }}logout" class="inline-flex">
+              <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+              <button type="submit" aria-label="Déconnexion" class="inline-flex items-center gap-gutter-xs px-gutter-md h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+                <span data-design-text-token="label-md" class="hidden sm:inline font-body text-label-md">Déconnexion</span>
+              </button>
+            </form>
+          {% else %}
+            <a href="{{ base_url }}login" aria-label="Mon compte" class="inline-flex items-center gap-gutter-xs px-gutter-md h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+              <span data-design-text-token="label-md" class="hidden sm:inline font-body text-label-md">Connexion</span>
+            </a>
+          {% endif %}
           <a href="../panier-client/PanierClient.html" aria-label="Panier" class="inline-flex items-center gap-gutter-xs px-gutter-md h-10 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
             <span data-design-text-token="label-md" class="font-body text-label-md">Panier</span>

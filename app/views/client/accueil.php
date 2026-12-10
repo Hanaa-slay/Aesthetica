@@ -1,6 +1,7 @@
 <?php
 $items = is_array($items ?? null) ? $items : [];
 $cart = is_array($cart ?? null) ? $cart : [];
+$categories = is_array($categories ?? null) ? $categories : [];
 $title = "Aesthettica — Soins botaniques de saison";
 require __DIR__ . '/_header.php';
 ?>

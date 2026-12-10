@@ -1,3 +1,105 @@
+/*
+ * Local fonts (no CDN). Kept in the Tailwind source so that rebuilding
+ * global.css does not wipe the @font-face rules.
+ */
+
+@font-face {
+  font-family: "Fraunces";
+
+  font-style: normal;
+
+  font-weight: 400 600;
+
+  font-display: swap;
+
+  src: url("../fonts/fraunces-latin-variable.woff2") format("woff2");
+
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+
+  font-style: normal;
+
+  font-weight: 400 600;
+
+  font-display: swap;
+
+  src: url("../fonts/inter-latin-variable.woff2") format("woff2");
+
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+
+  font-style: normal;
+
+  font-weight: 400;
+
+  font-display: swap;
+
+  src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+
+  font-style: normal;
+
+  font-weight: 500;
+
+  font-display: swap;
+
+  src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Material Symbols Outlined";
+
+  font-style: normal;
+
+  font-weight: 100 700;
+
+  font-display: block;
+
+  src: url("../fonts/material-symbols-outlined.woff2") format("woff2");
+}
+
+/* Material Symbols icon base — plain CSS so it is never purged. */
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  letter-spacing: normal;
+  text-transform: none;
+  word-wrap: normal;
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -106,53 +208,9 @@
   --tw-contain-style:  ;
 }
 
-@font-face {
-  font-family: "Fraunces";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("../fonts/fraunces-latin-variable.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("../fonts/inter-latin-variable.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Material Symbols Outlined";
-  font-style: normal;
-  font-weight: 100 700;
-  font-display: block;
-  src: url("../fonts/material-symbols-outlined.woff2") format("woff2");
-}
-
 /*
-! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
-*/
+ ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+ */
 
 /*
 1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
@@ -837,6 +895,22 @@ input:where([type='file']):focus {
   inset: 0px;
 }
 
+.-bottom-16 {
+  bottom: -4rem;
+}
+
+.-left-10 {
+  left: -2.5rem;
+}
+
+.-right-12 {
+  right: -3rem;
+}
+
+.-top-12 {
+  top: -3rem;
+}
+
 .bottom-6 {
   bottom: 1.5rem;
 }
@@ -887,6 +961,10 @@ input:where([type='file']):focus {
   margin-bottom: 0.25rem;
 }
 
+.mb-gutter-sm {
+  margin-bottom: 8px;
+}
+
 .mt-auto {
   margin-top: auto;
 }
@@ -917,6 +995,10 @@ input:where([type='file']):focus {
   display: block;
 }
 
+.inline {
+  display: inline;
+}
+
 .flex {
   display: flex;
 }
@@ -941,6 +1023,10 @@ input:where([type='file']):focus {
   aspect-ratio: 3/4;
 }
 
+.aspect-\[4\/5\] {
+  aspect-ratio: 4/5;
+}
+
 .aspect-square {
   aspect-ratio: 1 / 1;
 }
@@ -951,6 +1037,10 @@ input:where([type='file']):focus {
 
 .h-20 {
   height: 5rem;
+}
+
+.h-40 {
+  height: 10rem;
 }
 
 .h-44 {
@@ -1009,12 +1099,20 @@ input:where([type='file']):focus {
   width: 4rem;
 }
 
+.w-20 {
+  width: 5rem;
+}
+
 .w-24 {
   width: 6rem;
 }
 
 .w-28 {
   width: 7rem;
+}
+
+.w-40 {
+  width: 10rem;
 }
 
 .w-72 {
@@ -1061,6 +1159,10 @@ input:where([type='file']):focus {
   max-width: 1280px;
 }
 
+.max-w-\[180px\] {
+  max-width: 180px;
+}
+
 .max-w-\[36px\] {
   max-width: 36px;
 }
@@ -1100,6 +1202,10 @@ input:where([type='file']):focus {
 
 .grid-cols-1 {
   grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .grid-cols-7 {
@@ -1201,12 +1307,18 @@ input:where([type='file']):focus {
   overflow: hidden;
 }
 
-.overflow-hidden {
-  overflow: hidden;
-}
-
 .overflow-x-auto {
   overflow-x: auto;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.whitespace-pre-line {
+  white-space: pre-line;
 }
 
 .text-balance {
@@ -1259,6 +1371,10 @@ input:where([type='file']):focus {
   border-bottom-width: 2px;
 }
 
+.border-l {
+  border-left-width: 1px;
+}
+
 .border-r {
   border-right-width: 1px;
 }
@@ -1307,9 +1423,17 @@ input:where([type='file']):focus {
   background-color: rgb(35 78 60 / var(--tw-bg-opacity, 1));
 }
 
+.bg-light-primary-container\/20 {
+  background-color: rgb(35 78 60 / 0.2);
+}
+
 .bg-light-secondary-container {
   --tw-bg-opacity: 1;
   background-color: rgb(253 188 137 / var(--tw-bg-opacity, 1));
+}
+
+.bg-light-secondary-container\/60 {
+  background-color: rgb(253 188 137 / 0.6);
 }
 
 .bg-light-surface {
@@ -1320,6 +1444,11 @@ input:where([type='file']):focus {
 .bg-light-surface-container {
   --tw-bg-opacity: 1;
   background-color: rgb(237 238 235 / var(--tw-bg-opacity, 1));
+}
+
+.bg-light-surface-container-high {
+  --tw-bg-opacity: 1;
+  background-color: rgb(232 232 229 / var(--tw-bg-opacity, 1));
 }
 
 .bg-light-surface-container-low {
@@ -1416,6 +1545,11 @@ input:where([type='file']):focus {
   padding-right: 16px;
 }
 
+.px-gutter-sm {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
 .px-gutter-xl {
   padding-left: 32px;
   padding-right: 32px;
@@ -1454,6 +1588,11 @@ input:where([type='file']):focus {
 .py-3\.5 {
   padding-top: 0.875rem;
   padding-bottom: 0.875rem;
+}
+
+.py-gutter-lg {
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
 
 .py-gutter-md {
@@ -1499,6 +1638,10 @@ input:where([type='file']):focus {
 
 .pl-9 {
   padding-left: 2.25rem;
+}
+
+.pl-gutter-lg {
+  padding-left: 24px;
 }
 
 .pr-11 {
@@ -1579,6 +1722,10 @@ input:where([type='file']):focus {
 
 .text-\[40px\] {
   font-size: 40px;
+}
+
+.text-\[48px\] {
+  font-size: 48px;
 }
 
 .text-body-lg {
@@ -1672,9 +1819,21 @@ input:where([type='file']):focus {
   font-weight: 600;
 }
 
+.uppercase {
+  text-transform: uppercase;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
 .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
+}
+
+.tracking-wide {
+  letter-spacing: 0.025em;
 }
 
 .text-light-error {
@@ -1742,6 +1901,15 @@ input:where([type='file']):focus {
 .antialiased {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.accent-light-primary {
+  accent-color: #083726;
+}
+
+.blur-2xl {
+  --tw-blur: blur(40px);
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 
 .filter {
@@ -1823,31 +1991,40 @@ input:where([type='file']):focus {
   color: rgb(65 73 68 / var(--tw-text-opacity, 1));
 }
 
-.material-symbols-outlined,
-.material-symbols-rounded,
-.material-symbols-sharp,
-.material-icons {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
+.before\:absolute::before {
+  content: var(--tw-content);
+  position: absolute;
 }
 
-.material-symbols-outlined {
-  font-family: "Material Symbols Outlined";
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  letter-spacing: normal;
-  text-transform: none;
-  word-wrap: normal;
-  -webkit-font-feature-settings: "liga";
-  -webkit-font-smoothing: antialiased;
+.before\:-left-\[25px\]::before {
+  content: var(--tw-content);
+  left: -25px;
+}
+
+.before\:top-5::before {
+  content: var(--tw-content);
+  top: 1.25rem;
+}
+
+.before\:h-2::before {
+  content: var(--tw-content);
+  height: 0.5rem;
+}
+
+.before\:w-2::before {
+  content: var(--tw-content);
+  width: 0.5rem;
+}
+
+.before\:rounded-full::before {
+  content: var(--tw-content);
+  border-radius: 9999px;
+}
+
+.before\:bg-light-secondary::before {
+  content: var(--tw-content);
+  --tw-bg-opacity: 1;
+  background-color: rgb(132 83 41 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:border-light-outline:hover {
@@ -1946,6 +2123,10 @@ input:where([type='file']):focus {
 }
 
 @media (min-width: 640px) {
+  .sm\:col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+
   .sm\:col-span-6 {
     grid-column: span 6 / span 6;
   }
@@ -1964,6 +2145,14 @@ input:where([type='file']):focus {
 
   .sm\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sm\:grid-cols-\[120px_minmax\(0\2c 1fr\)\] {
+    grid-template-columns: 120px minmax(0,1fr);
   }
 
   .sm\:flex-row {
@@ -1990,6 +2179,10 @@ input:where([type='file']):focus {
 
   .md\:flex-row {
     flex-direction: row;
+  }
+
+  .md\:items-start {
+    align-items: flex-start;
   }
 
   .md\:items-end {
@@ -2052,6 +2245,18 @@ input:where([type='file']):focus {
 
   .lg\:grid-cols-6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .lg\:grid-cols-\[minmax\(0\2c 1\.1fr\)_minmax\(0\2c 0\.9fr\)\] {
+    grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr);
+  }
+
+  .lg\:grid-cols-\[minmax\(0\2c 1fr\)_320px\] {
+    grid-template-columns: minmax(0,1fr) 320px;
+  }
+
+  .lg\:grid-cols-\[minmax\(0\2c 1fr\)_360px\] {
+    grid-template-columns: minmax(0,1fr) 360px;
   }
 
   .lg\:grid-cols-\[minmax\(220px\2c 1fr\)_180px_140px_140px_auto\] {

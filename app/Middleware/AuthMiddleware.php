@@ -19,14 +19,12 @@ class AuthMiddleware
         if (!is_array($user) || !isset($user['id'])) {
             $this->app->redirect('/login');
             exit;
-            return;
         }
         $fresh = $this->utilisateurs->getById((int) $user['id']);
         if ($fresh === null) {
             $this->session->clear();
             $this->app->redirect('/login');
             exit;
-            return;
         }
         $this->session->set('user', ['id' => $fresh['id'], 'nom' => $fresh['nom'], 'role' => $fresh['role']]);
     }

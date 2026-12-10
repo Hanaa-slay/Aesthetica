@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Categories;
+use App\Model\CommandeModel;
 use App\Model\MouvementStock;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
@@ -30,7 +31,8 @@ class BackofficeController
         private UtilisateurModel $utilisateurs,
         private Csrf $csrf,
         private ProduitImageUploader $images,
-        private MouvementStock $mouvements
+        private MouvementStock $mouvements,
+        private ?CommandeModel $commandes = null
     ) {
     }
 
@@ -178,6 +180,82 @@ class BackofficeController
             'categories' => $this->categories->getAll(),
             'flash' => $this->pullFlash(),
         ]);
+    }
+
+    public function commandes(): void
+    {
+        $commandesModel = $this->commandesModel();
+        $filtres = $this->commandeFilters();
+        $pagination = new Paginator(
+            $commandesModel->countForGestion($filtres),
+            $this->currentPage(),
+            10
+        );
+        $commandes = $commandesModel->searchForGestion(
+            $filtres,
+            $pagination->perPage(),
+            $pagination->offset()
+        );
+
+        $this->app->render('backoffice/commandes', [
+            'user' => $this->currentUser(),
+            'active_nav' => 'commandes',
+            'breadcrumbs' => [['label' => 'Commandes']],
+            'commandes' => $commandes,
+            'total' => $pagination->total(),
+            'pagination' => $pagination,
+            'pagination_path' => 'gestion/commandes',
+            'filtres' => $filtres,
+            'filtres_query' => $this->queryString($filtres),
+            'retour' => $this->queryString(array_merge($filtres, ['page' => $pagination->page()])),
+            'statuts' => CommandeModel::STATUTS,
+            'flash' => $this->pullFlash(),
+        ]);
+    }
+
+    public function commandeConfirmer(string $id): void
+    {
+        $this->changerStatutCommande((int) $id, 'en cours', 'La commande a été confirmée et est maintenant en cours.');
+    }
+
+    public function commandeLivrer(string $id): void
+    {
+        $this->changerStatutCommande((int) $id, 'livré', 'La commande a été marquée comme livrée.');
+    }
+
+    private function changerStatutCommande(int $id, string $statut, string $successMessage): void
+    {
+        if (!$this->csrfIsValid()) {
+            $this->rejectCsrf('/gestion/commandes');
+            return;
+        }
+
+        $retour = $this->safeRetour((string) ($this->app->request()->data->retour ?? ''));
+        $redirect = $this->commandesRedirect($retour);
+
+        $user = $this->currentUser();
+        if (!is_array($user) || !isset($user['id'], $user['role'])) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $commandesModel = $this->commandesModel();
+        $commande = $commandesModel->find($id);
+        if ($commande === null) {
+            $this->flash('error', 'Commande introuvable.');
+            $this->app->redirect($redirect);
+            return;
+        }
+
+        $ok = $commandesModel->changerStatut($id, $statut, (string) $user['role'], (int) $user['id']);
+        if (!$ok) {
+            $this->flash('error', 'Ce changement de statut n’est pas autorisé pour cette commande.');
+            $this->app->redirect($redirect);
+            return;
+        }
+
+        $this->flash('success', $successMessage . ' (#' . $id . ')');
+        $this->app->redirect($redirect);
     }
 
     public function produitNouveau(): void
@@ -588,6 +666,26 @@ class BackofficeController
         ];
     }
 
+    /**
+     * @return array{recherche: string, statut: string, date_debut: string, date_fin: string}
+     */
+    private function commandeFilters(): array
+    {
+        $query = $this->app->request()->query;
+
+        $statut = (string) ($query->statut ?? '');
+        if (!in_array($statut, CommandeModel::STATUTS, true)) {
+            $statut = '';
+        }
+
+        return [
+            'recherche' => trim((string) ($query->recherche ?? '')),
+            'statut' => $statut,
+            'date_debut' => $this->validDate((string) ($query->date_debut ?? '')),
+            'date_fin' => $this->validDate((string) ($query->date_fin ?? '')),
+        ];
+    }
+
     private function currentPage(): int
     {
         return max(1, (int) ($this->app->request()->query->page ?? 1));
@@ -632,6 +730,20 @@ class BackofficeController
     private function stockRedirect(string $retour): string
     {
         return $retour === '' ? '/gestion/stock' : '/gestion/stock?' . $retour;
+    }
+
+    private function commandesRedirect(string $retour): string
+    {
+        return $retour === '' ? '/gestion/commandes' : '/gestion/commandes?' . $retour;
+    }
+
+    private function commandesModel(): CommandeModel
+    {
+        if ($this->commandes === null) {
+            throw new InvalidArgumentException('CommandeModel n’est pas configuré.');
+        }
+
+        return $this->commandes;
     }
 
     private function uploadedImage(): ?UploadedFile

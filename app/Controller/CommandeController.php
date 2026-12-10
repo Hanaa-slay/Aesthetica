@@ -20,10 +20,12 @@ class CommandeController
         $page = max(1, (int) ($this->app->request()->query->page ?? 1));
         $result = $this->commandes->pourUtilisateur((int) $user['id'], $page);
         $pagination = paginate($result['total'], $page, 10);
+        $cart = $this->session->get('panier', []);
         PhpView::render($this->app, 'client/commandes', [
             'user' => $user, 'currentPath' => '/mes-commandes', 'csrf' => $this->csrfToken(), 'flashMessage' => flash(null, null, $this->session),
             'items' => $result['items'], 'total' => $result['total'],
             'page' => $pagination['page'], 'pages' => $pagination['pages'],
+            'cart' => is_array($cart) ? $cart : [],
         ]);
     }
 
@@ -33,10 +35,12 @@ class CommandeController
         if ($user === null) return;
         $commande = $this->commandes->find((int) $id, (int) $user['id']);
         if ($commande === null) { $this->app->halt(404, 'Commande introuvable.'); return; }
+        $cart = $this->session->get('panier', []);
         PhpView::render($this->app, 'client/commande_detail', [
             'user' => $user, 'currentPath' => '/mes-commandes', 'flashMessage' => flash(null, null, $this->session),
             'commande' => $commande, 'lines' => $this->commandes->lignes((int) $id),
             'history' => $this->commandes->historiqueStatuts((int) $id), 'csrf' => $this->csrfToken(),
+            'cart' => is_array($cart) ? $cart : [],
         ]);
     }
 

@@ -37,6 +37,7 @@ class PanierController
         PhpView::render($this->app, 'client/panier', [
             'user' => $this->user(), 'currentPath' => '/panier', 'csrf' => $this->csrfToken(),
             'flashMessage' => flash(null, null, $this->session), 'lines' => $lines, 'total' => $total,
+            'cart' => $this->panier(),
         ]);
     }
 
@@ -136,6 +137,7 @@ class PanierController
         PhpView::render($this->app, 'client/paiement', [
             'user' => $user, 'currentPath' => '/panier', 'csrf' => $this->csrfToken(),
             'flashMessage' => flash(null, null, $this->session), 'lines' => $lines, 'total' => $total,
+            'cart' => $this->panier(),
         ]);
     }
 

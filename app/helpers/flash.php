@@ -2,6 +2,7 @@
 
 use flight\Session;
 
+/** @return array<string, mixed>|null */
 function flash(?string $type = null, ?string $message = null, ?Session $session = null): ?array
 {
     if ($session === null) return null;

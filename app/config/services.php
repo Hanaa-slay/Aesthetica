@@ -14,6 +14,7 @@
  * the raw array and no $app. Skip full wiring in that CLI context.
  */
 
+use App\Model\CommandeModel;
 use App\Utils\Config;
 use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
@@ -128,6 +129,9 @@ $substitutions = [
     Session::class => $session,
     Csrf::class => $csrf,
     ProduitImageUploader::class => new ProduitImageUploader($projectRoot),
+    // Nullable constructor params are otherwise left as null by Dice (it only
+    // auto-creates non-nullable type hints). Force construction explicitly.
+    CommandeModel::class => CommandeModel::class,
 ];
 
 if ($db instanceof SimplePdo) {

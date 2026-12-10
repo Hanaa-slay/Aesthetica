@@ -1,0 +1,179 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% block title %}Commandes{% endblock %}
+{% block page_title %}Gestion des commandes{% endblock %}
+{% block page_subtitle %}
+  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+    Suivez les commandes clients et faites avancer leur statut : confirmée, puis livrée.
+  </span>
+{% endblock %}
+
+{% block header_actions %}
+  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full tabular-nums">{{ total }} commande{{ total > 1 ? 's' : '' }}</span>
+  <a href="{{ base_url }}gestion/stock/mouvements" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+    <span data-design-text-token="label-md">Mouvements de stock</span>
+  </a>
+{% endblock %}
+
+{% block content %}
+  {% include 'backoffice/_flash.twig' %}
+
+  <section aria-label="Liste des commandes" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Commandes clients</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Confirmez les commandes reçues puis marquez-les comme livrées une fois remises au client.</p>
+      </div>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Plus récentes en premier</span>
+    </div>
+
+    <form method="get" action="{{ base_url }}gestion/commandes" class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-sm items-end">
+      <label class="flex flex-col gap-gutter-xs lg:col-span-2">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Recherche</span>
+        <input type="search" name="recherche" value="{{ filtres.recherche }}" placeholder="N° de commande, client ou email…" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Statut</span>
+        <select name="statut" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <option value="">Tous</option>
+          {% for statut in statuts %}
+            <option value="{{ statut }}" {{ filtres.statut == statut ? 'selected' : '' }}>{{ statut|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Du</span>
+        <input type="date" name="date_debut" value="{{ filtres.date_debut }}" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Au</span>
+        <input type="date" name="date_fin" value="{{ filtres.date_fin }}" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <div class="flex items-center gap-gutter-xs lg:col-span-6">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+          <span data-design-text-token="label-md">Filtrer</span>
+        </button>
+        <a href="{{ base_url }}gestion/commandes" class="inline-flex items-center px-gutter-md py-2 rounded-full text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Commande</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Client</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Date</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Articles</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Total</span></th>
+            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Statut</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant">
+          {% for commande in commandes %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">#{{ commande.id }}</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant max-w-[180px] truncate">{{ commande.adresse_livraison }}</span>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">{{ commande.client_nom }}</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">{{ commande.client_email }}</span>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{{ commande.date|date('d/m/Y H:i') }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ commande.nb_articles }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ commande.total|number_format(0, ',', ' ') }} Ar</span>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% set statut = commande.statut|default('Inconnu') %}
+                {% if statut == 'commandé' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                    À confirmer
+                  </span>
+                {% elseif statut == 'en cours' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">autorenew</span>
+                    En cours
+                  </span>
+                {% elseif statut == 'livré' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-high text-success font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                    Livrée
+                  </span>
+                {% elseif statut == 'annulé' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cancel</span>
+                    Annulée
+                  </span>
+                {% else %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-body text-label-md">{{ statut }}</span>
+                {% endif %}
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex flex-wrap items-center justify-end gap-gutter-xs">
+                  {% if statut == 'commandé' %}
+                    <form method="post" action="{{ base_url }}gestion/commandes/{{ commande.id }}/confirmer" class="inline-flex">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="retour" value="{{ retour }}">
+                      <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+                        <span data-design-text-token="label-md">Confirmer</span>
+                      </button>
+                    </form>
+                  {% elseif statut == 'en cours' %}
+                    <form method="post" action="{{ base_url }}gestion/commandes/{{ commande.id }}/livrer" class="inline-flex">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="retour" value="{{ retour }}">
+                      <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+                        <span data-design-text-token="label-md">Marquer livrée</span>
+                      </button>
+                    </form>
+                  {% else %}
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">—</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="px-gutter-lg py-gutter-xl">
+                <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
+                  <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">receipt_long</span>
+                  {% if filtres_query is not empty %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucune commande ne correspond aux filtres</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Élargissez la période ou réinitialisez les filtres.</span>
+                    <a href="{{ base_url }}gestion/commandes" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                      <span data-design-text-token="label-md">Réinitialiser les filtres</span>
+                    </a>
+                  {% else %}
+                    <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucune commande pour le moment</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Les commandes passées par les clients apparaîtront ici.</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include 'backoffice/_pagination.twig' %}
+  </section>
+{% endblock %}

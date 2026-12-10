@@ -12,6 +12,9 @@ use Throwable;
 /** Database operations for customer orders, using the project's SQLite/MySQL schema. */
 class CommandeModel
 {
+    /** @var string[] */
+    public const STATUTS = ['commandé', 'en cours', 'annulé', 'livré'];
+
     public function __construct(private SimplePdo $db) {}
 
     /** @param array<int|string, int> $panier */
@@ -141,6 +144,106 @@ class CommandeModel
             [$idUtilisateur, $pagination['per_page'], $pagination['offset']]
         );
         return ['items' => $items, 'total' => $total];
+    }
+
+    /**
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @return array<int, array<string, mixed>|\flight\util\Collection>
+     */
+    public function searchForGestion(array $filters = [], int $limit = 15, int $offset = 0): array
+    {
+        [$where, $params] = $this->buildGestionWhere($filters);
+
+        $sql =
+            'SELECT c.id, c.date, c.adresse_livraison,
+                    u.nom AS client_nom, u.email AS client_email,
+                    (SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                     WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) AS statut,
+                    (SELECT COALESCE(SUM(f.qte * f.prix), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS total,
+                    (SELECT COALESCE(SUM(f.qte), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS nb_articles
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur'
+            . $where
+            . ' ORDER BY c.date DESC, c.id DESC LIMIT ? OFFSET ?';
+
+        $params[] = max(0, $limit);
+        $params[] = max(0, $offset);
+
+        return $this->db->fetchAll($sql, $params);
+    }
+
+    /**
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     */
+    public function countForGestion(array $filters = []): int
+    {
+        [$where, $params] = $this->buildGestionWhere($filters);
+
+        $sql =
+            'SELECT COUNT(*)
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur'
+            . $where;
+
+        return (int) $this->db->fetchField($sql, $params);
+    }
+
+    /**
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @return array{0: string, 1: list<mixed>}
+     */
+    private function buildGestionWhere(array $filters): array
+    {
+        $conditions = [];
+        $params = [];
+
+        $recherche = trim((string) ($filters['recherche'] ?? ''));
+        if ($recherche !== '') {
+            if (ctype_digit($recherche)) {
+                $conditions[] = '(c.id = ? OR u.nom LIKE ? OR u.email LIKE ?)';
+                $params[] = (int) $recherche;
+                $like = '%' . $recherche . '%';
+                $params[] = $like;
+                $params[] = $like;
+            } else {
+                $conditions[] = '(u.nom LIKE ? OR u.email LIKE ?)';
+                $like = '%' . $recherche . '%';
+                $params[] = $like;
+                $params[] = $like;
+            }
+        }
+
+        $statut = (string) ($filters['statut'] ?? '');
+        if (in_array($statut, self::STATUTS, true)) {
+            $conditions[] = '(SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                     WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) = ?';
+            $params[] = $statut;
+        }
+
+        $dateDebut = trim((string) ($filters['date_debut'] ?? ''));
+        if ($this->isValidDate($dateDebut)) {
+            $conditions[] = 'c.date >= ?';
+            $params[] = $dateDebut . ' 00:00:00';
+        }
+
+        $dateFin = trim((string) ($filters['date_fin'] ?? ''));
+        if ($this->isValidDate($dateFin)) {
+            $conditions[] = 'c.date <= ?';
+            $params[] = $dateFin . ' 23:59:59';
+        }
+
+        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+
+        return [$where, $params];
+    }
+
+    private function isValidDate(string $value): bool
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $matches)) {
+            return false;
+        }
+
+        return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]);
     }
 
     public function changerStatut(int $id, string $statut, string $role, int $idUtilisateur): bool
