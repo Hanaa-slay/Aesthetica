@@ -20,6 +20,10 @@ use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
 use App\Utils\ProduitImageUploader;
 use App\Utils\PasswordResetMailer;
+use App\Utils\EmailVerificationMailer;
+use App\Utils\EmailVerificationService;
+use App\Model\EmailVerificationModel;
+use App\Model\AuditLogModel;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -133,6 +137,10 @@ $substitutions = [
     PasswordResetMailer::class => new PasswordResetMailer(
         $projectRoot . $ds . 'app' . $ds . 'log' . $ds . 'password-reset-mailbox.log'
     ),
+    EmailVerificationMailer::class => new EmailVerificationMailer($projectRoot . $ds . 'app' . $ds . 'log' . $ds . 'email-verification-mailbox.log'),
+    EmailVerificationService::class => EmailVerificationService::class,
+    EmailVerificationModel::class => EmailVerificationModel::class,
+    AuditLogModel::class => AuditLogModel::class,
     // Nullable constructor params are otherwise left as null by Dice (it only
     // auto-creates non-nullable type hints). Force construction explicitly.
     CommandeModel::class => CommandeModel::class,

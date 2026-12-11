@@ -6,6 +6,8 @@ namespace App\Controller;
 
 use App\Model\UtilisateurModel;
 use App\Utils\PhpView;
+use App\Utils\Config;
+use App\Utils\EmailVerificationService;
 use flight\Engine;
 use flight\Session;
 
@@ -14,7 +16,9 @@ class ProfilController
     public function __construct(
         private Engine $app,
         private UtilisateurModel $utilisateurs,
-        private Session $session
+        private Session $session,
+        private ?EmailVerificationService $verification = null,
+        private ?Config $config = null
     ) {
     }
 
@@ -50,7 +54,7 @@ class ProfilController
         }
 
         $id = (int) $user['id'];
-        if (!isset($errors['email']) && $this->utilisateurs->emailUsedByAnotherUser($values['email'], $id)) {
+        if (!isset($errors['email']) && !$this->utilisateurs->isEmailAvailable($values['email'], $id)) {
             $errors['email'] = 'Cette adresse email est déjà utilisée.';
         }
 
@@ -59,16 +63,27 @@ class ProfilController
             return;
         }
 
+        $oldEmail = (string) ($user['email'] ?? '');
+        if (strtolower($oldEmail) !== strtolower($values['email'])) {
+            $link = $this->verification?->requestEmailChange($id, $values['email']);
+            if ($link === null) {
+                $errors['email'] = 'Impossible d’envoyer le lien maintenant. Réessayez dans une heure.';
+                $this->renderProfile($user, $values, $errors);
+                return;
+            }
+            if ($this->config?->env() === 'development') $this->session->set('email_verification_development_link', $link);
+        }
         $this->utilisateurs->updateProfile(
             $id,
             $values['nom'],
-            $values['email'],
+            $oldEmail,
             $values['numero'] !== '' ? $values['numero'] : null
         );
         $this->session->set('user', [
             'id' => $id,
             'nom' => $values['nom'],
             'role' => $user['role'],
+            'email_verified_at' => $user['email_verified_at'] ?? null,
         ]);
         flash('success', 'Vos informations ont été mises à jour.', $this->session);
         $this->app->redirect('/mon-compte');
@@ -129,6 +144,13 @@ class ProfilController
             return;
         }
 
+        $developmentLink = null;
+        if ($this->config?->env() === 'development') {
+            $candidateLink = $this->session->get('email_verification_development_link');
+            if (is_string($candidateLink)) $developmentLink = $candidateLink;
+        }
+        $this->session->delete('email_verification_development_link');
+
         PhpView::render($this->app, 'client/profil', [
             'user' => $user,
             'currentPath' => '/mon-compte',
@@ -139,6 +161,7 @@ class ProfilController
             'profile' => $profile,
             'values' => $values,
             'errors' => $errors,
+            'developmentLink' => $developmentLink,
         ]);
     }
 
@@ -162,6 +185,8 @@ class ProfilController
             'id' => (int) $storedUser['id'],
             'nom' => (string) $storedUser['nom'],
             'role' => (string) $storedUser['role'],
+            'email_verified_at' => $storedUser['email_verified_at'] ?? null,
+            'email' => (string) $storedUser['email'],
         ];
         $this->session->set('user', $freshUser);
         return $freshUser;

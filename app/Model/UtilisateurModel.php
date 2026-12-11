@@ -67,10 +67,26 @@ class UtilisateurModel
 
     public function emailUsedByAnotherUser(string $email, int $idUtilisateur): bool
     {
-        return $this->db->fetchField(
-            'SELECT 1 FROM utilisateur WHERE email = ? AND id <> ?',
-            [$email, $idUtilisateur]
-        ) !== false;
+        return !$this->isEmailAvailable($email, $idUtilisateur);
+    }
+
+    public function isEmailAvailable(string $email, ?int $exceptId = null): bool
+    {
+        $sql = 'SELECT 1 FROM utilisateur WHERE (LOWER(email) = LOWER(?) OR LOWER(pending_email) = LOWER(?))';
+        $params = [$email, $email];
+        if ($exceptId !== null) {
+            $sql .= ' AND id <> ?';
+            $params[] = $exceptId;
+        }
+        return $this->db->fetchField($sql, $params) === false;
+    }
+
+    public function getByVerificationEmail(string $email): ?Collection
+    {
+        return $this->db->fetchRow(
+            'SELECT * FROM utilisateur WHERE LOWER(pending_email) = LOWER(?) OR LOWER(email) = LOWER(?) ORDER BY CASE WHEN LOWER(pending_email) = LOWER(?) THEN 0 ELSE 1 END LIMIT 1',
+            [$email, $email, $email]
+        ) ?: null;
     }
 
     public function updateProfile(int $id, string $nom, string $email, ?string $numero): void

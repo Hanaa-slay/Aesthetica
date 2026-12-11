@@ -38,6 +38,11 @@
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
         <span data-design-text-token="label-lg" class="font-body text-label-lg">Liste des utilisateurs</span>
       </a>
+      {% if user is not null and user.role is defined and user.role == 'admin' %}
+      <a href="{{ base_url }}admin/journal" {% if current == 'journal' %}aria-current="page"{% endif %} class="{{ current == 'journal' ? navActive : navIdle }}">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span><span data-design-text-token="label-lg" class="font-body text-label-lg">Journal des actions</span>
+      </a>
+      {% endif %}
       <div class="my-gutter-sm border-t border-light-outline-variant"></div>
       <a href="{{ base_url }}produits" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>

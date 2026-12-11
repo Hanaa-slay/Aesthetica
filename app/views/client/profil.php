@@ -23,6 +23,12 @@ require __DIR__ . '/_header.php';
         </label>
         <?php if (isset($errors['email'])): ?>
             <p class="text-light-error" role="alert"><?= e($errors['email']) ?></p><?php endif; ?>
+        <?php if (!empty($profile['pending_email'])): ?>
+            <p role="status">Nouvelle adresse en attente de confirmation : <?= e($profile['pending_email']) ?>. L’adresse actuelle reste active jusque-là.</p>
+        <?php endif; ?>
+        <?php if (!empty($developmentLink)): ?>
+            <p>Confirmation de développement : <a class="underline" href="<?= e($developmentLink) ?>">Vérifier la nouvelle adresse</a></p>
+        <?php endif; ?>
 
         <label for="numero" class="flex flex-col gap-gutter-xs font-body text-label-md">Numéro de téléphone
             <input id="numero" name="numero" maxlength="30" value="<?= e($values['numero'] ?? $profile['numero'] ?? '') ?>" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary">

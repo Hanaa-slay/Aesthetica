@@ -9,6 +9,7 @@ use App\Model\CommandeModel;
 use App\Model\MouvementStock;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
+use App\Model\AuditLogModel;
 use App\Utils\Csrf;
 use App\Utils\Paginator;
 use App\Utils\ProduitImageUploader;
@@ -33,7 +34,8 @@ class BackofficeController
         private Csrf $csrf,
         private ProduitImageUploader $images,
         private MouvementStock $mouvements,
-        private ?CommandeModel $commandes = null
+        private ?CommandeModel $commandes = null,
+        private ?AuditLogModel $audit = null
     ) {
     }
 
@@ -446,6 +448,7 @@ class BackofficeController
         $produitId = (int) $produit['id'];
 
         $this->produits->delete($produitId);
+        $this->audit?->record('product.soft_deleted', isset($this->session->get('user')['id']) ? (int) $this->session->get('user')['id'] : null, null, 'product', $produitId);
         $this->flash('success', 'Le produit a été supprimé de la liste. Son historique est conservé.');
 
         $this->app->redirect('/gestion/produits');
@@ -533,7 +536,9 @@ class BackofficeController
             return;
         }
 
+        $oldRole = (string) $utilisateur['role'];
         $this->utilisateurs->updateRole((int) $utilisateur['id'], $role);
+        if ($oldRole !== $role) $this->audit?->record('user.role_changed', (int) $user['id'], (int) $utilisateur['id'], 'user', (int) $utilisateur['id'], $oldRole, $role);
         $this->flash('success', 'Le rôle de ' . (string) $utilisateur['nom'] . ' a été mis à jour.');
         $this->app->redirect('/gestion/utilisateurs');
     }

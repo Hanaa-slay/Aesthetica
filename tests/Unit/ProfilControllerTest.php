@@ -55,7 +55,7 @@ class ProfilControllerTest extends TestCase
 
     public function testProfileUpdateUsesSessionIdAndDoesNotAcceptRoleFromRequest(): void
     {
-        $user = ['id' => 7, 'nom' => 'Miora', 'role' => 'client'];
+        $user = ['id' => 7, 'nom' => 'Miora', 'role' => 'client', 'email' => 'miora@example.com'];
         $session = $this->createMock(Session::class);
         $session->method('get')->willReturnCallback(static function (string $key) use ($user) {
             return $key === 'user' ? $user : null;
@@ -85,16 +85,16 @@ class ProfilControllerTest extends TestCase
 
         $utilisateurs = $this->createMock(UtilisateurModel::class);
         $utilisateurs->expects($this->once())->method('getById')->with(7)->willReturn(
-            new Collection(['id' => 7, 'nom' => 'Miora', 'role' => 'client'])
+            new Collection(['id' => 7, 'nom' => 'Miora', 'email' => 'miora@example.com', 'role' => 'client', 'email_verified_at' => '2026-12-01'])
         );
-        $utilisateurs->expects($this->once())->method('emailUsedByAnotherUser')
-            ->with('miora@example.com', 7)->willReturn(false);
+        $utilisateurs->expects($this->once())->method('isEmailAvailable')
+            ->with('miora@example.com', 7)->willReturn(true);
         $utilisateurs->expects($this->once())->method('updateProfile')
             ->with(7, 'Miora Rabe', 'miora@example.com', '0330000003');
 
         $controller = new ProfilController($app, $utilisateurs, $session);
         $controller->update();
-        $this->assertSame(['id' => 7, 'nom' => 'Miora Rabe', 'role' => 'client'], $sessionWrites['user']);
+        $this->assertSame(['id' => 7, 'nom' => 'Miora Rabe', 'role' => 'client', 'email_verified_at' => '2026-12-01'], $sessionWrites['user']);
         $this->assertSame('Vos informations ont été mises à jour.', $sessionWrites['_flash']['message']);
     }
 }

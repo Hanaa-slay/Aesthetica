@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Page introuvable — Aesthettica</title>
+	<title>Produit introuvable — Aesthettica</title>
 	<link rel="stylesheet" href="/css/global.css">
 	<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 	<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
@@ -16,7 +16,7 @@
 					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
 					<span class="font-headline text-headline-sm">Aesthettica</span>
 				</a>
-				<a href="/produits" class="font-body text-label-md text-light-on-surface-variant transition-colors hover:text-light-primary">Tous les soins</a>
+				<!-- <a href="/produits" class="font-body text-label-md text-light-on-surface-variant transition-colors hover:text-light-primary">Tous les soins</a> -->
 			</div>
 		</header>
 
@@ -31,7 +31,7 @@
 						Découvrir les soins
 						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
 					</a>
-					<a href="/" class="font-body text-label-md text-light-on-surface-variant underline underline-offset-4 transition-colors hover:text-light-primary">Retour à l’accueil</a>
+					<a href="/produits" class="font-body text-label-md text-light-on-surface-variant underline underline-offset-4 transition-colors hover:text-light-primary">Retour au catalogue</a>
 				</div>
 			</section>
 

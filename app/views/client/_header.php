@@ -26,14 +26,14 @@ $isCommandes = strpos($currentPath, '/mes-commandes') === 0;
 					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
 					<span class="font-headline text-headline-sm">Aesthettica</span>
 				</a>
-				<nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
+				<!-- <nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
 					<a href="/produits" <?= $isProduits ? 'aria-current="page"' : '' ?> class="<?= $isProduits ? 'border-b-2 border-light-primary py-1 font-body text-label-lg text-light-primary' : 'py-1 font-body text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface' ?>">Tous les soins</a>
 					<?php foreach ($categories as $category): ?>
 						<a href="/produits?<?= e(http_build_query(['categorie' => (string) $category['id'], 'page' => 1])) ?>" class="py-1 font-body text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface">
 							<?= e($category['nom']) ?>
 						</a>
 					<?php endforeach; ?>
-				</nav>
+				</nav> -->
 				<div class="flex items-center gap-gutter-sm">
 					<?php if ($user !== null): ?>
 						<a href="/mes-commandes" class="hidden rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md sm:inline-flex <?= $isCommandes ? 'text-light-primary' : 'text-light-on-surface' ?>">Mes commandes</a>

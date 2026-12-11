@@ -26,6 +26,6 @@ class AuthMiddleware
             $this->app->redirect('/login');
             exit;
         }
-        $this->session->set('user', ['id' => $fresh['id'], 'nom' => $fresh['nom'], 'role' => $fresh['role']]);
+        $this->session->set('user', ['id' => $fresh['id'], 'nom' => $fresh['nom'], 'role' => $fresh['role'], 'email_verified_at' => $fresh['email_verified_at'] ?? null]);
     }
 }
