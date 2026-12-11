@@ -96,6 +96,7 @@ CREATE TABLE commande_fille (
 CREATE TABLE commande_statut (
   id INTEGER PRIMARY KEY,
   id_commande INTEGER NOT NULL REFERENCES commande(id),
+  id_ancien_statut_commande INTEGER REFERENCES statut_commande(id),
   id_statut_commande INTEGER NOT NULL REFERENCES statut_commande(id),
   id_utilisateur INTEGER NOT NULL REFERENCES utilisateur(id), -- auteur
   date TEXT NOT NULL  -- 'YYYY-MM-DD HH:MM:SS'
@@ -162,4 +163,5 @@ CREATE TABLE _migrations (
 INSERT INTO _migrations (name, applied_at)
 VALUES
   ('20261211120000_add_soft_delete_and_password_resets.sql', datetime('now')),
-  ('20261211170000_add_email_verification_and_audit_log.sql', datetime('now'));
+  ('20261211170000_add_email_verification_and_audit_log.sql', datetime('now')),
+  ('20261211180000_add_previous_order_status.sql', datetime('now'));

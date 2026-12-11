@@ -122,9 +122,16 @@ class CommandeModel
     public function historiqueStatuts(int $idCommande): array
     {
         return $this->db->fetchAll(
-            'SELECT s.nom AS statut, cs.date, u.nom AS auteur
+            'SELECT old_status.nom AS ancien_statut, s.nom AS nouveau_statut, cs.date, u.nom AS auteur
              FROM commande_statut cs
              JOIN statut_commande s ON s.id = cs.id_statut_commande
+             LEFT JOIN statut_commande old_status ON old_status.id = COALESCE(
+                 cs.id_ancien_statut_commande,
+                 (SELECT previous.id_statut_commande FROM commande_statut previous
+                  WHERE previous.id_commande = cs.id_commande
+                    AND (previous.date < cs.date OR (previous.date = cs.date AND previous.id < cs.id))
+                  ORDER BY previous.date DESC, previous.id DESC LIMIT 1)
+             )
              JOIN utilisateur u ON u.id = cs.id_utilisateur
              WHERE cs.id_commande = ? ORDER BY cs.date, cs.id',
             [$idCommande]
@@ -475,9 +482,10 @@ class CommandeModel
                 return false;
             }
             $now = date('Y-m-d H:i:s');
+            $ancienStatutId = $this->statutId((string) $commande['statut']);
             $this->db->runQuery(
-                'INSERT INTO commande_statut (id_commande, id_statut_commande, id_utilisateur, date) VALUES (?, ?, ?, ?)',
-                [$id, $this->statutId($statut), $idUtilisateur, $now]
+                'INSERT INTO commande_statut (id_commande, id_ancien_statut_commande, id_statut_commande, id_utilisateur, date) VALUES (?, ?, ?, ?, ?)',
+                [$id, $ancienStatutId, $this->statutId($statut), $idUtilisateur, $now]
             );
             if ($statut === 'annulé') {
                 foreach ($this->lignes($id) as $ligne) {

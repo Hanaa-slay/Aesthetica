@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié | Terminé | 11-12-2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11-12-2026 |
 | 3 | Journal des actions sensibles | En cours | … |
-| 4 | Historique des changements de statut des commandes | Terminé | 08-12-2026 |
+| 4 | Historique des changements de statut des commandes | Terminé | 11-12-2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | Terminé | 08-12-2026 |
 
@@ -117,16 +117,21 @@ La suppression logique de produit est enregistrée. Le projet ne propose pas enc
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11-12-2026 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11-12-2026 | ETU 1 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11-12-2026 | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11-12-2026 | ETU 1 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| commandé | en cours | Gestionnaire ou administrateur |
+| commandé | annulé | Client propriétaire, gestionnaire ou administrateur |
+| en cours | livré | Gestionnaire ou administrateur |
+| en cours | annulé | Gestionnaire ou administrateur |
+
+La première entrée conserve l'ancien statut à `NULL` (création de la commande). Pour les entrées antérieures à l'ajout de la colonne, l'ancien statut est déduit de l'événement précédent dans l'historique.
 
 ---
 
@@ -164,6 +169,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 1 | Codex | Implémenter le prérequis de suppression logique et le parcours mot de passe oublié | PHPUnit (90 tests, 338 assertions), PHPStan ciblé, initialisation SQLite du schéma et des seeds | Le premier essai a été relu et renforcé : consommation conditionnelle du jeton dans une transaction pour empêcher un double usage concurrent. |
 | Étapes 2 et 3 | Codex | Vérification d'e-mail, règles d'accès avant confirmation et journal d'actions sensibles | PHPUnit et PHPStan; revue des migrations, des routes et des champs journalisés | Les suppressions définitives restent non cochées car aucune opération de ce type n'existe encore dans l'application. |
+| Étape 4 | Codex | Compléter la transition et l'historique des statuts de commande | PHPUnit (modèle de commande), PHPStan ciblé, migration SQLite | L'ancien et le nouveau statut sont conservés; l'affichage reconstruit aussi l'ancien statut des événements existants. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -179,6 +185,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 11-12-2026 | Non chronométrée | Suppression logique, parcours de réinitialisation, migration, documentation et tests | Étapes 3 et 5 restent à réaliser | Aucun |
 | 11-12-2026 | Non chronométrée | Vérification d'e-mail et journalisation des connexions échouées, suppressions logiques et changements de rôle | Suppression définitive à connecter quand cette opération sera ajoutée; Étape 5 | PHPStan global ne peut pas ouvrir son port local dans cet environnement; un test préexistant de la page 404 échoue déjà sur son titre attendu. |
+| 11-12-2026 | Non chronométrée | Historique complet des changements de statut, transitions autorisées et migration | Étape 5 et journalisation des suppressions définitives | Aucun |
 
 ---
 
