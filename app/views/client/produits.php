@@ -31,9 +31,9 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
 					<span class="font-headline text-headline-sm">Aesthettica</span>
 				</a>
-			<nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
+			<!-- <nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
 					<a href="/produits" aria-current="page" class="border-b-2 border-light-primary py-1 font-body text-label-lg text-light-primary">Tous les soins</a>
-				</nav>
+				</nav> -->
 				<div class="flex items-center gap-gutter-sm">
 					<?php if ($user !== null): ?>
 						<a href="/mes-commandes" class="hidden rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface sm:inline-flex">Mes commandes</a>

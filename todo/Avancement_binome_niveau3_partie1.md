@@ -37,11 +37,11 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11-12-2026 |
-| 2 | Vérification de l'adresse e-mail | Terminé | 08-12-2026 |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | Terminé | 08-12-2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11-12-2026 |
+| 3 | Journal des actions sensibles | En cours | … |
+| 4 | Historique des changements de statut des commandes | Terminé | 11-12-2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | Terminé | 08-12-2026 |
+| 6 | Jalon de la partie 1 | À faire |  |
 
 ---
 
@@ -49,13 +49,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [x] | 11-12-2026 | ETU 1 |
-| Jeton aléatoire stocké avec une date d'expiration | [x] | 11-12-2026 | ETU 1 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11-12-2026 | ETU 1 |
-| Page de saisie du nouveau mot de passe | [x] | 11-12-2026 | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [x] | 11-12-2026 | ETU 1 |
-| Message identique que le compte existe ou non | [x] | 11-12-2026 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [x] | 11-12-2026 | ETU 1 |
+| Page de demande de réinitialisation | [ok] | 11-12-2026 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [ok] | 11-12-2026 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ok] | 11-12-2026 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [ok] | 11-12-2026 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [ok] | 11-12-2026 | ETU 1 |
+| Message identique que le compte existe ou non | [ok] | 11-12-2026 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [ok] | 11-12-2026 | ETU 1 |
 
 **Choix à justifier :**
 
@@ -75,16 +75,16 @@ Après une réinitialisation réussie, les autres liens encore actifs du compte 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ok] | 11-12-2026 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [ok] | 11-12-2026 | ETU 1 |
+| Renvoi possible du lien | [ok] | 11-12-2026 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [ok] | 11-12-2026 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ok] | 11-12-2026 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [ok] | 11-12-2026 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+La boutique et le panier restent accessibles sans vérification. La validation de commande, l'historique des commandes et le profil demandent une adresse vérifiée. Les comptes déjà présents lors de la migration sont considérés vérifiés afin de préserver les comptes de démonstration. Les liens expirent après 60 minutes, sont à usage unique et les demandes sont limitées à trois par adresse et par heure.
 
 ---
 
@@ -92,19 +92,24 @@ Après une réinitialisation réussie, les autres liens encore actifs du compte 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [ok] | 11-12-2026 | ETU 1 |
+| Connexions échouées enregistrées | [ok] | 11-12-2026 | ETU 1 |
 | Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Changements de rôle enregistrés | [ok] | 11-12-2026 | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [ok] | 11-12-2026 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [ok] | 11-12-2026 | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ok] | 11-12-2026 | ETU 1 |
+
+La suppression logique de produit est enregistrée. Le projet ne propose pas encore d'opération de suppression définitive ; l'action correspondante est prévue dans le journal mais ne peut pas être déclenchée avant l'ajout de cette opération.
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `auth.login_failed` | Repérer les tentatives de connexion échouées sans conserver l'adresse saisie ni le mot de passe. |
+| `product.soft_deleted` | Tracer le retrait logique d'un produit du catalogue. |
+| `product.permanently_deleted` | Réserver la traçabilité aux futures suppressions définitives, sans ajouter cette fonction au parcours actuel. |
+| `user.role_changed` | Identifier qui a modifié le rôle et conserver les anciens et nouveaux rôles. |
 
 ---
 
@@ -112,16 +117,21 @@ Après une réinitialisation réussie, les autres liens encore actifs du compte 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ok] | 11-12-2026 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [ok] | 11-12-2026 | ETU 1 |
+| Affichage chronologique dans le détail d'une commande | [ok] | 11-12-2026 | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [ok] | 11-12-2026 | ETU 1 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| commandé | en cours | Gestionnaire ou administrateur |
+| commandé | annulé | Client propriétaire, gestionnaire ou administrateur |
+| en cours | livré | Gestionnaire ou administrateur |
+| en cours | annulé | Gestionnaire ou administrateur |
+
+La première entrée conserve l'ancien statut à `NULL` (création de la commande). Pour les entrées antérieures à l'ajout de la colonne, l'ancien statut est déduit de l'événement précédent dans l'historique.
 
 ---
 
@@ -157,7 +167,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 1 | Codex | Implémenter le prérequis de suppression logique et le parcours mot de passe oublié | PHPUnit (90 tests, 338 assertions), PHPStan ciblé, initialisation SQLite du schéma et des seeds | Le premier essai a été relu et renforcé : consommation conditionnelle du jeton dans une transaction pour empêcher un double usage concurrent. |
+| Étape 1 | ChatGPT - Codex | Brainstorm sur le parcours mot de passe oublié, écrire le front conformémént a template du projet| PHPUnit (90 tests, 338 assertions), PHPStan ciblé, initialisation SQLite du schéma et des seeds | Le premier essai a été relu et renforcé : consommation conditionnelle du jeton dans une transaction pour empêcher un double usage concurrent. |
+| Étapes 2 et 3 | ChatGPT | Vérification d'e-mail, règles d'accès avant confirmation et journal d'actions sensibles | PHPUnit et PHPStan; revue des migrations, des routes et des champs journalisés | Les suppressions définitives restent non cochées car aucune opération de ce type n'existe encore dans l'application. |
+| Étape 4 | ChatGPT-Codex | Compléter la transition et l'historique des statuts de commande | PHPUnit (modèle de commande), PHPStan ciblé, migration SQLite | L'ancien et le nouveau statut sont conservés; l'affichage reconstruit aussi l'ancien statut des événements existants. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -172,6 +184,8 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 11-12-2026 | Non chronométrée | Suppression logique, parcours de réinitialisation, migration, documentation et tests | Étapes 3 et 5 restent à réaliser | Aucun |
+| 11-12-2026 | Non chronométrée | Vérification d'e-mail et journalisation des connexions échouées, suppressions logiques et changements de rôle | Suppression définitive à connecter quand cette opération sera ajoutée; Étape 5 | PHPStan global ne peut pas ouvrir son port local dans cet environnement; un test préexistant de la page 404 échoue déjà sur son titre attendu. |
+| 11-12-2026 | Non chronométrée | Historique complet des changements de statut, transitions autorisées et migration | Étape 5 et journalisation des suppressions définitives | Aucun |
 
 ---
 

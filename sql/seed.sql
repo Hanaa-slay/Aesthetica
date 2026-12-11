@@ -90,6 +90,8 @@ INSERT OR IGNORE INTO utilisateur (nom, email, mot_de_passe, numero, role) VALUE
     ('Client Test', 'client.test@aesthetica.mg', '$2y$10$AOGMkZhvf6XaB5dsGclk.OYhqCSFR71lXWYviZPRNQ8HiE0jzuUlG', '0340000103', 'client'),
     ('Client Test 2', 'client2.test@aesthetica.mg', '$2y$10$AOGMkZhvf6XaB5dsGclk.OYhqCSFR71lXWYviZPRNQ8HiE0jzuUlG', '0340000104', 'client');
 
+UPDATE utilisateur SET email_verified_at = COALESCE(email_verified_at, datetime('now'));
+
 INSERT OR IGNORE INTO statut_commande (nom) VALUES
     ('commandé'), ('en cours'), ('annulé'), ('livré');
 

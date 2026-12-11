@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\UtilisateurModel;
+use App\Model\AuditLogModel;
+use App\Utils\Config;
+use App\Utils\EmailVerificationService;
 use flight\Engine;
 use flight\Session;
 
@@ -13,7 +16,10 @@ class AuthController
     public function __construct(
         private Engine $app,
         private UtilisateurModel $utilisateurs,
-        private Session $session
+        private Session $session,
+        private ?EmailVerificationService $verification = null,
+        private ?Config $config = null,
+        private ?AuditLogModel $audit = null
     ) {
     }
 
@@ -51,6 +57,7 @@ class AuthController
         $utilisateur = $this->utilisateurs->getByEmail($email);
 
         if ($utilisateur === null || !password_verify($password, (string) $utilisateur['mot_de_passe'])) {
+            $this->audit?->record('auth.login_failed', null, $utilisateur === null ? null : (int) $utilisateur['id'], 'user', $utilisateur === null ? null : (int) $utilisateur['id']);
             $this->renderAuth([
                 'mode' => 'login',
                 'error' => 'Email ou mot de passe incorrect',
@@ -61,7 +68,12 @@ class AuthController
 
         // Keep the anonymous session cart while replacing the session identifier.
         $this->session->regenerate(true);
-        $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role']]);
+        $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role'], 'email_verified_at' => $utilisateur['email_verified_at'] ?? null]);
+        if (empty($utilisateur['email_verified_at'])) {
+            flash('info', 'Vérifiez votre adresse e-mail pour accéder aux fonctions de votre compte.', $this->session);
+            $this->app->redirect('/verification-email');
+            return;
+        }
         $returnTo = $this->session->get('return_after_login');
         $this->session->delete('return_after_login');
         flash('success', 'Connexion réussie.', $this->session);
@@ -101,7 +113,7 @@ class AuthController
         if (strlen($password) < 6) $errors['password'] = 'Le mot de passe doit contenir au moins 6 caractères.';
         if ($password !== $confirmation) $errors['password_confirmation'] = 'La confirmation ne correspond pas.';
         if (strlen($numero) > 30) $errors['numero'] = 'Le numéro ne peut pas dépasser 30 caractères.';
-        if ($errors === [] && $this->utilisateurs->getByEmail($email) !== null) {
+        if ($errors === [] && !$this->utilisateurs->isEmailAvailable($email)) {
             $errors['email'] = 'Cette adresse email est déjà utilisée.';
         }
 
@@ -127,12 +139,10 @@ class AuthController
             return;
         }
 
-        $this->session->regenerate(true);
-        $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role']]);
-        $returnTo = $this->session->get('return_after_login');
-        $this->session->delete('return_after_login');
-        flash('success', 'Compte créé avec succès.', $this->session);
-        $this->app->redirect($returnTo === '/panier/valider' ? '/panier/valider' : '/produits');
+        $link = $this->verification?->sendRegistrationLink((int) $utilisateur['id'], $email);
+        if ($link !== null && $this->config?->env() === 'development') $this->session->set('email_verification_development_link', $link);
+        flash('success', 'Compte créé. Consultez votre e-mail pour vérifier votre adresse avant de vous connecter.', $this->session);
+        $this->app->redirect('/verification-email');
     }
 
     public function logout(): void

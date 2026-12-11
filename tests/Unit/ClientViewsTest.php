@@ -121,7 +121,7 @@ final class ClientViewsTest extends TestCase
         $detail = $this->render('commande_detail', [
             'commande' => ['id' => 12, 'date' => '2026-12-01', 'statut' => 'commandé', 'total' => 30000],
             'lines' => [['nom' => 'Sérum', 'qte' => 1, 'prix' => 30000, 'sous_total' => 30000]],
-            'history' => [['date' => '2026-12-01', 'statut' => 'commandé', 'auteur' => 'client']],
+            'history' => [['date' => '2026-12-01', 'ancien_statut' => null, 'nouveau_statut' => 'commandé', 'auteur' => 'client']],
             'csrf' => 'token',
         ]);
         self::assertStringContainsString('Historique des statuts', $detail);

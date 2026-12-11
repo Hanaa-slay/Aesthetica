@@ -48,7 +48,7 @@ require __DIR__ . '/_header.php';
 							<li
 								class="relative flex flex-col gap-1 border-b border-light-outline-variant py-gutter-sm before:absolute before:-left-[25px] before:top-5 before:h-2 before:w-2 before:rounded-full before:bg-light-secondary">
 								<span
-									class="font-body text-label-md text-light-on-surface"><?= e($entry['statut']) ?></span><span
+									class="font-body text-label-md text-light-on-surface"><?php if (!empty($entry['ancien_statut'])): ?><?= e($entry['ancien_statut']) ?> → <?php endif; ?><?= e($entry['nouveau_statut']) ?></span><span
 									class="font-body text-body-sm text-light-on-surface-variant"><?= e($entry['date']) ?> ·
 									<?= e($entry['auteur']) ?></span></li><?php endforeach; ?>
 					</ol><?php endif; ?>

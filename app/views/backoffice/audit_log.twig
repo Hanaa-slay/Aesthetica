@@ -1,0 +1,16 @@
+{% extends 'backoffice/layout.twig' %}
+{% block title %}Journal des actions{% endblock %}
+{% block page_title %}Journal des actions sensibles{% endblock %}
+{% block content %}
+<form method="get" action="/admin/journal" class="flex flex-wrap items-end gap-gutter-md">
+  <label>Action <select name="action"><option value="">Toutes</option>{% for action in actions %}<option value="{{ action }}" {% if filtres.action == action %}selected{% endif %}>{{ action }}</option>{% endfor %}</select></label>
+  <label>Utilisateur (ID) <input name="user_id" type="number" min="1" value="{{ filtres.user_id }}"></label>
+  <label>Du <input name="date_from" type="date" value="{{ filtres.date_from }}"></label>
+  <label>Au <input name="date_to" type="date" value="{{ filtres.date_to }}"></label>
+  <button class="rounded-md border px-gutter-md py-2" type="submit">Filtrer</button>
+</form>
+<div class="overflow-x-auto"><table class="w-full text-left"><thead><tr><th>Date</th><th>Action</th><th>Acteur</th><th>Cible</th><th>Changement de rôle</th></tr></thead><tbody>
+{% for entry in entries %}<tr class="border-t border-light-outline-variant"><td>{{ entry.occurred_at }}</td><td>{{ entry.action }}</td><td>{{ entry.actor_name|default('—') }}</td><td>{{ entry.target_name|default(entry.target_type ~ ' #' ~ entry.target_id)|default('—') }}</td><td>{{ entry.old_role|default('') }}{% if entry.new_role %} → {{ entry.new_role }}{% endif %}</td></tr>{% else %}<tr><td colspan="5">Aucune action trouvée.</td></tr>{% endfor %}
+</tbody></table></div>
+<nav aria-label="Pagination" class="flex gap-gutter-sm">{% if pagination.hasPrevious() %}<a href="?page={{ pagination.previousPage() }}&action={{ filtres.action|url_encode }}&user_id={{ filtres.user_id|url_encode }}&date_from={{ filtres.date_from|url_encode }}&date_to={{ filtres.date_to|url_encode }}">Précédent</a>{% endif %}{% if pagination.hasNext() %}<a href="?page={{ pagination.nextPage() }}&action={{ filtres.action|url_encode }}&user_id={{ filtres.user_id|url_encode }}&date_from={{ filtres.date_from|url_encode }}&date_to={{ filtres.date_to|url_encode }}">Suivant</a>{% endif %}</nav>
+{% endblock %}

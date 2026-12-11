@@ -2,7 +2,7 @@
 $items = is_array($items ?? null) ? $items : [];
 $cart = is_array($cart ?? null) ? $cart : [];
 $categories = is_array($categories ?? null) ? $categories : [];
-$title = "Aesthettica — Soins botaniques de saison";
+$title = "Aesthetica — Soins botaniques de saison";
 require __DIR__ . '/_header.php';
 ?>
 			<section class="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
@@ -70,10 +70,10 @@ require __DIR__ . '/_header.php';
 						<h2 class="font-headline text-headline-md text-light-on-surface">Produits récents</h2>
 						<p class="font-body text-body-sm text-light-on-surface-variant">Une sélection de soins à intégrer dès aujourd'hui dans votre routine.</p>
 					</div>
-					<a href="/produits" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 font-body text-label-md text-light-on-surface transition-colors hover:border-light-outline">
+					<!-- <a href="/produits" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 font-body text-label-md text-light-on-surface transition-colors hover:border-light-outline">
 						Tous les soins
 						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-					</a>
+					</a> -->
 				</div>
 
 				<?php if ($items === []): ?>
