@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Controller\BackofficeController;
 use App\Model\Categories;
 use App\Model\CommandeModel;
+use App\Model\AuditLogModel;
 use App\Model\MouvementStock;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
@@ -21,6 +22,61 @@ use PHPUnit\Framework\TestCase;
 
 class BackofficeControllerTest extends TestCase
 {
+    public function testRestoreFromTrashIsLogged(): void
+    {
+        $user = ['id' => 3, 'nom' => 'Gestionnaire', 'role' => 'gestionnaire'];
+        $app = $this->getMockBuilder(Engine::class)->disableOriginalConstructor()->addMethods(['redirect', 'request'])->getMock();
+        $app->method('request')->willReturn($this->request(['csrf_token' => 'valid-token']));
+        $app->expects($this->once())->method('redirect')->with('/gestion/corbeille');
+        $session = $this->createMock(Session::class);
+        $session->method('get')->with('user')->willReturn($user);
+        $session->expects($this->once())->method('set')->with('flash', ['type' => 'success', 'message' => 'Le produit a été restauré dans le catalogue.']);
+        $products = $this->createMock(Produit::class);
+        $products->expects($this->once())->method('getDeletedById')->with(12)->willReturn(new Collection(['id' => 12]));
+        $products->expects($this->once())->method('restore')->with(12)->willReturn(true);
+        $audit = $this->createMock(AuditLogModel::class);
+        $audit->expects($this->once())->method('record')->with('product.restored', 3, null, 'product', 12, null, null);
+
+        $this->controller($app, $session, $products, csrf: $this->validCsrf(), audit: $audit)->produitRestaurer('12');
+    }
+
+    public function testPermanentDeletionIsLoggedAndDeletesTheImageForAdmin(): void
+    {
+        $user = ['id' => 1, 'nom' => 'Admin', 'role' => 'admin'];
+        $app = $this->getMockBuilder(Engine::class)->disableOriginalConstructor()->addMethods(['redirect', 'request'])->getMock();
+        $app->method('request')->willReturn($this->request(['csrf_token' => 'valid-token']));
+        $app->expects($this->once())->method('redirect')->with('/gestion/corbeille');
+        $session = $this->createMock(Session::class);
+        $session->method('get')->with('user')->willReturn($user);
+        $session->expects($this->once())->method('set')->with('flash', ['type' => 'success', 'message' => 'Le produit a été définitivement supprimé.']);
+        $products = $this->createMock(Produit::class);
+        $products->expects($this->once())->method('getDeletedById')->with(15)->willReturn(new Collection(['id' => 15, 'image_path' => 'uploads/produits/test.webp']));
+        $products->expects($this->once())->method('hasDependencies')->with(15)->willReturn(false);
+        $products->expects($this->once())->method('permanentlyDelete')->with(15)->willReturn(true);
+        $images = $this->createMock(ProduitImageUploader::class);
+        $images->expects($this->once())->method('delete')->with('uploads/produits/test.webp');
+        $audit = $this->createMock(AuditLogModel::class);
+        $audit->expects($this->once())->method('record')->with('product.permanently_deleted', 1, null, 'product', 15, null, null);
+
+        $this->controller($app, $session, $products, csrf: $this->validCsrf(), images: $images, audit: $audit)
+            ->produitSupprimerDefinitivement('15');
+    }
+
+    public function testNonAdminCannotPermanentlyDeleteFromTrash(): void
+    {
+        $user = ['id' => 4, 'nom' => 'Gestionnaire', 'role' => 'gestionnaire'];
+        $app = $this->getMockBuilder(Engine::class)->disableOriginalConstructor()->addMethods(['redirect', 'request'])->getMock();
+        $app->method('request')->willReturn($this->request(['csrf_token' => 'valid-token']));
+        $app->expects($this->once())->method('redirect')->with('/gestion/corbeille');
+        $session = $this->createMock(Session::class);
+        $session->method('get')->with('user')->willReturn($user);
+        $session->expects($this->once())->method('set')->with('flash', ['type' => 'error', 'message' => 'Seul un administrateur peut supprimer définitivement un produit.']);
+        $products = $this->createMock(Produit::class);
+        $products->expects($this->never())->method('getDeletedById');
+
+        $this->controller($app, $session, $products, csrf: $this->validCsrf())->produitSupprimerDefinitivement('15');
+    }
+
     public function testGestionnaireCanCancelOrderFromBackoffice(): void
     {
         $user = ['id' => 2, 'nom' => 'Hery Rakoto', 'role' => 'gestionnaire'];
@@ -1130,7 +1186,8 @@ class BackofficeControllerTest extends TestCase
         ?Csrf $csrf = null,
         ?ProduitImageUploader $images = null,
         ?MouvementStock $mouvements = null,
-        ?CommandeModel $commandes = null
+        ?CommandeModel $commandes = null,
+        ?AuditLogModel $audit = null
     ): BackofficeController {
         return new BackofficeController(
             $app,
@@ -1141,7 +1198,8 @@ class BackofficeControllerTest extends TestCase
             $csrf ?? $this->createMock(Csrf::class),
             $images ?? $this->createMock(ProduitImageUploader::class),
             $mouvements ?? $this->createMock(MouvementStock::class),
-            $commandes
+            $commandes,
+            $audit
         );
     }
 }

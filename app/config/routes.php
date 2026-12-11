@@ -71,6 +71,9 @@ $router->group('', function (Router $router) {
 
     $router->group('/gestion', function (Router $router) {
         $router->get('/dashboard', [BackofficeController::class, 'dashboard']);
+        $router->get('/corbeille', [BackofficeController::class, 'corbeille']);
+        $router->post('/corbeille/produits/@id:[0-9]+/restaurer', [BackofficeController::class, 'produitRestaurer']);
+        $router->post('/corbeille/produits/@id:[0-9]+/supprimer-definitivement', [BackofficeController::class, 'produitSupprimerDefinitivement'])->addMiddleware(AdminOnlyMiddleware::class);
         $router->get('/produits', [BackofficeController::class, 'produits']);
         $router->get('/produits/nouveau', [BackofficeController::class, 'produitNouveau']);
         $router->post('/produits', [BackofficeController::class, 'produitCreer']);

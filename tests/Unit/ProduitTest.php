@@ -25,6 +25,7 @@ class ProduitTest extends TestCase
                 image_path TEXT,
                 actif INTEGER NOT NULL DEFAULT 1,
                 deleted_at TEXT,
+                deleted_actif INTEGER,
                 stock_alerte INTEGER NOT NULL DEFAULT 5
             )'
         );
@@ -110,6 +111,48 @@ class ProduitTest extends TestCase
 
         $this->assertSame(28000, $produit->getPrixActuel(1));
         $this->assertNull($produit->getPrixActuel(2));
+    }
+
+    public function testTrashRestorePreservesThePreviousActiveState(): void
+    {
+        $db = $this->createDatabase();
+        $produits = new Produit($db);
+        $produits->delete(1);
+        $produits->delete(2);
+
+        $this->assertSame(2, $produits->countDeleted());
+        $trashed = $produits->searchDeleted(10, 0);
+        $this->assertCount(2, $trashed);
+        $dependencies = [];
+        foreach ($trashed as $trashedProduct) {
+            $dependencies[(int) $trashedProduct['id']] = (int) $trashedProduct['has_dependencies'];
+        }
+        $this->assertSame(1, $dependencies[1]);
+        $this->assertSame(0, $dependencies[2]);
+        $deleted = $produits->getDeletedById(1);
+        $this->assertInstanceOf(Collection::class, $deleted);
+        $this->assertSame(1, (int) $deleted['deleted_actif']);
+        $this->assertTrue($produits->restore(1));
+        $this->assertTrue($produits->restore(2));
+        $this->assertSame(1, (int) $db->fetchField('SELECT actif FROM produit WHERE id = 1'));
+        $this->assertSame(0, (int) $db->fetchField('SELECT actif FROM produit WHERE id = 2'));
+        $this->assertSame(0, $produits->countDeleted());
+    }
+
+    public function testPermanentDeletionRequiresTrashAndNoHistoryReferences(): void
+    {
+        $db = $this->createDatabase();
+        $produits = new Produit($db);
+        $produits->delete(1);
+        $produits->delete(2);
+        $db->runQuery("INSERT INTO prix_produit (id_produit, prix, date_prix_produit) VALUES (2, 12000, '2026-12-01')");
+
+        $this->assertFalse($produits->permanentlyDelete(1));
+        $this->assertNotNull($produits->getDeletedById(1));
+        $this->assertTrue($produits->permanentlyDelete(2));
+        $this->assertNull($produits->getDeletedById(2));
+        $this->assertSame(0, (int) $db->fetchField('SELECT COUNT(*) FROM prix_produit WHERE id_produit = 2'));
+        $this->assertFalse($produits->permanentlyDelete(2));
     }
 
     public function testCreateInsertsProductAndInitialPrice(): void

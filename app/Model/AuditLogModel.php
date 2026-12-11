@@ -8,7 +8,7 @@ use flight\database\SimplePdo;
 
 class AuditLogModel
 {
-    public const ACTIONS = ['auth.login_failed', 'product.soft_deleted', 'product.permanently_deleted', 'user.role_changed'];
+    public const ACTIONS = ['auth.login_failed', 'product.soft_deleted', 'product.restored', 'product.permanently_deleted', 'user.role_changed'];
     public function __construct(private SimplePdo $db) {}
 
     public function record(string $action, ?int $actorId = null, ?int $targetUserId = null, ?string $targetType = null, ?int $targetId = null, ?string $oldRole = null, ?string $newRole = null): void

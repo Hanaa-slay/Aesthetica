@@ -209,5 +209,6 @@ Une ligne par séance de travail.
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** 
 
 
+
 **Points à reprendre avec l'enseignant :** 
-Monsieur, enfaite, vu que dans les niveaux, il y a beaucoup de notions qu'on ne connaissait pas encore, et que le temps etait restraint, on avait pas le temps d'apprendre du coup, parce que notre priorité est toujours de finir mal
+Enfaite, vu que dans les niveaux, il y a beaucoup de notions qu'on ne connaissait pas encore, et que le temps etait restraint, on avait pas le temps d'apprendre du coup, parce que notre priorité est toujours de finir d'abord.

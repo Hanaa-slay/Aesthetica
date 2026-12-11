@@ -12,6 +12,7 @@ CREATE TABLE produit (
   image_path TEXT,
   actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0,1)),
   deleted_at TEXT,
+  deleted_actif INTEGER CHECK (deleted_actif IN (0,1)),
   stock_alerte integer not null default 5 check (stock_alerte >= 0)
 );
 
@@ -164,4 +165,5 @@ INSERT INTO _migrations (name, applied_at)
 VALUES
   ('20261211120000_add_soft_delete_and_password_resets.sql', datetime('now')),
   ('20261211170000_add_email_verification_and_audit_log.sql', datetime('now')),
-  ('20261211180000_add_previous_order_status.sql', datetime('now'));
+  ('20261211180000_add_previous_order_status.sql', datetime('now')),
+  ('20261211190000_add_product_trash_restore.sql', datetime('now'));

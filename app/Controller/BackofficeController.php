@@ -124,6 +124,80 @@ class BackofficeController
         ]);
     }
 
+    public function corbeille(): void
+    {
+        $pagination = new Paginator($this->produits->countDeleted(), $this->currentPage(), 20);
+        $this->app->render('backoffice/corbeille', [
+            'user' => $this->currentUser(),
+            'active_nav' => 'corbeille',
+            'breadcrumbs' => [['label' => 'Corbeille']],
+            'produits' => $this->produits->searchDeleted($pagination->perPage(), $pagination->offset()),
+            'total' => $pagination->total(),
+            'pagination' => $pagination,
+            'pagination_path' => 'gestion/corbeille',
+            'flash' => $this->pullFlash(),
+        ]);
+    }
+
+    public function produitRestaurer(string $id): void
+    {
+        if (!$this->csrfIsValid()) {
+            $this->rejectCsrf('/gestion/corbeille');
+            return;
+        }
+
+        $produit = $this->produits->getDeletedById((int) $id);
+        if ($produit === null) {
+            $this->app->halt(404, 'Produit introuvable dans la corbeille.');
+            return;
+        }
+
+        $produitId = (int) $produit['id'];
+        if (!$this->produits->restore($produitId)) {
+            $this->flash('error', 'Le produit n’a pas pu être restauré.');
+            $this->app->redirect('/gestion/corbeille');
+            return;
+        }
+
+        $user = $this->currentUser();
+        $this->audit?->record('product.restored', isset($user['id']) ? (int) $user['id'] : null, null, 'product', $produitId);
+        $this->flash('success', 'Le produit a été restauré dans le catalogue.');
+        $this->app->redirect('/gestion/corbeille');
+    }
+
+    public function produitSupprimerDefinitivement(string $id): void
+    {
+        if (!$this->csrfIsValid()) {
+            $this->rejectCsrf('/gestion/corbeille');
+            return;
+        }
+
+        $user = $this->currentUser();
+        if (!is_array($user) || ($user['role'] ?? null) !== 'admin') {
+            $this->flash('error', 'Seul un administrateur peut supprimer définitivement un produit.');
+            $this->app->redirect('/gestion/corbeille');
+            return;
+        }
+
+        $produit = $this->produits->getDeletedById((int) $id);
+        if ($produit === null) {
+            $this->app->halt(404, 'Produit introuvable dans la corbeille.');
+            return;
+        }
+
+        $produitId = (int) $produit['id'];
+        if ($this->produits->hasDependencies($produitId) || !$this->produits->permanentlyDelete($produitId)) {
+            $this->flash('error', 'Suppression définitive refusée : ce produit est lié à des commandes ou à des mouvements de stock.');
+            $this->app->redirect('/gestion/corbeille');
+            return;
+        }
+
+        $this->audit?->record('product.permanently_deleted', (int) $user['id'], null, 'product', $produitId);
+        $this->images->delete(isset($produit['image_path']) ? (string) $produit['image_path'] : null);
+        $this->flash('success', 'Le produit a été définitivement supprimé.');
+        $this->app->redirect('/gestion/corbeille');
+    }
+
     public function stock(): void
     {
         $filtres = $this->stockFilters();
@@ -457,7 +531,8 @@ class BackofficeController
         $produitId = (int) $produit['id'];
 
         $this->produits->delete($produitId);
-        $this->audit?->record('product.soft_deleted', isset($this->session->get('user')['id']) ? (int) $this->session->get('user')['id'] : null, null, 'product', $produitId);
+        $user = $this->currentUser();
+        $this->audit?->record('product.soft_deleted', isset($user['id']) ? (int) $user['id'] : null, null, 'product', $produitId);
         $this->flash('success', 'Le produit a été supprimé de la liste. Son historique est conservé.');
 
         $this->app->redirect('/gestion/produits');
