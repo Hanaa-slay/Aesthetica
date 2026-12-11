@@ -121,7 +121,7 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 ## Étape 4 : Formulaires complets
 
 - [ok] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [partiel] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
