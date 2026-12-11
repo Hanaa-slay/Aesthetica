@@ -183,9 +183,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 11-12-2026 | Non chronométrée | Suppression logique, parcours de réinitialisation, migration, documentation et tests | Étapes 3 et 5 restent à réaliser | Aucun |
+| 11-12-2026 | Non chronométrée | Suppression logique, parcours de réinitialisation, migration, documentation et tests | Étapes 3 et 5 restent à réaliser |  |
 | 11-12-2026 | Non chronométrée | Vérification d'e-mail et journalisation des connexions échouées, suppressions logiques et changements de rôle | Suppression définitive à connecter quand cette opération sera ajoutée; Étape 5 | PHPStan global ne peut pas ouvrir son port local dans cet environnement; un test préexistant de la page 404 échoue déjà sur son titre attendu. |
-| 11-12-2026 | Non chronométrée | Historique complet des changements de statut, transitions autorisées et migration | Étape 5 et journalisation des suppressions définitives | Aucun |
+| 11-12-2026 | Non chronométrée | Historique complet des changements de statut, transitions autorisées et migration | Étape 5 et journalisation des suppressions définitives | |
 
 ---
 
@@ -193,8 +193,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | étape 1-4  |
+| Membre 2 (ETU 2) | étape 5-6 |
 
 ---
 
@@ -202,8 +202,12 @@ Une ligne par séance de travail.
 
 **Points réussis :** …
 
-**Difficultés principales :** …
+**Difficultés principales :** 
+- Gestion de temps: on a eu du mal à gerer le peu de temps qu'il nous restait (la journée, since monsieur told us que c'est à rendre cet après-midi, et que on avait même pas encore terminé le niveau 2). Nous avons eu du mal à répartir les tâches et à terminer sans utiliser d'IA.
+- Toujours dans le contexte du  temps: le travail s'accumulait très vite, so at  the end, on avait plus le temps de réfléchir à comment est ce qu'on allait traiter les tâches,on a du utiliser les AI pour finir à temps. Bien évidemment on est conscient que c'est pas oké et que c'est contradictoire au main objectif de ce tp.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** 
 
-**Points à reprendre avec l'enseignant :** …
+
+**Points à reprendre avec l'enseignant :** 
+Monsieur, enfaite, vu que dans les niveaux, il y a beaucoup de notions qu'on ne connaissait pas encore, et que le temps etait restraint, on avait pas le temps d'apprendre du coup, parce que notre priorité est toujours de finir mal
