@@ -24,6 +24,7 @@ class ProduitTest extends TestCase
                 id_categorie INTEGER NOT NULL,
                 image_path TEXT,
                 actif INTEGER NOT NULL DEFAULT 1,
+                deleted_at TEXT,
                 stock_alerte INTEGER NOT NULL DEFAULT 5
             )'
         );
@@ -225,7 +226,7 @@ class ProduitTest extends TestCase
         $this->assertTrue($produit->hasDependencies(2));
     }
 
-    public function testDeleteRemovesProductAndPrices(): void
+    public function testDeleteMarksProductDeletedAndPreservesPrices(): void
     {
         $db = $this->createDatabase();
         $produit = new Produit($db);
@@ -236,7 +237,10 @@ class ProduitTest extends TestCase
 
         $prix = $db->fetchRow('SELECT COUNT(*) AS total FROM prix_produit WHERE id_produit = 1');
         $this->assertInstanceOf(Collection::class, $prix);
-        $this->assertSame(0, (int) $prix['total']);
+        $this->assertSame(2, (int) $prix['total']);
+        $deletedAt = $db->fetchField('SELECT deleted_at FROM produit WHERE id = 1');
+        $this->assertNotEmpty($deletedAt);
+        $this->assertSame(0, (int) $db->fetchField('SELECT actif FROM produit WHERE id = 1'));
     }
 
     public function testGetStockSumsEntriesAndExits(): void
@@ -256,6 +260,17 @@ class ProduitTest extends TestCase
         $this->assertCount(2, $produit->searchWithDetails(['categorie' => 1]));
         $this->assertCount(1, $produit->searchWithDetails(['statut' => 'inactif']));
         $this->assertCount(0, $produit->searchWithDetails(['recherche' => 'introuvable']));
+    }
+
+    public function testDeletedProductsAreExcludedFromBackofficeSearch(): void
+    {
+        $db = $this->createDatabase();
+        $db->runQuery("INSERT INTO produit (id, nom, id_categorie, actif, deleted_at) VALUES (3, 'Archivé', 1, 0, '2026-12-11 10:00:00')");
+        $produit = new Produit($db);
+
+        $this->assertSame(2, $produit->countWithDetails());
+        $this->assertCount(2, $produit->searchWithDetails());
+        $this->assertNull($produit->getById(3));
     }
 
     public function testSearchWithDetailsFiltersLowStockAndPaginates(): void

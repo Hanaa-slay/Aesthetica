@@ -11,6 +11,7 @@ CREATE TABLE produit (
   id_categorie INTEGER NOT NULL REFERENCES categorie(id),
   image_path TEXT,
   actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0,1)),
+  deleted_at TEXT,
   stock_alerte integer not null default 5 check (stock_alerte >= 0)
 );
 
@@ -30,6 +31,18 @@ CREATE TABLE utilisateur (
   role TEXT NOT NULL DEFAULT 'client'
        CHECK (role IN ('client','gestionnaire','admin'))
 );
+
+CREATE TABLE password_reset_tokens (
+  id INTEGER PRIMARY KEY,
+  email_hash TEXT NOT NULL,
+  user_id INTEGER REFERENCES utilisateur(id),
+  token_hash TEXT UNIQUE,
+  requested_at TEXT NOT NULL,
+  expires_at TEXT,
+  used_at TEXT
+);
+CREATE INDEX idx_password_reset_email_request
+ON password_reset_tokens(email_hash, requested_at);
 
 CREATE TABLE statut_commande (
   id INTEGER PRIMARY KEY,
@@ -110,3 +123,12 @@ SELECT
     ) AS total
 
 FROM commande c;
+
+-- The fresh SQLite schema already includes the changes from this migration.
+CREATE TABLE _migrations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  applied_at TEXT NOT NULL
+);
+INSERT INTO _migrations (name, applied_at)
+VALUES ('20261211120000_add_soft_delete_and_password_resets.sql', datetime('now'));

@@ -445,15 +445,8 @@ class BackofficeController
 
         $produitId = (int) $produit['id'];
 
-        if ($this->produits->hasDependencies($produitId)) {
-            $this->produits->setActif($produitId, false);
-            $this->flash('info', 'Ce produit est lié à des commandes ou des mouvements de stock : il a été désactivé.');
-        } else {
-            $imagePath = $produit['image_path'] !== null ? (string) $produit['image_path'] : null;
-            $this->produits->delete($produitId);
-            $this->images->delete($imagePath);
-            $this->flash('success', 'Le produit a été supprimé.');
-        }
+        $this->produits->delete($produitId);
+        $this->flash('success', 'Le produit a été supprimé de la liste. Son historique est conservé.');
 
         $this->app->redirect('/gestion/produits');
     }

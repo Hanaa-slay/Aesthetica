@@ -19,6 +19,7 @@ use App\Utils\Config;
 use App\Utils\Csrf;
 use App\Utils\DatabaseFactory;
 use App\Utils\ProduitImageUploader;
+use App\Utils\PasswordResetMailer;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -129,6 +130,9 @@ $substitutions = [
     Session::class => $session,
     Csrf::class => $csrf,
     ProduitImageUploader::class => new ProduitImageUploader($projectRoot),
+    PasswordResetMailer::class => new PasswordResetMailer(
+        $projectRoot . $ds . 'app' . $ds . 'log' . $ds . 'password-reset-mailbox.log'
+    ),
     // Nullable constructor params are otherwise left as null by Dice (it only
     // auto-creates non-nullable type hints). Force construction explicitly.
     CommandeModel::class => CommandeModel::class,

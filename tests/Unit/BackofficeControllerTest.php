@@ -667,7 +667,7 @@ class BackofficeControllerTest extends TestCase
         )->produitMettreAJour('4');
     }
 
-    public function testProduitSupprimerDeletesUnusedProduct(): void
+    public function testProduitSupprimerSoftDeletesProductAndKeepsItsImage(): void
     {
         $produit = new Collection([
             'id' => 4,
@@ -686,17 +686,16 @@ class BackofficeControllerTest extends TestCase
         $session = $this->createMock(Session::class);
         $session->expects($this->once())->method('set')->with('flash', [
             'type' => 'success',
-            'message' => 'Le produit a été supprimé.',
+            'message' => 'Le produit a été supprimé de la liste. Son historique est conservé.',
         ]);
 
         $produits = $this->createMock(Produit::class);
         $produits->method('getById')->with(4)->willReturn($produit);
-        $produits->method('hasDependencies')->with(4)->willReturn(false);
         $produits->expects($this->once())->method('delete')->with(4);
         $produits->expects($this->never())->method('setActif');
 
         $images = $this->createMock(ProduitImageUploader::class);
-        $images->expects($this->once())->method('delete')->with('uploads/produits/mascara.jpg');
+        $images->expects($this->never())->method('delete');
 
         $this->controller(
             $app,
@@ -709,7 +708,7 @@ class BackofficeControllerTest extends TestCase
         )->produitSupprimer('4');
     }
 
-    public function testProduitSupprimerDeactivatesReferencedProduct(): void
+    public function testProduitSupprimerSoftDeletesProductEvenWhenItHasDependencies(): void
     {
         $produit = new Collection([
             'id' => 4,
@@ -727,15 +726,14 @@ class BackofficeControllerTest extends TestCase
 
         $session = $this->createMock(Session::class);
         $session->expects($this->once())->method('set')->with('flash', [
-            'type' => 'info',
-            'message' => 'Ce produit est lié à des commandes ou des mouvements de stock : il a été désactivé.',
+            'type' => 'success',
+            'message' => 'Le produit a été supprimé de la liste. Son historique est conservé.',
         ]);
 
         $produits = $this->createMock(Produit::class);
         $produits->method('getById')->with(4)->willReturn($produit);
-        $produits->method('hasDependencies')->with(4)->willReturn(true);
-        $produits->expects($this->once())->method('setActif')->with(4, false);
-        $produits->expects($this->never())->method('delete');
+        $produits->expects($this->once())->method('delete')->with(4);
+        $produits->expects($this->never())->method('setActif');
 
         $images = $this->createMock(ProduitImageUploader::class);
         $images->expects($this->never())->method('delete');
