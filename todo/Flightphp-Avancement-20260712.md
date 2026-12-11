@@ -14,13 +14,6 @@
 | Contexte choisi (gargote, papeterie, autre) | E-commerce |
 | Nom du projet | Aesthetica |
 | Adresse du dépôt Git | https://github.com/Hanaa-slay/Aesthetica |
-| Membre 1 (nom, prénom) | Hanaa-slay |
-| ETU 1 (numéro étudiant du membre 1) | ETU004273 |
-| Membre 2 (nom, prénom) | ArsenohThierry |
-| ETU 2 (numéro étudiant du membre 2) | ETU004031 |
-| Contexte choisi (gargote, papeterie, autre) | E-Commerce |
-| Nom du projet | Aesthetica |
-| Adresse du dépôt Git | https://github.com/Hanaa-slay/Aesthetica |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -44,10 +37,10 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 6 | Première entité de bout en bout (clients) | À faire | 08/12/2026 |
+| 7 | Authentification et rôles | À faire | 08/12/2026 |
+| 8 | Maquettes et retours visuels | À faire | 08/12/2026 |
+| 9 | Jalon de fin de séance | À faire | 11/12/2026 |
 
 ---
 
@@ -109,7 +102,7 @@
 
 - [ok] Cahier des charges lu par les deux membres
 - [ok] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [ok] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -161,17 +154,22 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [ok] | 08/12/2026 | ETU1 |
+| Pagination | [ok] | 08/12/2026 | ETU1 |
+| Détail | [ok] | 08/12/2026 | ETU1 |
+| Page 404 pour un identifiant inexistant | [ok] | 11/12/2026 | ok |
+| Formulaire de création avec validation côté serveur | [ ] | ETU2 | 11/12/2026 |
+| Modification | [ok] | 08/12/2026 | ETU2 |
+| Suppression avec confirmation | [ok] | … | ETU2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- Grouper les routes selon role 
+- Creer un Model pour chaque table 
+- Requetes base dans Models
+- Controller ne fair que appeler les models , gestion des roles et retourner les vues , pas de logique 
+
+
 
 ---
 
@@ -188,7 +186,8 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
 - Injections sql : aucune vulnerabilite
-- 
+- Pas encore de limite de tentative
+
 
 ---
 
@@ -197,7 +196,7 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 - [ok] Croquis ou maquettes des écrans principaux ajoutés au dépôt
 - [ok] Messages de succès et d'erreur présents
 - [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [ok] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 - Couleurs : Nature :  vert (#083726),orange (#C88D5E), tons clairs (#F9FAF6) et texte fonce (#1A1C1A).
@@ -223,7 +222,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/2026 | 4h (19h-23h) | Etape 1-4 | Etape 5-8 | Conflits Git |
+| 08/12/2026 | 7h (07h-9h)(19h-00h) | Etape 5-8 | Etape 9 | Conflits Git, pas de connexion internet |
+| 08/12/2026 | 7h (07h-9h)(19h-00h) | Etape 1-6 | Etape 7-9 | On a du recommencer le projet a cause de beaucoup d inconveniences |
+| 09/12/2026 | 3h (08h-11h) | Debut de partie 2 | Partie 2 | On a du recommencer le projet a cause de beaucoup d inconveniences |
 
 ---
 
@@ -238,10 +240,12 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Creation du cahier des charges rapides 
 
-**Difficultés principales du projet :** …
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Difficultés principales du projet :** Conflits de collaborations
+
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Appeler la base avec flight 
+gerer les routes , (groupes ) les roles ( middlewares )
 
 **Points à reprendre avec l'enseignant :** …

@@ -109,7 +109,7 @@ require __DIR__ . '/_header.php';
 								<footer class="flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
 									<span class="font-body text-title-md text-light-on-surface"><?= $product['prix_actuel'] !== null ? e(number_format((float) $product['prix_actuel'], 0, ',', ' ') . ' Ar') : 'Indisponible' ?></span>
 									<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
-										<form method="post" action="/panier/ajouter" class="flex items-center gap-gutter-xs">
+										<form method="post" action="/panier/ajouter" class="flex items-center gap-gutter-xs" data-cart-add>
 											<?= csrf_field($csrf ?? '') ?>
 											<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 											<label class="sr-only" for="accueil-quantity-<?= e($productId) ?>">Quantité</label>

@@ -35,7 +35,11 @@ class CatalogueController
     public function detail(string $id): void
     {
         $product = $this->catalogue->find((int) $id);
-        if ($product === null) { $this->app->halt(404, 'Produit introuvable.'); return; }
+        if ($product === null) {
+            $this->app->response()->status(404);
+            PhpView::render($this->app, 'erreurs/404');
+            return;
+        }
         $user = $this->session->get('user');
         $query = $this->app->request()->query;
         $backQuery = http_build_query(['q' => (string) ($query->q ?? ''), 'categorie' => (string) ($query->categorie ?? ''), 'prix_min' => (string) ($query->prix_min ?? ''), 'prix_max' => (string) ($query->prix_max ?? '')]);

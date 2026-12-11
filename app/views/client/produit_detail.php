@@ -38,7 +38,7 @@ $remaining = max(0, (int) ($remainingStock ?? 0));
 						<?= $remaining > 0 ? 'En stock · ' . e($remaining) . ' disponible(s)' : 'Stock indisponible ou quantité maximale déjà dans votre panier.' ?>
 					</div>
 					<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
-						<form method="post" action="/panier/ajouter" class="flex flex-wrap items-end gap-gutter-sm">
+						<form method="post" action="/panier/ajouter" class="flex flex-wrap items-end gap-gutter-sm" data-cart-add>
 							<?= csrf_field($csrf ?? '') ?>
 							<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 							<label class="flex flex-col gap-gutter-xs font-body text-label-md text-light-on-surface" for="detail-quantity">Quantité

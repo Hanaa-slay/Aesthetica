@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Hanaa-slay |
+| ETU 1 (numéro étudiant du membre 1) | ETU004273 |
+| Membre 2 (nom, prénom) | ArsenohThierry |
+| ETU 2 (numéro étudiant du membre 2) | ETU004031 |
+| Contexte choisi (gargote, papeterie, autre) | E-Commerce |
+| Nom du projet | Aesthetica |
+| Adresse du dépôt Git | https://github.com/Hanaa-slay/Aesthetica |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,9 +22,9 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [ok] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [ok] Les rôles et la protection des routes fonctionnent
+- [ok] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [ ] Le `README` permet de lancer le projet
 

@@ -146,7 +146,6 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 										<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
 											<form method="post" action="/panier/ajouter" class="flex items-center gap-gutter-xs" data-cart-add>
 												<?= csrf_field($csrf) ?>
-												<input type="hidden" name="ajax" value="1">
 												<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 												<label class="sr-only" for="featured-quantity-<?= e($productId) ?>">Quantité</label>
 												<input id="featured-quantity-<?= e($productId) ?>" type="number" name="quantite" value="1" min="1" max="<?= e($remaining) ?>" required class="w-16 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-2 py-2 text-center font-mono text-mono-sm text-light-on-surface">
@@ -190,7 +189,6 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 									<?php if ($remaining > 0 && $product['prix_actuel'] !== null): ?>
 										<form method="post" action="/panier/ajouter" data-cart-add>
 											<?= csrf_field($csrf) ?>
-											<input type="hidden" name="ajax" value="1">
 											<input type="hidden" name="id_produit" value="<?= e($productId) ?>">
 											  <label class="sr-only" for="quantity-<?= e($productId) ?>">Quantité</label>
 											  <input id="quantity-<?= e($productId) ?>" type="number" name="quantite" value="1" min="1" max="<?= e($remaining) ?>" required class="w-14 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-1 py-2 text-center font-mono text-mono-sm text-light-on-surface">

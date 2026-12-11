@@ -21,8 +21,23 @@ final class ClientViewsTest extends TestCase
 
         self::assertStringContainsString('&lt;Sérum&gt;', $html);
         self::assertStringContainsString('action="/panier/ajouter"', $html);
+        self::assertStringContainsString('data-cart-add', $html);
+        self::assertStringNotContainsString('name="ajax"', $html);
         self::assertStringContainsString('max="3"', $html);
         self::assertStringContainsString('name="_csrf" value="token"', $html);
+    }
+
+    public function testHomeAddToCartFormIsInterceptedWithoutAjaxFlag(): void
+    {
+        $html = $this->render('accueil', [
+            'items' => [['id' => 8, 'nom' => 'Sérum', 'categorie' => 'Visage', 'description' => '', 'prix_actuel' => 25000, 'stock' => 3, 'image_path' => null]],
+            'cart' => [],
+            'csrf' => 'token',
+        ]);
+
+        self::assertStringContainsString('action="/panier/ajouter"', $html);
+        self::assertStringContainsString('data-cart-add', $html);
+        self::assertStringNotContainsString('name="ajax"', $html);
     }
 
     public function testProductDetailUsesSafeDefaultsForIncompleteProductData(): void

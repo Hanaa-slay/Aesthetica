@@ -10,6 +10,7 @@ use App\Model\UtilisateurModel;
 use App\Utils\PhpView;
 use DomainException;
 use flight\Engine;
+use flight\net\Request;
 use flight\Session;
 
 class PanierController
@@ -44,7 +45,7 @@ class PanierController
     public function ajouter(): void
     {
         $data = $this->app->request()->data;
-        $ajax = (string) ($data->ajax ?? '') === '1';
+        $ajax = strpos(Request::getHeader('Accept'), 'application/json') !== false;
         $id = (int) ($data->id_produit ?? 0);
         $quantity = filter_var($data->quantite ?? null, FILTER_VALIDATE_INT);
         $product = $id > 0 ? $this->catalogue->find($id) : null;
@@ -76,7 +77,7 @@ class PanierController
                 ]);
                 return;
             }
-            flash('success', 'Produit ajouté au panier.', $this->session);
+            // flash('success', 'Produit ajouté au panier.', $this->session);
         }
         $this->app->redirect('/panier');
     }
