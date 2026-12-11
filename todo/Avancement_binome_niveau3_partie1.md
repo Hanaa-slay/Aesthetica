@@ -41,7 +41,7 @@
 | 3 | Journal des actions sensibles | En cours | … |
 | 4 | Historique des changements de statut des commandes | Terminé | 11-12-2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | Terminé | 08-12-2026 |
+| 6 | Jalon de la partie 1 | À faire |  |
 
 ---
 
@@ -167,9 +167,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 1 | Codex | Implémenter le prérequis de suppression logique et le parcours mot de passe oublié | PHPUnit (90 tests, 338 assertions), PHPStan ciblé, initialisation SQLite du schéma et des seeds | Le premier essai a été relu et renforcé : consommation conditionnelle du jeton dans une transaction pour empêcher un double usage concurrent. |
-| Étapes 2 et 3 | Codex | Vérification d'e-mail, règles d'accès avant confirmation et journal d'actions sensibles | PHPUnit et PHPStan; revue des migrations, des routes et des champs journalisés | Les suppressions définitives restent non cochées car aucune opération de ce type n'existe encore dans l'application. |
-| Étape 4 | Codex | Compléter la transition et l'historique des statuts de commande | PHPUnit (modèle de commande), PHPStan ciblé, migration SQLite | L'ancien et le nouveau statut sont conservés; l'affichage reconstruit aussi l'ancien statut des événements existants. |
+| Étape 1 | ChatGPT - Codex | Brainstorm sur le parcours mot de passe oublié, écrire le front conformémént a template du projet| PHPUnit (90 tests, 338 assertions), PHPStan ciblé, initialisation SQLite du schéma et des seeds | Le premier essai a été relu et renforcé : consommation conditionnelle du jeton dans une transaction pour empêcher un double usage concurrent. |
+| Étapes 2 et 3 | ChatGPT | Vérification d'e-mail, règles d'accès avant confirmation et journal d'actions sensibles | PHPUnit et PHPStan; revue des migrations, des routes et des champs journalisés | Les suppressions définitives restent non cochées car aucune opération de ce type n'existe encore dans l'application. |
+| Étape 4 | ChatGPT-Codex | Compléter la transition et l'historique des statuts de commande | PHPUnit (modèle de commande), PHPStan ciblé, migration SQLite | L'ancien et le nouveau statut sont conservés; l'affichage reconstruit aussi l'ancien statut des événements existants. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
