@@ -27,6 +27,48 @@ final class ClientViewsTest extends TestCase
         self::assertStringContainsString('name="_csrf" value="token"', $html);
     }
 
+    public function testProductCatalogueKeepsOnlyTheCategorySelectFilter(): void
+    {
+        $html = $this->render('produits', [
+            'items' => [],
+            'categories' => [
+                ['id' => 1, 'nom' => 'Visage'],
+                ['id' => 2, 'nom' => 'Corps'],
+            ],
+            'filters' => ['q' => '', 'categorie' => '', 'prix_min' => '', 'prix_max' => ''],
+            'total' => 0,
+            'page' => 1,
+            'pages' => 1,
+        ]);
+
+        self::assertSame(1, substr_count($html, 'name="categorie"'));
+        self::assertStringNotContainsString('aria-label="Filtrer par catégorie"', $html);
+        self::assertStringNotContainsString('href="/produits?categorie=', $html);
+        self::assertStringContainsString('<option value="1"', $html);
+        self::assertStringContainsString('Visage</option>', $html);
+    }
+
+    public function testProfileUsesTheSharedStorefrontShellAndStyles(): void
+    {
+        $html = $this->render('profil', [
+            'profile' => new Collection(['id' => 2, 'nom' => 'Miora', 'email' => 'miora@example.test', 'numero' => null]),
+            'user' => ['id' => 2, 'nom' => 'Miora', 'role' => 'client'],
+            'values' => [],
+            'errors' => [],
+            'csrf' => 'csrf-token',
+            'currentPath' => '/mon-compte',
+            'title' => 'Mon profil',
+            'cart' => [],
+        ]);
+
+        self::assertStringContainsString('href="/css/global.css"', $html);
+        self::assertStringNotContainsString('href="/css/style.css"', $html);
+        self::assertStringContainsString('Mon profil', $html);
+        self::assertStringContainsString('rounded-lg border border-light-outline-variant', $html);
+        self::assertStringContainsString('name="_csrf" value="csrf-token"', $html);
+        self::assertStringContainsString('Aesthettica', $html);
+    }
+
     public function testHomeAddToCartFormIsInterceptedWithoutAjaxFlag(): void
     {
         $html = $this->render('accueil', [
