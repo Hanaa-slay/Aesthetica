@@ -223,6 +223,11 @@ class BackofficeController
         $this->changerStatutCommande((int) $id, 'livré', 'La commande a été marquée comme livrée.');
     }
 
+    public function commandeAnnuler(string $id): void
+    {
+        $this->changerStatutCommande((int) $id, 'annulé', 'La commande a été annulée. Le stock a été rétabli.');
+    }
+
     private function changerStatutCommande(int $id, string $statut, string $successMessage): void
     {
         if (!$this->csrfIsValid()) {

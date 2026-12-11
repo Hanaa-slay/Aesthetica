@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Controller\BackofficeController;
 use App\Model\Categories;
+use App\Model\CommandeModel;
 use App\Model\MouvementStock;
 use App\Model\Produit;
 use App\Model\UtilisateurModel;
@@ -20,6 +21,37 @@ use PHPUnit\Framework\TestCase;
 
 class BackofficeControllerTest extends TestCase
 {
+    public function testGestionnaireCanCancelOrderFromBackoffice(): void
+    {
+        $user = ['id' => 2, 'nom' => 'Hery Rakoto', 'role' => 'gestionnaire'];
+        $request = $this->request(['csrf_token' => 'valid-token', 'retour' => 'statut=en%20cours']);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/commandes?statut=en%20cours');
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturnCallback(
+            static fn (string $key) => $key === 'user' ? $user : null
+        );
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'success',
+            'message' => 'La commande a été annulée. Le stock a été rétabli. (#42)',
+        ]);
+
+        $commandes = $this->createMock(CommandeModel::class);
+        $commandes->expects($this->once())->method('find')->with(42)
+            ->willReturn(new Collection(['id' => 42, 'statut' => 'en cours']));
+        $commandes->expects($this->once())->method('changerStatut')
+            ->with(42, 'annulé', 'gestionnaire', 2)->willReturn(true);
+
+        $this->controller($app, $session, null, null, null, $this->validCsrf(), null, null, $commandes)
+            ->commandeAnnuler('42');
+    }
+
     public function testDashboardRendersWithSessionUser(): void
     {
         $user = ['id' => 1, 'nom' => 'Admine', 'role' => 'admin'];
@@ -1014,7 +1046,8 @@ class BackofficeControllerTest extends TestCase
         ?UtilisateurModel $utilisateurs = null,
         ?Csrf $csrf = null,
         ?ProduitImageUploader $images = null,
-        ?MouvementStock $mouvements = null
+        ?MouvementStock $mouvements = null,
+        ?CommandeModel $commandes = null
     ): BackofficeController {
         return new BackofficeController(
             $app,
@@ -1024,7 +1057,8 @@ class BackofficeControllerTest extends TestCase
             $utilisateurs ?? $this->createMock(UtilisateurModel::class),
             $csrf ?? $this->createMock(Csrf::class),
             $images ?? $this->createMock(ProduitImageUploader::class),
-            $mouvements ?? $this->createMock(MouvementStock::class)
+            $mouvements ?? $this->createMock(MouvementStock::class),
+            $commandes
         );
     }
 }

@@ -257,8 +257,14 @@ class CommandeModel
                 return false;
             }
             $transitions = [
-                'commandé' => ['en cours' => ['gestionnaire', 'admin'], 'annulé' => ['client']],
-                'en cours' => ['livré' => ['gestionnaire', 'admin']],
+                'commandé' => [
+                    'en cours' => ['gestionnaire', 'admin'],
+                    'annulé' => ['client', 'gestionnaire', 'admin'],
+                ],
+                'en cours' => [
+                    'livré' => ['gestionnaire', 'admin'],
+                    'annulé' => ['gestionnaire', 'admin'],
+                ],
             ];
             if (!isset($transitions[$commande['statut']][$statut]) || !in_array($role, $transitions[$commande['statut']][$statut], true)) {
                 $this->db->rollBack();

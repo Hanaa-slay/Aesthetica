@@ -135,6 +135,14 @@
                         <span data-design-text-token="label-md">Confirmer</span>
                       </button>
                     </form>
+                    <form method="post" action="{{ base_url }}gestion/commandes/{{ commande.id }}/annuler" class="inline-flex">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="retour" value="{{ retour }}">
+                      <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-light-error text-light-error font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+                        <span data-design-text-token="label-md">Annuler</span>
+                      </button>
+                    </form>
                   {% elseif statut == 'en cours' %}
                     <form method="post" action="{{ base_url }}gestion/commandes/{{ commande.id }}/livrer" class="inline-flex">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -142,6 +150,14 @@
                       <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
                         <span data-design-text-token="label-md">Marquer livrée</span>
+                      </button>
+                    </form>
+                    <form method="post" action="{{ base_url }}gestion/commandes/{{ commande.id }}/annuler" class="inline-flex">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="retour" value="{{ retour }}">
+                      <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full border border-light-error text-light-error font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+                        <span data-design-text-token="label-md">Annuler</span>
                       </button>
                     </form>
                   {% else %}
