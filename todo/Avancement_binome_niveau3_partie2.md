@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -69,22 +69,41 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | Les deux (ETU004273, ETU004031) |
+| Alerte de commandes en retard | [x] | 11/12/2026 | Les deux (ETU004273, ETU004031) |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | Les deux (ETU004273, ETU004031) |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | Les deux (ETU004273, ETU004031) |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | Les deux (ETU004273, ETU004031) |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : **propre à chaque produit**, via `produit.stock_alerte` (valeur entière enregistrée sur la fiche produit). Une alerte est levée quand le stock courant est **inférieur ou égal** à ce seuil. Le stock courant est calculé en base à partir de `mouvement_stock` : somme des entrées moins somme des sorties. Seuls les produits non supprimés et actifs sont surveillés.
+- Critère d'une commande en retard : la commande n'est ni livrée ni annulée, son **dernier statut** (le plus récent dans `commande_statut`) est `commandé` ou `en cours`, et sa date est **antérieure de plus de 48 heures** (`CommandeModel::RETARD_HEURES = 48`). Le calcul est fait en SQL, avec la même sous-requête « dernier statut » que la liste des commandes.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT p.id,
+       p.nom,
+       p.image_path,
+       p.stock_alerte,
+       COALESCE((
+           SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+           FROM mouvement_stock m
+           WHERE m.id_produit = p.id
+       ), 0) AS stock
+FROM produit p
+WHERE p.deleted_at IS NULL
+  AND p.actif = 1
+  AND COALESCE((
+          SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+          FROM mouvement_stock m
+          WHERE m.id_produit = p.id
+      ), 0) <= p.stock_alerte
+ORDER BY stock ASC, p.nom ASC;
 ```
+
+**Liens des alertes :** stock bas → `gestion/stock?stock_faible=1` (case « stock faible » déjà présente dans le filtre de réapprovisionnement) ; commandes en retard → `gestion/commandes?retard=1` (case « En retard » ajoutée au filtre de la liste des commandes). Les deux listes affichent alors uniquement les éléments concernés et conservent les totaux filtrés.
 
 ---
 
@@ -109,9 +128,9 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
+| Saisie du formulaire conservée après l'échec | [ok] | 11/12/2026 | ETU1 ET 2 |
 | Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
+| Détection de l'état en ligne ou hors ligne | [ok] | 09/12/2026 | ETU 2 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
@@ -165,7 +184,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 - Alertes du tableau de bord | OpenCode (agent IA, Big Pickle) | Ajouter les alertes de stock bas et de commandes en retard sur le tableau de bord, avec texte + icône, liens vers les listes filtrées et calcul côté base de données. | `composer check` OK (107 tests, 414 assertions, PHPStan niveau 8) ; requêtes SQLite de contrôle ; smoke tests HTTP sur le dashboard et les filtres `stock_faible=1` / `retard=1` (états vide et avec données). | Seuil de stock bas basé sur `produit.stock_alerte` ; retard défini à 48 h sur le dernier statut ; agrégats ajoutés dans `Produit` et `CommandeModel` ; section « Alertes » dans le dashboard (aucune information portée par la couleur seule) ; filtre « En retard » ajouté à la liste des commandes. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

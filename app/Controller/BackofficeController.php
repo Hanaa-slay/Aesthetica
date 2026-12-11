@@ -70,10 +70,17 @@ class BackofficeController
         $graphique = $this->chartBars($serie['points']);
         $recentes = $this->commandes->searchForGestion($filtresModel, 5, 0);
         $topProduits = $this->commandes->topProduitsForGestion($filtresModel, 3);
+        $alertesStock = $this->produits->alertesStockBas(5);
+        $alertesRetard = $this->commandes->alertesCommandesEnRetard(5);
 
         $this->app->render('backoffice/dashboard', [
             'user' => $user,
             'active_nav' => 'dashboard',
+            'alertes_stock' => $alertesStock,
+            'alertes_stock_total' => $this->produits->countAlertesStockBas(),
+            'alertes_retard' => $alertesRetard,
+            'alertes_retard_total' => $this->commandes->countAlertesCommandesEnRetard(),
+            'retard_heures' => CommandeModel::RETARD_HEURES,
             'filtres' => $filtres,
             'filtres_query' => $this->queryString($filtresModel),
             'presets' => $this->dashboardPresets($filtres['periode']),
@@ -268,6 +275,7 @@ class BackofficeController
             'filtres_query' => $this->queryString($filtres),
             'retour' => $this->queryString(array_merge($filtres, ['page' => $pagination->page()])),
             'statuts' => CommandeModel::STATUTS,
+            'retard_heures' => CommandeModel::RETARD_HEURES,
             'flash' => $this->pullFlash(),
         ]);
     }
@@ -762,7 +770,7 @@ class BackofficeController
     }
 
     /**
-     * @return array{recherche: string, statut: string, date_debut: string, date_fin: string}
+     * @return array{recherche: string, statut: string, date_debut: string, date_fin: string, retard: int}
      */
     private function commandeFilters(): array
     {
@@ -778,6 +786,7 @@ class BackofficeController
             'statut' => $statut,
             'date_debut' => $this->validDate((string) ($query->date_debut ?? '')),
             'date_fin' => $this->validDate((string) ($query->date_fin ?? '')),
+            'retard' => ((string) ($query->retard ?? '')) === '1' ? 1 : 0,
         ];
     }
 

@@ -40,8 +40,8 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 08/12/2026 |
-| 2 | Commandes et lignes de commande | À faire | Terminé |
-| 3 | Tri, recherche et filtres | À faire |  |
+| 2 | Commandes et lignes de commande | Terminé | 09/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 09/12/2026 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
 | 6 | Tableau de bord | Terminé | 11/12/2026 |
@@ -228,14 +228,15 @@ ORDER BY c.date;
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Il a apprecie ! , 
+sauf les textes des ia pour donner beaucup de contextes ( on a enleve )
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
 - [ok] Dépôt Git propre, avec un historique de commits lisible
-- [] `README` à jour (installation, lancement, comptes de démonstration)
+- [ok] `README` à jour (installation, lancement, comptes de démonstration)
 - [ok] `schema.sql` et `seed.sql` à jour
 - [ok] Maquettes et charte ajoutées au dépôt
 - [] Note de recherche complète, sources incluses
@@ -273,7 +274,7 @@ En lui demandant d'implementer l'interface des mouvements de stock : il l'a mis 
 
 - jeton csrf : utilisation , et pourquoi 
 - importance des securisations de l'application 
-- 
+
 
 
 ---
@@ -284,7 +285,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 09/12/2026 | 4h | … | … | … |
+| 09/12/2026 | 4h | 09/12/2026 | Etape 1-3 |  |
+| 09/12/2026 | 4h | 09/12/2026 | Etape 4-7 |  |
 
 ---
 
@@ -299,10 +301,10 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Mieux respect des normes -> moins de conflits pas comme au debut 
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Traiter des sujets qu on na pas encore vu demande trop de temps 
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** FIltres des roles 
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** 

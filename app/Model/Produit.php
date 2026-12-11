@@ -210,6 +210,54 @@ class Produit
     }
 
     /**
+     * Active products whose current stock is at or below their own alert
+     * threshold. Stock is computed in SQL from stock movements.
+     *
+     * @return array<int, array<string, mixed>|Collection>
+     */
+    public function alertesStockBas(int $limit = 5): array
+    {
+        $limit = max(1, $limit);
+
+        return $this->db->fetchAll(
+            "SELECT p.id, p.nom, p.image_path, p.stock_alerte,
+                    COALESCE((
+                        SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+                        FROM mouvement_stock m
+                        WHERE m.id_produit = p.id
+                    ), 0) AS stock
+               FROM produit p
+              WHERE p.deleted_at IS NULL
+                AND p.actif = 1
+                AND COALESCE((
+                        SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+                        FROM mouvement_stock m
+                        WHERE m.id_produit = p.id
+                    ), 0) <= p.stock_alerte
+              ORDER BY stock ASC, p.nom ASC
+              LIMIT ?",
+            [$limit]
+        );
+    }
+
+    public function countAlertesStockBas(): int
+    {
+        $row = $this->db->fetchRow(
+            "SELECT COUNT(*) AS total
+               FROM produit p
+              WHERE p.deleted_at IS NULL
+                AND p.actif = 1
+                AND COALESCE((
+                        SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+                        FROM mouvement_stock m
+                        WHERE m.id_produit = p.id
+                    ), 0) <= p.stock_alerte"
+        );
+
+        return $row === null ? 0 : (int) $row['total'];
+    }
+
+    /**
      * @param array<string, mixed> $filters
      */
     private function detailsWhere(array $filters): string

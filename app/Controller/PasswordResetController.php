@@ -49,6 +49,10 @@ class PasswordResetController
 
     public function requestReset(): void
     {
+        // Drop any development link from a previous request before handling
+        // the new one, so the form never shows a stale token.
+        $this->session->delete('password_reset_development_link');
+
         $emailInput = $this->app->request()->data->email ?? null;
         $email = is_string($emailInput) ? trim($emailInput) : '';
         if (strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL)) {

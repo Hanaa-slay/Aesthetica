@@ -14,6 +14,98 @@
 {% block content %}
   {% include 'backoffice/_flash.twig' %}
 
+  {% set alertes_stock = alertes_stock|default([]) %}
+  {% set alertes_retard = alertes_retard|default([]) %}
+  {% set alertes_stock_total = alertes_stock_total|default(alertes_stock|length) %}
+  {% set alertes_retard_total = alertes_retard_total|default(alertes_retard|length) %}
+  {% set retard_heures = retard_heures|default(48) %}
+
+  <!-- Alerts -->
+  <section aria-labelledby="alertes-titre" class="flex flex-col gap-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 id="alertes-titre" data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Alertes</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Signalements calculés en base, toutes périodes confondues.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+      <!-- Low stock alert -->
+      <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">production_quantity_limits</span>
+            </span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <h3 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Stock bas</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                {% if alertes_stock_total > 0 %}
+                  {{ alertes_stock_total }} produit{{ alertes_stock_total > 1 ? 's' : '' }} au niveau ou sous son seuil d’alerte.
+                {% else %}
+                  Aucun produit sous son seuil d’alerte.
+                {% endif %}
+              </p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-1 rounded-full shrink-0">{{ alertes_stock_total }}</span>
+        </div>
+
+        {% if alertes_stock is not empty %}
+          <ul class="flex flex-col divide-y divide-light-outline-variant border-y border-light-outline-variant">
+            {% for produit in alertes_stock %}
+              <li class="flex items-center justify-between gap-gutter-sm py-2">
+                <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface truncate">{{ produit.nom }}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">{{ produit.stock }} / {{ produit.stock_alerte }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <a href="{{ base_url }}gestion/stock?stock_faible=1" class="mt-auto inline-flex items-center gap-gutter-xs font-body text-label-md text-light-primary hover:underline">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          <span data-design-text-token="label-md">Voir les produits concernés</span>
+        </a>
+      </article>
+
+      <!-- Late orders alert -->
+      <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-sm min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-error-container text-light-on-error-container shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">schedule</span>
+            </span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <h3 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Commandes en retard</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                {% if alertes_retard_total > 0 %}
+                  {{ alertes_retard_total }} commande{{ alertes_retard_total > 1 ? 's' : '' }} encore à confirmer ou en cours depuis plus de {{ retard_heures }} h.
+                {% else %}
+                  Aucune commande en attente depuis plus de {{ retard_heures }} h.
+                {% endif %}
+              </p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-1 rounded-full shrink-0">{{ alertes_retard_total }}</span>
+        </div>
+
+        {% if alertes_retard is not empty %}
+          <ul class="flex flex-col divide-y divide-light-outline-variant border-y border-light-outline-variant">
+            {% for commande in alertes_retard %}
+              <li class="flex items-center justify-between gap-gutter-sm py-2">
+                <span class="font-body text-label-md text-light-on-surface truncate">#{{ commande.id }} · {{ commande.client_nom }}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap">{{ commande.date|date('d/m/Y H:i') }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <a href="{{ base_url }}gestion/commandes?retard=1" class="mt-auto inline-flex items-center gap-gutter-xs font-body text-label-md text-light-primary hover:underline">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          <span data-design-text-token="label-md">Voir les commandes concernées</span>
+        </a>
+      </article>
+    </div>
+  </section>
+
   <!-- Period selector -->
   <section aria-label="Choix de la période" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">

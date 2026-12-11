@@ -16,6 +16,9 @@ class CommandeModel
     /** @var string[] */
     public const STATUTS = ['commandé', 'en cours', 'annulé', 'livré'];
 
+    /** Orders still waiting confirmation or delivery after this delay are "late". */
+    public const RETARD_HEURES = 48;
+
     public function __construct(private SimplePdo $db) {}
 
     /** @param array<int|string, int> $panier */
@@ -155,7 +158,7 @@ class CommandeModel
     }
 
     /**
-     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string, retard?: int} $filters
      * @return array<int, array<string, mixed>|\flight\util\Collection>
      */
     public function searchForGestion(array $filters = [], int $limit = 15, int $offset = 0): array
@@ -181,7 +184,7 @@ class CommandeModel
     }
 
     /**
-     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string, retard?: int} $filters
      */
     public function countForGestion(array $filters = []): int
     {
@@ -200,7 +203,7 @@ class CommandeModel
      * Aggregate the same rows as searchForGestion() so that dashboard totals
      * always match the order list filtered on the same period.
      *
-     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string, retard?: int} $filters
      * @return array{commandes: int, ca: int, ca_brut: int, articles: int, annulees: int, en_attente: int, en_cours: int, livrees: int}
      */
     public function totauxForGestion(array $filters = []): array
@@ -263,7 +266,7 @@ class CommandeModel
      * used for short periods, months for longer ones, so the chart stays
      * readable whatever the selected range.
      *
-     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string, retard?: int} $filters
      * @return array{mode: 'jour'|'mois', points: array<int, array{date: string, label: string, commandes: int, ca: int}>}
      */
     public function serieForGestion(array $filters = [], int $maxJours = 31): array
@@ -360,7 +363,7 @@ class CommandeModel
     /**
      * Best-selling products over the same period, excluding cancelled orders.
      *
-     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string, retard?: int} $filters
      * @return array<int, array<string, mixed>|\flight\util\Collection>
      */
     public function topProduitsForGestion(array $filters = [], int $limit = 3): array
@@ -388,7 +391,51 @@ class CommandeModel
     }
 
     /**
-     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * Orders still "commandé" or "en cours" older than the delay threshold.
+     * This is computed in SQL (latest status + date comparison).
+     *
+     * @return array<int, array<string, mixed>|\flight\util\Collection>
+     */
+    public function alertesCommandesEnRetard(int $limit = 5, ?int $delaiHeures = null): array
+    {
+        $limit = max(1, $limit);
+        $delai = $delaiHeures ?? self::RETARD_HEURES;
+        $seuil = date('Y-m-d H:i:s', time() - ($delai * 3600));
+
+        return $this->db->fetchAll(
+            "SELECT c.id, c.date, u.nom AS client_nom,
+                    (SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                     WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) AS statut,
+                    (SELECT COALESCE(SUM(f.qte * f.prix), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS total
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur
+             WHERE c.date <= ?
+               AND (SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                    WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) IN ('commandé', 'en cours')
+             ORDER BY c.date ASC, c.id ASC
+             LIMIT ?",
+            [$seuil, $limit]
+        );
+    }
+
+    public function countAlertesCommandesEnRetard(?int $delaiHeures = null): int
+    {
+        $delai = $delaiHeures ?? self::RETARD_HEURES;
+        $seuil = date('Y-m-d H:i:s', time() - ($delai * 3600));
+
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*)
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur
+             WHERE c.date <= ?
+               AND (SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                    WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) IN ('commandé', 'en cours')",
+            [$seuil]
+        );
+    }
+
+    /**
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string, retard?: int} $filters
      * @return array{0: string, 1: list<mixed>}
      */
     private function buildGestionWhere(array $filters): array
@@ -429,6 +476,14 @@ class CommandeModel
         if ($this->isValidDate($dateFin)) {
             $conditions[] = 'c.date <= ?';
             $params[] = $dateFin . ' 23:59:59';
+        }
+
+        if (!empty($filters['retard'])) {
+            $seuil = date('Y-m-d H:i:s', time() - (self::RETARD_HEURES * 3600));
+            $conditions[] = 'c.date <= ?';
+            $params[] = $seuil;
+            $conditions[] = '(SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                     WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) IN (\'commandé\', \'en cours\')';
         }
 
         $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
