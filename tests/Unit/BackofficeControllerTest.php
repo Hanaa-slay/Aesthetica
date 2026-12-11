@@ -521,6 +521,51 @@ class BackofficeControllerTest extends TestCase
         )->produitCreer();
     }
 
+    public function testProduitCreerRejectsMalformedIntegerFields(): void
+    {
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'nom' => 'Soin de test',
+            'id_categorie' => '1',
+            'prix' => '18000abc',
+            'stock_alerte' => '5.5',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())
+            ->method('render')
+            ->with('backoffice/produit_form', $this->callback(
+                static function (array $data): bool {
+                    return in_array('Le prix doit être supérieur à zéro.', $data['errors'], true)
+                        && in_array('Le seuil d’alerte doit être un entier positif ou nul.', $data['errors'], true);
+                }
+            ));
+        $app->expects($this->never())->method('redirect');
+
+        $produits = $this->createMock(Produit::class);
+        $produits->expects($this->never())->method('create');
+
+        $categories = $this->createMock(Categories::class);
+        $categories->method('getById')->with(1)->willReturn(new Collection(['id' => 1]));
+        $categories->method('getAll')->willReturn([]);
+
+        $session = $this->createMock(Session::class);
+        $session->method('get')->willReturn(null);
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            $categories,
+            null,
+            $this->validCsrf()
+        )->produitCreer();
+    }
+
     public function testProduitCreerRejectsInvalidCsrf(): void
     {
         $request = $this->request(['csrf_token' => 'bad-token']);
@@ -896,6 +941,46 @@ class BackofficeControllerTest extends TestCase
         $produits = $this->createMock(Produit::class);
         $produits->method('getById')->with(1)->willReturn($produit);
 
+        $mouvements = $this->createMock(MouvementStock::class);
+        $mouvements->expects($this->never())->method('addEntree');
+
+        $this->controller(
+            $app,
+            $session,
+            $produits,
+            null,
+            null,
+            $this->validCsrf(),
+            null,
+            $mouvements
+        )->stockEntree();
+    }
+
+    public function testStockEntreeRejectsMalformedPurchasePrice(): void
+    {
+        $produit = new Collection(['id' => 1, 'nom' => 'Crème hydratante']);
+        $request = $this->request([
+            'csrf_token' => 'valid-token',
+            'id_produit' => '1',
+            'quantite' => '2',
+            'prix_achat' => '12000abc',
+        ]);
+
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['redirect', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/gestion/stock');
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('set')->with('flash', [
+            'type' => 'error',
+            'message' => 'Le prix d’achat doit être un entier positif ou nul.',
+        ]);
+
+        $produits = $this->createMock(Produit::class);
+        $produits->method('getById')->with(1)->willReturn($produit);
         $mouvements = $this->createMock(MouvementStock::class);
         $mouvements->expects($this->never())->method('addEntree');
 

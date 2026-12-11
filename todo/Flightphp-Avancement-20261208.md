@@ -40,13 +40,13 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 08/12/2026 |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 2 | Commandes et lignes de commande | À faire | Terminé |
+| 3 | Tri, recherche et filtres | À faire |  |
 | 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
+| 6 | Tableau de bord | Terminé | 11/12/2026 |
+| 7 | Profil et paramètres | Terminé | 11/12/2026 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 11/12/2026 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -94,7 +94,9 @@ Le total d'une commande est calculé en sommant pu*qté de chaque produit du pan
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+L'utilisateur ne peut pas voir les pages des administrateurs 
+Il ne voit que ses propres commandes 
+
 
 ---
 
@@ -102,19 +104,21 @@ Le total d'une commande est calculé en sommant pu*qté de chaque produit du pan
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ok] | ETU1 ET 2 | 09/12/2026 |
-| Recherche textuelle avec délai de déclenchement | [ok] |  | … |
-| Filtres (statut, date, catégorie) | [ok] | ETU1 et 2| 09/12/2026 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ok] | 08/12/2026 | ETU2 |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [] | 09/12/2026 | ETU1 et 2 |
+| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [ok] | 09/12/2026 | ETU1 ET 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ok] | 09/12/2026 | ETU1 ET 2 |
+| Message clair quand aucun résultat ne correspond | [ok] | 08/12/2026 | ETU1 et 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-- 
+- Filtre envoye GET dans l'URL
+- Le Controller concerne recupere les parametres GET puis appele le model
+- Le model fais les requetes necessaires selon les parametres donnes
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 
 
-- 
+- test avec 10000 produits , recherche quasi-instantanee dans tous les pages necessitant prosuit
 
 ---
 
@@ -123,26 +127,29 @@ Le total d'une commande est calculé en sommant pu*qté de chaque produit du pan
 - [ok] Message d'erreur affiché près du champ concerné
 - [partiel] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [ok] Validation côté serveur au moins aussi stricte que côté client
+- [ok] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| Authentification | … | Email ou mot de passe incorrect |
+| Authentification | email et mot de passe doit etre correct | Email ou mot de passe incorrect |
+| Authentification | mot de passe > 6 | La longueur de mot de pass doit etre > 6 |
+| Nouveau produit | quantite > 0  | la quantite/prix/stock doit etre > 0 |
+
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
+- [ok] Champ `deleted_at` présent sur les produits concernés
+- [ok] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [ok] Les listes et les recherches ignorent les produits supprimés
 - [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [ok] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression d'un produit renseigne `deleted_at` et le masque des listes et du catalogue. La ligne produit et ses relations restent en base afin de conserver l'historique des prix, des commandes et des mouvements de stock. Il n'existe pas actuellement de suppression physique réservée à l'administrateur.
 
 ---
 
@@ -158,6 +165,8 @@ Le total d'une commande est calculé en sommant pu*qté de chaque produit du pan
 | Totaux identiques à ceux des listes | [ok] | 11/12/2026 | ETU2 |
 
 **Type de graphique choisi et justification :** …
+
+- Histogrammme en barres verticale pour mieux representer sur le temps 
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -181,14 +190,14 @@ Le total d'une commande est calculé en sommant pu*qté de chaque produit du pan
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ok] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [ok] Retour arrière et rafraîchissement sans perte de contexte
 - [ok] Message de succès et d'erreur après chaque action
 - [] Indicateur de chargement ou retour visuel après une action
 - [ok] État « liste vide » avec consigne
 - [ok] Aucune trace technique affichée à l'utilisateur
 - [ok] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Tous les pages fonctionnent avec le retour navigateur
 
 ---
 
@@ -198,7 +207,7 @@ Le total d'une commande est calculé en sommant pu*qté de chaque produit du pan
 - [ok] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
 - [client_seulement] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [ok] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 

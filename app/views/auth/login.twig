@@ -61,7 +61,7 @@
             <div id="register-name-group" class="{{ mode|default('login') == 'register' ? '' : 'hidden' }}">
               <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
                 <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Nom complet</span>
-                <input id="auth-name" type="text" name="nom" value="{{ nom|default('') }}" autocomplete="name" placeholder="Camille Laurent" {% if mode|default('login') == 'register' %}required{% endif %} class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <input id="auth-name" type="text" name="nom" value="{{ nom|default('') }}" autocomplete="name" placeholder="Camille Laurent" {% if mode|default('login') == 'register' %}required minlength="2" maxlength="100"{% endif %} class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
               </label>
               {% if errors.nom|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.nom }}</p>{% endif %}
             </div>
@@ -79,7 +79,7 @@
               <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Adresse e-mail</span>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3 text-[18px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">mail</span>
-                <input id="auth-email" type="email" name="email" value="{{ email|default('') }}" autocomplete="email" placeholder="camille@exemple.fr" inputmode="email" required class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <input id="auth-email" type="email" name="email" value="{{ email|default('') }}" autocomplete="email" placeholder="camille@exemple.fr" inputmode="email" maxlength="254" required class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
               </div>
               {% if errors.email|default('') %}<p class="text-light-error text-body-sm" role="alert">{{ errors.email }}</p>{% endif %}
             </label>

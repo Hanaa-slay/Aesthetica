@@ -12,6 +12,34 @@ use PHPUnit\Framework\TestCase;
 
 class AuthControllerTest extends TestCase
 {
+    public function testLoginRejectsMalformedEmailAndEmptyPasswordBeforeLookingUpUser(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['render', 'request'])
+            ->getMock();
+        $app->method('request')->willReturn((object) [
+            'data' => (object) ['email' => 'bad-email', 'password' => ''],
+        ]);
+        $app->expects($this->once())
+            ->method('render')
+            ->with('auth/login', $this->callback(static function (array $data): bool {
+                return $data['mode'] === 'login'
+                    && isset($data['errors']['email'], $data['errors']['password']);
+            }));
+
+        $utilisateurs = $this->createMock(UtilisateurModel::class);
+        $utilisateurs->expects($this->never())->method('getByEmail');
+
+        $controller = new AuthController(
+            $app,
+            $utilisateurs,
+            $this->createMock(Session::class)
+        );
+
+        $controller->login();
+    }
+
     public function testRegisterFormRendersLoginTemplateInRegisterMode(): void
     {
         $app = $this->getMockBuilder(Engine::class)

@@ -36,10 +36,16 @@ class ProfilController
         }
 
         $data = $this->app->request()->data;
+        $nomInput = $data->nom ?? null;
+        $emailInput = $data->email ?? null;
+        $numeroInput = $data->numero ?? null;
+        $nom = is_string($nomInput) ? trim($nomInput) : '';
+        $email = is_string($emailInput) ? trim($emailInput) : '';
+        $numero = is_string($numeroInput) ? trim($numeroInput) : '';
         $values = [
-            'nom' => trim((string) ($data->nom ?? '')),
-            'email' => trim((string) ($data->email ?? '')),
-            'numero' => trim((string) ($data->numero ?? '')),
+            'nom' => $nom,
+            'email' => $email,
+            'numero' => $numero,
         ];
         $errors = validate($values, [
             'nom' => 'required|min:2',
@@ -47,6 +53,12 @@ class ProfilController
         ]);
         if ($values['numero'] !== '' && strlen($values['numero']) > 30) {
             $errors['numero'] = 'Le numéro ne peut pas dépasser 30 caractères.';
+        }
+        if (strlen($values['nom']) > 100) {
+            $errors['nom'] = 'Le nom ne peut pas dépasser 100 caractères.';
+        }
+        if (strlen($values['email']) > 254) {
+            $errors['email'] = 'L’adresse email ne peut pas dépasser 254 caractères.';
         }
 
         $id = (int) $user['id'];
@@ -89,9 +101,12 @@ class ProfilController
         }
 
         $data = $this->app->request()->data;
-        $currentPassword = (string) ($data->mot_de_passe_actuel ?? '');
-        $newPassword = (string) ($data->nouveau_mot_de_passe ?? '');
-        $confirmation = (string) ($data->confirmation_mot_de_passe ?? '');
+        $currentPasswordInput = $data->mot_de_passe_actuel ?? null;
+        $newPasswordInput = $data->nouveau_mot_de_passe ?? null;
+        $confirmationInput = $data->confirmation_mot_de_passe ?? null;
+        $currentPassword = is_string($currentPasswordInput) ? $currentPasswordInput : '';
+        $newPassword = is_string($newPasswordInput) ? $newPasswordInput : '';
+        $confirmation = is_string($confirmationInput) ? $confirmationInput : '';
         $errors = [];
 
         if (!password_verify($currentPassword, (string) $storedUser['mot_de_passe'])) {

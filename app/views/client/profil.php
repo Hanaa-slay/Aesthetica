@@ -12,15 +12,13 @@ require __DIR__ . '/_header.php';
     <h2 id="profile-info-title" class="font-headline text-headline-sm">Mes informations</h2>
     <form method="post" action="/mon-compte" class="flex max-w-xl flex-col gap-gutter-md">
         <?= csrf_field($csrf) ?>
-        <label for="nom" class="flex flex-col gap-gutter-xs font-body text-label-md">Nom
-            <input id="nom" name="nom" required minlength="2" value="<?= e($values['nom'] ?? $profile['nom']) ?>" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary">
-        </label>
+        <label for="nom">Nom</label>
+        <input id="nom" name="nom" required minlength="2" maxlength="100" value="<?= e($values['nom'] ?? $profile['nom']) ?>">
         <?php if (isset($errors['nom'])): ?>
             <p class="text-light-error" role="alert"><?= e($errors['nom']) ?></p><?php endif; ?>
 
-        <label for="email" class="flex flex-col gap-gutter-xs font-body text-label-md">Adresse e-mail
-            <input id="email" type="email" name="email" required value="<?= e($values['email'] ?? $profile['email']) ?>" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary">
-        </label>
+        <label for="email">Adresse email</label>
+        <input id="email" type="email" name="email" required maxlength="254" value="<?= e($values['email'] ?? $profile['email']) ?>">
         <?php if (isset($errors['email'])): ?>
             <p class="text-light-error" role="alert"><?= e($errors['email']) ?></p><?php endif; ?>
 
@@ -65,5 +63,4 @@ require __DIR__ . '/_header.php';
         </div>
     </form>
 </section>
-</section>
-<?php require __DIR__ . '/_footer.php'; ?>
+<?php require dirname(__DIR__) . '/layout/footer.php'; ?>

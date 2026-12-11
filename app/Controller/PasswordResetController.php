@@ -49,9 +49,9 @@ class PasswordResetController
 
     public function requestReset(): void
     {
-        $this->session->delete('password_reset_development_link');
-        $email = trim((string) ($this->app->request()->data->email ?? ''));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $emailInput = $this->app->request()->data->email ?? null;
+        $email = is_string($emailInput) ? trim($emailInput) : '';
+        if (strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $now = time();
             $requestedAt = date('Y-m-d H:i:s', $now);
             $emailHash = hash('sha256', strtolower($email));
@@ -89,21 +89,25 @@ class PasswordResetController
 
     public function resetForm(): void
     {
-        $token = (string) ($this->app->request()->query->token ?? '');
+        $tokenInput = $this->app->request()->query->token ?? null;
+        $token = is_string($tokenInput) ? $tokenInput : '';
         $this->renderResetForm($token, $this->tokenIsValid($token));
     }
 
     public function resetPassword(): void
     {
         $data = $this->app->request()->data;
-        $token = (string) ($data->token ?? '');
+        $tokenInput = $data->token ?? null;
+        $token = is_string($tokenInput) ? $tokenInput : '';
         if (!$this->tokenIsValid($token)) {
             $this->renderResetForm($token, false, 'Ce lien est invalide, expiré ou déjà utilisé.');
             return;
         }
 
-        $password = (string) ($data->password ?? '');
-        $confirmation = (string) ($data->password_confirmation ?? '');
+        $passwordInput = $data->password ?? null;
+        $confirmationInput = $data->password_confirmation ?? null;
+        $password = is_string($passwordInput) ? $passwordInput : '';
+        $confirmation = is_string($confirmationInput) ? $confirmationInput : '';
         $errors = [];
         if (strlen($password) < 8) {
             $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
