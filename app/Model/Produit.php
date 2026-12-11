@@ -32,12 +32,12 @@ class Produit
      */
     public function getAll(): array
     {
-        return $this->db->fetchAll('SELECT * FROM produit ORDER BY nom');
+        return $this->db->fetchAll('SELECT * FROM produit WHERE deleted_at IS NULL ORDER BY nom');
     }
 
     public function getById(int $id): ?Collection
     {
-        return $this->db->fetchRow('SELECT * FROM produit WHERE id = ?', [$id]) ?: null;
+        return $this->db->fetchRow('SELECT * FROM produit WHERE id = ? AND deleted_at IS NULL', [$id]) ?: null;
     }
 
     /**
@@ -200,15 +200,13 @@ class Produit
         return $row !== null && (int) $row['total'] > 0;
     }
 
-    /**
-     * Permanently delete a product and its prices (only for unreferenced rows).
-     */
+    /** Mark a product as deleted while preserving order, stock, and price history. */
     public function delete(int $id): void
     {
-        $this->db->transaction(function () use ($id): void {
-            $this->db->runQuery('DELETE FROM prix_produit WHERE id_produit = ?', [$id]);
-            $this->db->runQuery('DELETE FROM produit WHERE id = ?', [$id]);
-        });
+        $this->db->runQuery(
+            'UPDATE produit SET deleted_at = ?, actif = 0 WHERE id = ? AND deleted_at IS NULL',
+            [date('Y-m-d H:i:s'), $id]
+        );
     }
 
     /**
@@ -216,7 +214,7 @@ class Produit
      */
     private function detailsWhere(array $filters): string
     {
-        $conditions = [];
+        $conditions = ['p.deleted_at IS NULL'];
 
         $recherche = isset($filters['recherche']) ? trim((string) $filters['recherche']) : '';
         if ($recherche !== '') {
@@ -241,7 +239,7 @@ class Produit
                                          WHERE m.id_produit = p.id), 0) <= p.stock_alerte";
         }
 
-        return $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+        return ' WHERE ' . implode(' AND ', $conditions);
     }
 
     /**

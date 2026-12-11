@@ -73,3 +73,9 @@ composer start
 ```
 
 Ouvrez ensuite [http://localhost:8000](http://localhost:8000).
+
+## Réinitialisation du mot de passe en local
+
+Pour une base déjà créée avant cette mise à jour, appliquez la migration avec `php runway migrate`. Les nouvelles bases créées depuis `sql/script.sql` contiennent déjà les changements.
+
+L'envoi d'e-mail est simulé : après une demande depuis « Mot de passe oublié ? », le lien apparaît dans `app/log/password-reset-mailbox.log`, un fichier local exclu de Git et situé hors du dossier public. Si le lien affiché est relatif, préfixez-le par `http://localhost:8000` pour le tester localement. Le lien expire après 60 minutes. Une adresse peut demander au maximum trois liens par heure. La réponse affichée reste la même que l'adresse corresponde à un compte ou non.

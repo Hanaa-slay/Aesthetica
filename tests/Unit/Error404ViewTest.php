@@ -12,11 +12,11 @@ final class Error404ViewTest extends TestCase
         require dirname(__DIR__, 2) . '/app/views/erreurs/404.php';
         $html = (string) ob_get_clean();
 
-        self::assertStringContainsString('<title>Page introuvable — Aesthettica</title>', $html);
+        self::assertStringContainsString('<title>Produit introuvable — Aesthettica</title>', $html);
         self::assertStringContainsString('href="/css/global.css"', $html);
         self::assertStringContainsString('Erreur 404', $html);
         self::assertStringContainsString('href="/"', $html);
         self::assertStringContainsString('href="/produits"', $html);
-        self::assertStringContainsString('Découvrir les soins', $html);
+        self::assertStringContainsString('Retour au catalogue', $html);
     }
 }

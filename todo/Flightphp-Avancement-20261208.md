@@ -79,18 +79,18 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ok] | ETU1 | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [ok] | 08-12-2026 | ETU1 |
+| Création d'une commande avec plusieurs lignes | [ok] | 08-12-2026 | ETU1 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [ok] | 08-12-2026 | ETU1 |
+| Total de la commande recalculé à chaque modification des lignes | [ok] | 08-12-2026 | ETU1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ok] | 08-12-2026 | ETU1 |
+| Liste et détail d'une commande avec le client et les lignes | [ok] | 08-12-2026 | ETU1 |
+| Un utilisateur ne modifie que ses propres commandes | [ok] | 08-12-2026 | ETU1 |
+| Annulation d'une commande par le gestionnaire | [ok] | 09-12-2026 | ETU2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total d'une commande est calculé en sommant pu*qté de chaque produit du panier. Le prix unitaire est copié parce que le prix d'un produit peut changer dans le temps. On le mets donc dans une table d'historisation des prix, ainsi, le changement d'un prix n'affecte  pas les anciennes commandes.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
@@ -103,8 +103,8 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [ok] | ETU1 ET 2 | 09/12/2026 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ok] | ETU2 | 09/12/2026 |
+| Recherche textuelle avec délai de déclenchement | [ok] |  | … |
+| Filtres (statut, date, catégorie) | [ok] | ETU1 et 2| 09/12/2026 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
 | Message clair quand aucun résultat ne correspond | [ok] | 08/12/2026 | ETU2 |
 

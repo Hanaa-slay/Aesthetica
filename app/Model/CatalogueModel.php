@@ -24,7 +24,7 @@ class CatalogueModel
         $page = max(1, $page);
         $offset = ($page - 1) * $perPage;
         $now = date('Y-m-d H:i:s');
-        $where = 'p.actif = 1 AND c.actif = 1';
+        $where = 'p.deleted_at IS NULL AND p.actif = 1 AND c.actif = 1';
         $params = [$now];
         $q = trim((string) ($filters['q'] ?? ''));
         if ($q !== '') { $where .= ' AND p.nom LIKE ?'; $params[] = '%' . $q . '%'; }
@@ -50,6 +50,6 @@ class CatalogueModel
     public function find(int $id)
     {
         $now = date('Y-m-d H:i:s');
-        return $this->db->fetchRow('SELECT p.*, c.nom AS categorie, price.prix AS prix_actuel, (SELECT COALESCE(SUM(CASE type WHEN \'sortie\' THEN -quantite ELSE quantite END), 0) FROM mouvement_stock WHERE id_produit = p.id) AS stock FROM produit p JOIN categorie c ON c.id = p.id_categorie LEFT JOIN prix_produit price ON price.id = (SELECT pp.id FROM prix_produit pp WHERE pp.id_produit = p.id AND pp.date_prix_produit <= ? ORDER BY pp.date_prix_produit DESC, pp.id DESC LIMIT 1) WHERE p.id = ? AND p.actif = 1 AND c.actif = 1', [$now, $id]) ?: null;
+        return $this->db->fetchRow('SELECT p.*, c.nom AS categorie, price.prix AS prix_actuel, (SELECT COALESCE(SUM(CASE type WHEN \'sortie\' THEN -quantite ELSE quantite END), 0) FROM mouvement_stock WHERE id_produit = p.id) AS stock FROM produit p JOIN categorie c ON c.id = p.id_categorie LEFT JOIN prix_produit price ON price.id = (SELECT pp.id FROM prix_produit pp WHERE pp.id_produit = p.id AND pp.date_prix_produit <= ? ORDER BY pp.date_prix_produit DESC, pp.id DESC LIMIT 1) WHERE p.id = ? AND p.deleted_at IS NULL AND p.actif = 1 AND c.actif = 1', [$now, $id]) ?: null;
     }
 }

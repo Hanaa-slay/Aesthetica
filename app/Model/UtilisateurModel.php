@@ -62,7 +62,7 @@ class UtilisateurModel
 
     public function getByEmail(string $email): ?Collection
     {
-        return $this->db->fetchRow('SELECT * FROM utilisateur WHERE email = ?', [$email]) ?: null;
+        return $this->db->fetchRow('SELECT * FROM utilisateur WHERE LOWER(email) = LOWER(?)', [$email]) ?: null;
     }
 
     public function emailUsedByAnotherUser(string $email, int $idUtilisateur): bool

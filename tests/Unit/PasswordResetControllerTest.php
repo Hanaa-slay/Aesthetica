@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Controller\PasswordResetController;
+use App\Model\PasswordResetModel;
+use App\Model\UtilisateurModel;
+use App\Utils\Config;
+use App\Utils\PasswordResetMailer;
+use flight\Engine;
+use flight\Session;
+use flight\util\Collection;
+use PHPUnit\Framework\TestCase;
+
+class PasswordResetControllerTest extends TestCase
+{
+    public function testRateLimitedRequestsDoNotCreateOrSendAnotherToken(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['request', 'redirect'])
+            ->getMock();
+        $app->method('request')->willReturn((object) ['data' => (object) ['email' => 'camille@example.test']]);
+        $app->expects($this->once())->method('redirect')->with('/mot-de-passe-oublie');
+
+        $session = $this->getMockBuilder(Session::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['set'])
+            ->getMock();
+        $session->expects($this->once())
+            ->method('set')
+            ->with('_flash', [
+                'type' => 'info',
+                'message' => 'Si un compte correspond à cette adresse, un lien de réinitialisation a été envoyé.',
+            ]);
+
+        $resets = $this->createMock(PasswordResetModel::class);
+        $resets->method('countRequestsSince')->willReturn(3);
+        $resets->expects($this->never())->method('addRequest');
+
+        $users = $this->createMock(UtilisateurModel::class);
+        $users->expects($this->never())->method('getByEmail');
+        $mailer = $this->createMock(PasswordResetMailer::class);
+        $mailer->expects($this->never())->method('sendResetLink');
+
+        $controller = new PasswordResetController(
+            $app,
+            $session,
+            $resets,
+            $users,
+            $mailer,
+            new Config(['app' => ['base_url' => '/']])
+        );
+        $controller->requestReset();
+    }
+
+    public function testKnownAndUnknownAddressesReceiveTheSameResponse(): void
+    {
+        foreach ([true, false] as $hasAccount) {
+            $app = $this->getMockBuilder(Engine::class)
+                ->disableOriginalConstructor()
+                ->addMethods(['request', 'redirect'])
+                ->getMock();
+            $app->method('request')->willReturn((object) ['data' => (object) ['email' => 'camille@example.test']]);
+            $app->expects($this->once())->method('redirect')->with('/mot-de-passe-oublie');
+
+            $session = $this->getMockBuilder(Session::class)
+                ->disableOriginalConstructor()
+                ->onlyMethods(['set'])
+                ->getMock();
+            $session->expects($this->once())
+                ->method('set')
+                ->with('_flash', [
+                    'type' => 'info',
+                    'message' => 'Si un compte correspond à cette adresse, un lien de réinitialisation a été envoyé.',
+                ]);
+
+            $resets = $this->createMock(PasswordResetModel::class);
+            $resets->method('countRequestsSince')->willReturn(0);
+            $resets->expects($this->once())->method('addRequest')->with(
+                hash('sha256', 'camille@example.test'),
+                $hasAccount ? 7 : null,
+                $hasAccount ? $this->isType('string') : null,
+                $this->isType('string'),
+                $hasAccount ? $this->isType('string') : null
+            );
+
+            $users = $this->createMock(UtilisateurModel::class);
+            $users->method('getByEmail')->willReturn($hasAccount ? new Collection(['id' => 7]) : null);
+
+            $mailer = $this->createMock(PasswordResetMailer::class);
+            if ($hasAccount) {
+                $mailer->expects($this->once())->method('sendResetLink')->with(
+                    'camille@example.test',
+                    $this->stringStartsWith('/reinitialiser-mot-de-passe?token=')
+                );
+            } else {
+                $mailer->expects($this->never())->method('sendResetLink');
+            }
+
+            $controller = new PasswordResetController(
+                $app,
+                $session,
+                $resets,
+                $users,
+                $mailer,
+                new Config(['app' => ['base_url' => '/']])
+            );
+            $controller->requestReset();
+        }
+    }
+}

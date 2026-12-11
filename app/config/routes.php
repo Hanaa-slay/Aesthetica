@@ -20,6 +20,7 @@ use App\Controller\CatalogueController;
 use App\Controller\PanierController;
 use App\Controller\CommandeController;
 use App\Controller\ProfilController;
+use App\Controller\PasswordResetController;
 
 $router->group('', function (Router $router) {
     $router->get('/', [CatalogueController::class, 'accueil']);
@@ -30,6 +31,10 @@ $router->group('', function (Router $router) {
         $router->get('/register', [AuthController::class, 'registerForm']);
         $router->post('/register', [AuthController::class, 'register']);
         $router->post('/logout', [AuthController::class, 'logout']);
+        $router->get('/mot-de-passe-oublie', [PasswordResetController::class, 'requestForm']);
+        $router->post('/mot-de-passe-oublie', [PasswordResetController::class, 'requestReset']);
+        $router->get('/reinitialiser-mot-de-passe', [PasswordResetController::class, 'resetForm']);
+        $router->post('/reinitialiser-mot-de-passe', [PasswordResetController::class, 'resetPassword']);
     }, [CsrfMiddleware::class]);
 
     $router->group('/mon-compte', function (Router $router) {
