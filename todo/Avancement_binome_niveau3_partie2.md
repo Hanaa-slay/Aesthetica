@@ -25,8 +25,8 @@
 - [ok] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [ok] Vérification de l'adresse e-mail fonctionnelle
 - [ok] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [ok] Historique des changements de statut visible dans le détail d'une commande
+- [ok] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -69,21 +69,38 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ok] |  | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [ok] | 11/12/2026 | ETU2 |
+| Alerte de commandes en retard | [ok] | 11/12/2026 | ETU2 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [ok] | 11/12/2026 | ETU2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [ok] | 11/12/2026 | ETU2 |
+| Calcul des alertes réalisé côté base de données | [ok] | 11/12/2026 | ETU2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil **propre à chaque produit** (`produit.stock_alerte`, défini sur la fiche produit). Une alerte est déclenchée quand le stock courant est **inférieur ou égal** à ce seuil. Le stock courant est calculé en SQL à partir des mouvements : `SUM(entrees) - SUM(sorties)` dans `mouvement_stock`. Seuls les produits actifs et non supprimés (`deleted_at IS NULL`, `actif = 1`) sont surveillés.
+- Critère d'une commande en retard : commande dont le **dernier statut** (statut le plus récent dans `commande_statut`, même règle que la liste des commandes) est `commandé` ou `en cours`, et dont la date `commande.date` est **antérieure de plus de 48 heures** par rapport à l’instant courant (`CommandeModel::RETARD_HEURES = 48`). Les commandes livrées ou annulées ne sont jamais en retard.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT p.id,
+       p.nom,
+       p.image_path,
+       p.stock_alerte,
+       COALESCE((
+           SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+           FROM mouvement_stock m
+           WHERE m.id_produit = p.id
+       ), 0) AS stock
+FROM produit p
+WHERE p.deleted_at IS NULL
+  AND p.actif = 1
+  AND COALESCE((
+          SELECT SUM(CASE WHEN m.type = 'entree' THEN m.quantite ELSE -m.quantite END)
+          FROM mouvement_stock m
+          WHERE m.id_produit = p.id
+      ), 0) <= p.stock_alerte
+ORDER BY stock ASC, p.nom ASC;
 ```
 
 ---
