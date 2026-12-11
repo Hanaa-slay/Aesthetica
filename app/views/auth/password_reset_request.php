@@ -19,24 +19,9 @@ require dirname(__DIR__) . '/client/_header.php';
   <link rel="stylesheet" href="<?= e($baseUrl) ?>css/global.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body">
-  <main class="max-w-xl mx-auto p-gutter-lg">
+  
+  <section class="mx-auto flex w-full max-w-xl flex-col gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
     <h1 class="font-headline text-headline-md">Mot de passe oublié</h1>
-    <p>Indiquez l’adresse e-mail de votre compte. Si elle correspond à un compte, un lien de réinitialisation sera envoyé.</p>
-    <?php if ($flashMessage !== null): ?>
-      <p role="status"><?= e($flashMessage['message'] ?? '') ?></p>
-    <?php endif; ?>
-    <form action="<?= e($baseUrl) ?>mot-de-passe-oublie" method="post">
-      <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
-      <label for="reset-email">Adresse e-mail</label>
-      <input id="reset-email" type="email" name="email" autocomplete="email" maxlength="254" required>
-      <button type="submit">Envoyer le lien</button>
-    </form>
-    <p><a href="<?= e($baseUrl) ?>login">Retour à la connexion</a></p>
-  </main>
-</body>
-</html>
-<section class="mx-auto flex w-full max-w-xl flex-col gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
-  <h1 class="font-headline text-headline-md">Mot de passe oublié</h1>
   <p class="font-body text-body-md text-light-on-surface-variant">Indiquez l’adresse e-mail de votre compte. Si elle correspond à un compte, un lien de réinitialisation sera envoyé.</p>
   <form action="<?= e($baseUrl) ?>mot-de-passe-oublie" method="post" class="flex flex-col gap-gutter-md">
     <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
@@ -50,7 +35,10 @@ require dirname(__DIR__) . '/client/_header.php';
       <p class="font-body text-label-md">Lien de test (mode développement)</p>
       <a class="break-all font-body text-body-sm text-light-primary underline" href="<?= e($developmentResetLink) ?>"><?= e($developmentResetLink) ?></a>
     </div>
-  <?php endif; ?>
-  <a href="<?= e($baseUrl) ?>login" class="font-body text-label-md text-light-primary hover:underline">Retour à la connexion</a>
-</section>
-<?php require dirname(__DIR__) . '/client/_footer.php'; ?>
+    <?php endif; ?>
+    <a href="<?= e($baseUrl) ?>login" class="font-body text-label-md text-light-primary hover:underline">Retour à la connexion</a>
+  </section>
+  <?php require dirname(__DIR__) . '/client/_footer.php'; ?>
+  
+</body>
+</html>

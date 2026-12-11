@@ -171,7 +171,24 @@ La suppression d'un produit renseigne `deleted_at` et le masque des listes et du
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT c.date,
+       (SELECT s.nom
+        FROM commande_statut cs
+        JOIN statut_commande s ON s.id = cs.id_statut_commande
+        WHERE cs.id_commande = c.id
+        ORDER BY cs.date DESC, cs.id DESC
+        LIMIT 1) AS statut,
+       (SELECT COALESCE(SUM(f.qte * f.prix), 0)
+        FROM commande_fille f
+        WHERE f.id_commande = c.id) AS total,
+       (SELECT COALESCE(SUM(f.qte), 0)
+        FROM commande_fille f
+        WHERE f.id_commande = c.id) AS nb_articles
+FROM commande c
+JOIN utilisateur u ON u.id = c.id_utilisateur
+WHERE c.date >= :date_debut
+  AND c.date <= :date_fin
+ORDER BY c.date;
 ```
 
 ---
