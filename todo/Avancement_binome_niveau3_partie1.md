@@ -28,7 +28,7 @@
 - [ok] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [ok] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** La suppression des produits ne conservait auparavant les données que lorsqu'elles étaient liées à l'historique. Elle est maintenant logique dans tous les cas, les produits supprimés sont masqués et les références restent intactes.
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** Les recherches textuelle : directes 
 
 ---
 
@@ -60,7 +60,7 @@
 **Choix à justifier :**
 
 - Durée de validité du jeton et raison de ce choix : 60 minutes, pour laisser le temps d'ouvrir le message tout en limitant la durée d'exploitation d'un lien intercepté.
-- Jeton stocké en clair ou haché, avec la raison : haché en SHA-256 dans la base ; seule la valeur aléatoire envoyée dans le lien permet de le retrouver.
+- Jeton stocké en clair ou haché, avec la raison : haché dans la base ; seule la valeur aléatoire envoyée dans le lien permet de le retrouver.
 - Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé dans `app/log/password-reset-mailbox.log`, hors du dossier public et ignoré par Git.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**

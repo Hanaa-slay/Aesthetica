@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Hanaa-slay |
+| ETU 1 (numéro étudiant du membre 1) | ETU004273 |
+| Membre 2 (user git) | ArsenohThierry |
+| ETU 2 (numéro étudiant du membre 2) | ETU004031 |
+| Contexte choisi (gargote, papeterie, autre) | e-COMMERCE |
+| Nom du projet | Aesthetica |
+| Adresse du dépôt Git | https://github.com/Hanaa-slay/Aesthetica |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,9 +22,9 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
+- [ok] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [ok] Vérification de l'adresse e-mail fonctionnelle
+- [ok] Journal des actions sensibles consultable par l'administrateur
 - [ ] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 

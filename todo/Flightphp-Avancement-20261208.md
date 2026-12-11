@@ -105,7 +105,7 @@ Il ne voit que ses propres commandes
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [] | 09/12/2026 | ETU1 et 2 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
+| Recherche textuelle avec délai de déclenchement | [ok] | 09/12/2026 | ETU2 |
 | Filtres (statut, date, catégorie) | [ok] | 09/12/2026 | ETU1 ET 2 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ok] | 09/12/2026 | ETU1 ET 2 |
 | Message clair quand aucun résultat ne correspond | [ok] | 08/12/2026 | ETU1 et 2 |
@@ -234,24 +234,26 @@ ORDER BY c.date;
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [ok] Dépôt Git propre, avec un historique de commits lisible
+- [] `README` à jour (installation, lancement, comptes de démonstration)
+- [ok] `schema.sql` et `seed.sql` à jour
+- [ok] Maquettes et charte ajoutées au dépôt
+- [] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [ok] S'inscrire, puis se connecter
+- [ok] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [ok] Créer une commande de deux lignes pour ce client
+- [ok] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [ok] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [ok] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [ok] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [ok] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
+
+fb128e879d0b13068863b00641c4c6fb94aefc71
 
 ---
 
@@ -261,15 +263,18 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 6 - Tableau de bord | OpenCode (agent IA, Big Pickle) | Rendre le tableau de bord fonctionnel : commandes du jour, CA, commandes en attente, choix de période, graphique d’évolution et totaux cohérents avec la liste des commandes. | `composer check` OK (83 tests, 306 assertions, PHPStan niveau 8) ; rebuild Tailwind ; smoke tests HTTP/SQLite sur plusieurs périodes (mois, jour, plage personnalisée, tout, période vide). | Ajout d’agrégats dans `CommandeModel` en réutilisant les mêmes filtres que `searchForGestion()` ; dashboard branché sur données réelles avec graphique SVG inline local (jour/mois, zéros inclus, CA hors annulées) ; correction d’un écart préexistant vue/test 404 pour rétablir la suite de tests. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+En lui demandant d'implementer l'interface des mouvements de stock : il l'a mis en petit bouton au lieu d'un bouton de navigation et ca a masque une interface importantte 
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+- jeton csrf : utilisation , et pourquoi 
+- importance des securisations de l'application 
+- 
+
 
 ---
 
@@ -279,7 +284,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 09/12/2026 | 4h | … | … | … |
 
 ---
 
@@ -287,8 +292,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Page CLients complet (liste, fiche ,commandes , panier, profil ) |
+| Membre 2 (ETU 2) | Pages Administrateurs : Produits, stock , dashboard ,  |
 
 ---
 
