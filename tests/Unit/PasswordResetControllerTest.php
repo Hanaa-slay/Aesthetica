@@ -16,6 +16,44 @@ use PHPUnit\Framework\TestCase;
 
 class PasswordResetControllerTest extends TestCase
 {
+    public function testInvalidRequestEmailIsRejectedWithoutRevealingAccountState(): void
+    {
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['request', 'redirect'])
+            ->getMock();
+        $app->method('request')->willReturn((object) ['data' => (object) ['email' => 'invalid-email']]);
+        $app->expects($this->once())->method('redirect')->with('/mot-de-passe-oublie');
+
+        $session = $this->getMockBuilder(Session::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['set'])
+            ->getMock();
+        $session->expects($this->once())->method('set')->with('_flash', [
+            'type' => 'info',
+            'message' => 'Si un compte correspond à cette adresse, un lien de réinitialisation a été envoyé.',
+        ]);
+
+        $resets = $this->createMock(PasswordResetModel::class);
+        $resets->expects($this->never())->method('countRequestsSince');
+        $resets->expects($this->never())->method('addRequest');
+        $users = $this->createMock(UtilisateurModel::class);
+        $users->expects($this->never())->method('getByEmail');
+        $mailer = $this->createMock(PasswordResetMailer::class);
+        $mailer->expects($this->never())->method('sendResetLink');
+
+        $controller = new PasswordResetController(
+            $app,
+            $session,
+            $resets,
+            $users,
+            $mailer,
+            new Config(['app' => ['base_url' => '/']])
+        );
+
+        $controller->requestReset();
+    }
+
     public function testRateLimitedRequestsDoNotCreateOrSendAnotherToken(): void
     {
         $app = $this->getMockBuilder(Engine::class)

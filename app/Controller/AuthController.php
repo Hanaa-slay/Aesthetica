@@ -25,8 +25,28 @@ class AuthController
     public function login(): void
     {
         $d = $this->app->request()->data;
-        $email = trim((string) ($d->email ?? ''));
-        $password = (string) ($d->password ?? '');
+        $emailInput = $d->email ?? null;
+        $passwordInput = $d->password ?? null;
+        $email = is_string($emailInput) ? trim($emailInput) : '';
+        $password = is_string($passwordInput) ? $passwordInput : '';
+        $errors = [];
+
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Adresse email invalide.';
+        }
+        if ($password === '') {
+            $errors['password'] = 'Le mot de passe est obligatoire.';
+        }
+
+        if ($errors !== []) {
+            $this->renderAuth([
+                'mode' => 'login',
+                'email' => $email,
+                'errors' => $errors,
+                'error' => 'Email ou mot de passe incorrect',
+            ]);
+            return;
+        }
 
         $utilisateur = $this->utilisateurs->getByEmail($email);
 
@@ -63,15 +83,21 @@ class AuthController
     public function register(): void
     {
         $d = $this->app->request()->data;
-        $nom = trim((string) ($d->nom ?? ''));
-        $email = trim((string) ($d->email ?? ''));
-        $password = (string) ($d->password ?? '');
-        $confirmation = (string) ($d->password_confirmation ?? '');
-        $numero = trim((string) ($d->numero ?? ''));
+        $nomInput = $d->nom ?? null;
+        $emailInput = $d->email ?? null;
+        $passwordInput = $d->password ?? null;
+        $confirmationInput = $d->password_confirmation ?? null;
+        $numeroInput = $d->numero ?? null;
+        $nom = is_string($nomInput) ? trim($nomInput) : '';
+        $email = is_string($emailInput) ? trim($emailInput) : '';
+        $password = is_string($passwordInput) ? $passwordInput : '';
+        $confirmation = is_string($confirmationInput) ? $confirmationInput : '';
+        $numero = is_string($numeroInput) ? trim($numeroInput) : '';
 
         $errors = [];
         if (strlen($nom) < 2) $errors['nom'] = 'Le nom doit contenir au moins 2 caractères.';
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Adresse email invalide.';
+        if (strlen($nom) > 100) $errors['nom'] = 'Le nom ne peut pas dépasser 100 caractères.';
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Adresse email invalide.';
         if (strlen($password) < 6) $errors['password'] = 'Le mot de passe doit contenir au moins 6 caractères.';
         if ($password !== $confirmation) $errors['password_confirmation'] = 'La confirmation ne correspond pas.';
         if (strlen($numero) > 30) $errors['numero'] = 'Le numéro ne peut pas dépasser 30 caractères.';

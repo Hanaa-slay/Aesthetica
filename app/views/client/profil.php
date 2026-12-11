@@ -12,12 +12,12 @@
     <form method="post" action="/mon-compte">
         <?= csrf_field($csrf) ?>
         <label for="nom">Nom</label>
-        <input id="nom" name="nom" required minlength="2" value="<?= e($values['nom'] ?? $profile['nom']) ?>">
+        <input id="nom" name="nom" required minlength="2" maxlength="100" value="<?= e($values['nom'] ?? $profile['nom']) ?>">
         <?php if (isset($errors['nom'])): ?>
             <p class="error" role="alert"><?= e($errors['nom']) ?></p><?php endif; ?>
 
         <label for="email">Adresse email</label>
-        <input id="email" type="email" name="email" required value="<?= e($values['email'] ?? $profile['email']) ?>">
+        <input id="email" type="email" name="email" required maxlength="254" value="<?= e($values['email'] ?? $profile['email']) ?>">
         <?php if (isset($errors['email'])): ?>
             <p class="error" role="alert"><?= e($errors['email']) ?></p><?php endif; ?>
 

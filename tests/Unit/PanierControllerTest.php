@@ -14,6 +14,47 @@ use PHPUnit\Framework\TestCase;
 
 final class PanierControllerTest extends TestCase
 {
+    public function testAddRejectsMalformedProductIdWithoutChangingTheCart(): void
+    {
+        $previousAccept = $_SERVER['HTTP_ACCEPT'] ?? null;
+        unset($_SERVER['HTTP_ACCEPT']);
+
+        try {
+            $app = $this->getMockBuilder(Engine::class)
+                ->disableOriginalConstructor()
+                ->addMethods(['request', 'redirect'])
+                ->getMock();
+            $app->method('request')->willReturn((object) [
+                'data' => (object) ['id_produit' => '4abc', 'quantite' => '1'],
+            ]);
+            $app->expects($this->once())->method('redirect')->with('/panier');
+
+            $catalogue = $this->createMock(CatalogueModel::class);
+            $catalogue->expects($this->never())->method('find');
+            $session = $this->createMock(Session::class);
+            $session->expects($this->once())->method('set')->with('_flash', [
+                'type' => 'error',
+                'message' => 'Produit indisponible ou quantité invalide.',
+            ]);
+
+            $controller = new PanierController(
+                $app,
+                $catalogue,
+                $this->createMock(CommandeModel::class),
+                $this->createMock(UtilisateurModel::class),
+                $session
+            );
+
+            $controller->ajouter();
+        } finally {
+            if ($previousAccept === null) {
+                unset($_SERVER['HTTP_ACCEPT']);
+            } else {
+                $_SERVER['HTTP_ACCEPT'] = $previousAccept;
+            }
+        }
+    }
+
     public function testRegularFormSubmissionRedirectsInsteadOfReturningJson(): void
     {
         $previousAccept = $_SERVER['HTTP_ACCEPT'] ?? null;

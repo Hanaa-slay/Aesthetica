@@ -22,7 +22,7 @@
     <form action="<?= e($baseUrl) ?>mot-de-passe-oublie" method="post">
       <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
       <label for="reset-email">Adresse e-mail</label>
-      <input id="reset-email" type="email" name="email" autocomplete="email" required>
+      <input id="reset-email" type="email" name="email" autocomplete="email" maxlength="254" required>
       <button type="submit">Envoyer le lien</button>
     </form>
     <p><a href="<?= e($baseUrl) ?>login">Retour à la connexion</a></p>

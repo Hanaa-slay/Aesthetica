@@ -46,7 +46,8 @@ class PanierController
     {
         $data = $this->app->request()->data;
         $ajax = strpos(Request::getHeader('Accept'), 'application/json') !== false;
-        $id = (int) ($data->id_produit ?? 0);
+        $idBrut = filter_var($data->id_produit ?? null, FILTER_VALIDATE_INT);
+        $id = $idBrut === false || $idBrut < 1 ? 0 : $idBrut;
         $quantity = filter_var($data->quantite ?? null, FILTER_VALIDATE_INT);
         $product = $id > 0 ? $this->catalogue->find($id) : null;
         if ($product === null || $quantity === false || $quantity === null || $quantity < 1) {
@@ -85,7 +86,8 @@ class PanierController
     public function modifier(): void
     {
         $data = $this->app->request()->data;
-        $id = (int) ($data->id_produit ?? 0);
+        $idBrut = filter_var($data->id_produit ?? null, FILTER_VALIDATE_INT);
+        $id = $idBrut === false || $idBrut < 1 ? 0 : $idBrut;
         $quantity = filter_var($data->quantite ?? null, FILTER_VALIDATE_INT);
         $cart = $this->panier();
         $product = $id > 0 ? $this->catalogue->find($id) : null;
@@ -103,8 +105,14 @@ class PanierController
 
     public function retirer(): void
     {
-        $id = (int) ($this->app->request()->data->id_produit ?? 0);
+        $id = filter_var($this->app->request()->data->id_produit ?? null, FILTER_VALIDATE_INT);
         $cart = $this->panier();
+        if ($id === false || $id < 1 || !isset($cart[$id])) {
+            flash('error', 'Produit ou quantité invalide.', $this->session);
+            $this->app->redirect('/panier');
+            return;
+        }
+
         unset($cart[$id]);
         $this->session->set('panier', $cart);
         flash('success', 'Produit retiré du panier.', $this->session);
@@ -146,7 +154,8 @@ class PanierController
     {
         $user = $this->user();
         if ($user === null || ($user['role'] ?? '') !== 'client') { $this->app->halt(403, 'Connexion client requise.'); return; }
-        $paymentMethod = (string) ($this->app->request()->data->mode_paiement ?? '');
+        $paymentMethod = $this->app->request()->data->mode_paiement ?? null;
+        $paymentMethod = is_string($paymentMethod) ? $paymentMethod : '';
         if (!in_array($paymentMethod, ['mobile_money', 'carte', 'livraison'], true)) {
             flash('error', 'Choisissez un mode de paiement.', $this->session);
             $this->app->redirect('/panier/valider');

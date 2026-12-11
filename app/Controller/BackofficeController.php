@@ -160,11 +160,17 @@ class BackofficeController
         }
 
         $data = $this->app->request()->data;
-        $idProduit = (int) ($data->id_produit ?? 0);
-        $quantite = (int) ($data->quantite ?? 0);
-        $prixAchatBrut = trim((string) ($data->prix_achat ?? ''));
-        $prixAchat = $prixAchatBrut === '' ? null : (int) $prixAchatBrut;
-        $retour = $this->safeRetour((string) ($data->retour ?? ''));
+        $idProduit = filter_var($this->stringInput($data->id_produit ?? null), FILTER_VALIDATE_INT);
+        $quantite = filter_var($this->stringInput($data->quantite ?? null), FILTER_VALIDATE_INT);
+        $prixAchatBrut = $this->stringInput($data->prix_achat ?? null);
+        $prixAchatValide = $prixAchatBrut === '' ? null : filter_var($prixAchatBrut, FILTER_VALIDATE_INT);
+        $retour = $this->safeRetour($this->stringInput($data->retour ?? null));
+
+        if ($idProduit === false || $idProduit < 1) {
+            $this->flash('error', 'Produit introuvable.');
+            $this->app->redirect($this->stockRedirect($retour));
+            return;
+        }
 
         $produit = $this->produits->getById($idProduit);
         if ($produit === null) {
@@ -173,18 +179,19 @@ class BackofficeController
             return;
         }
 
-        if ($quantite <= 0) {
+        if ($quantite === false || $quantite < 1) {
             $this->flash('error', 'La quantité doit être supérieure à zéro.');
             $this->app->redirect($this->stockRedirect($retour));
             return;
         }
 
-        if ($prixAchat !== null && $prixAchat < 0) {
-            $this->flash('error', 'Le prix d’achat doit être un nombre positif.');
+        if ($prixAchatBrut !== '' && ($prixAchatValide === false || $prixAchatValide < 0)) {
+            $this->flash('error', 'Le prix d’achat doit être un entier positif ou nul.');
             $this->app->redirect($this->stockRedirect($retour));
             return;
         }
 
+        $prixAchat = $prixAchatValide === null ? null : (int) $prixAchatValide;
         $this->mouvements->addEntree($idProduit, $quantite, $prixAchat);
 
         $stock = $this->produits->getStock($idProduit);
@@ -345,6 +352,7 @@ class BackofficeController
             return;
         }
 
+        $form = $this->normalizeFormNumbers($form);
         /** @var int $prix */
         $prix = (int) $form['prix'];
         $form['image_path'] = $imagePath;
@@ -413,6 +421,7 @@ class BackofficeController
             return;
         }
 
+        $form = $this->normalizeFormNumbers($form);
         try {
             $form['image_path'] = $newImagePath !== null ? $newImagePath : $currentImage;
             $prix = $form['prix'] === null ? null : (int) $form['prix'];
@@ -513,7 +522,7 @@ class BackofficeController
             return;
         }
 
-        $role = (string) ($this->app->request()->data->role ?? '');
+        $role = $this->stringInput($this->app->request()->data->role ?? null);
 
         if (!in_array($role, UtilisateurModel::ROLES, true)) {
             $this->flash('error', 'Rôle invalide.');
@@ -575,15 +584,16 @@ class BackofficeController
     private function formFromRequest(?string $imagePath = null): array
     {
         $d = $this->app->request()->data;
-        $prix = trim((string) ($d->prix ?? ''));
+        $prix = $this->stringInput($d->prix ?? null);
+        $actif = $d->actif ?? '0';
 
         return [
-            'nom' => trim((string) ($d->nom ?? '')),
-            'description' => trim((string) ($d->description ?? '')),
-            'id_categorie' => (int) ($d->id_categorie ?? 0),
-            'prix' => $prix === '' ? null : (int) $prix,
-            'stock_alerte' => (int) ($d->stock_alerte ?? 5),
-            'actif' => ((string) ($d->actif ?? '0')) === '1' ? 1 : 0,
+            'nom' => trim($this->stringInput($d->nom ?? null)),
+            'description' => trim($this->stringInput($d->description ?? null)),
+            'id_categorie' => $this->stringInput($d->id_categorie ?? null),
+            'prix' => $prix === '' ? null : $prix,
+            'stock_alerte' => $this->stringInput($d->stock_alerte ?? null),
+            'actif' => $this->stringInput($actif),
             'image_path' => $imagePath,
         ];
     }
@@ -598,27 +608,59 @@ class BackofficeController
 
         if ($form['nom'] === '') {
             $errors[] = 'Le nom du produit est obligatoire.';
+        } elseif (strlen((string) $form['nom']) > 150) {
+            $errors[] = 'Le nom du produit ne peut pas dépasser 150 caractères.';
         }
 
-        if ($form['id_categorie'] <= 0) {
+        $idCategorie = filter_var($form['id_categorie'], FILTER_VALIDATE_INT);
+        if ($idCategorie === false || $idCategorie < 1) {
             $errors[] = 'Choisissez une catégorie.';
-        } elseif ($this->categories->getById((int) $form['id_categorie']) === null) {
+        } elseif ($this->categories->getById($idCategorie) === null) {
             $errors[] = 'La catégorie sélectionnée n’existe pas.';
         }
 
-        if ($form['stock_alerte'] < 0) {
-            $errors[] = 'Le seuil d’alerte doit être un nombre positif.';
+        $stockAlerte = filter_var($form['stock_alerte'], FILTER_VALIDATE_INT);
+        if ($stockAlerte === false || $stockAlerte < 0) {
+            $errors[] = 'Le seuil d’alerte doit être un entier positif ou nul.';
         }
 
-        if ($isCreate && $form['prix'] === null) {
+        $prix = $form['prix'] === null ? null : filter_var($form['prix'], FILTER_VALIDATE_INT);
+        if ($isCreate && ($prix === null || $prix === false)) {
             $errors[] = 'Le prix initial est obligatoire.';
         }
 
-        if ($form['prix'] !== null && $form['prix'] <= 0) {
+        if ($form['prix'] !== null && ($prix === false || $prix < 1)) {
             $errors[] = 'Le prix doit être supérieur à zéro.';
         }
 
+        if (!in_array((string) $form['actif'], ['0', '1'], true)) {
+            $errors[] = 'Le statut actif du produit est invalide.';
+        }
+
         return $errors;
+    }
+
+    /** Convert request values without PHP's permissive array-to-string cast.
+     * @param mixed $value
+     */
+    private function stringInput($value): string
+    {
+        return is_scalar($value) ? trim((string) $value) : '';
+    }
+
+    /** @param array<string, mixed> $form
+     *  @return array<string, mixed>
+     */
+    private function normalizeFormNumbers(array $form): array
+    {
+        $form['id_categorie'] = (int) $form['id_categorie'];
+        $form['stock_alerte'] = (int) $form['stock_alerte'];
+        $form['actif'] = (int) $form['actif'];
+        if ($form['prix'] !== null) {
+            $form['prix'] = (int) $form['prix'];
+        }
+
+        return $form;
     }
 
     /**
