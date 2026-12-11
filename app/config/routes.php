@@ -72,6 +72,7 @@ $router->group('', function (Router $router) {
         $router->get('/commandes', [BackofficeController::class, 'commandes']);
         $router->post('/commandes/@id:[0-9]+/confirmer', [BackofficeController::class, 'commandeConfirmer']);
         $router->post('/commandes/@id:[0-9]+/livrer', [BackofficeController::class, 'commandeLivrer']);
+        $router->post('/commandes/@id:[0-9]+/annuler', [BackofficeController::class, 'commandeAnnuler']);
         $router->get('/utilisateurs', [BackofficeController::class, 'utilisateurs']);
         $router->post('/utilisateurs/@id/role', [BackofficeController::class, 'utilisateurChangerRole']);
     }, [RoleMiddleware::class]);

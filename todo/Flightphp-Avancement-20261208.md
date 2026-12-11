@@ -150,12 +150,12 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ok] | ETU2 | 11/12/2026 |
-| Chiffre d'affaires | [ok] | ETU2 | 11/12/2026 |
-| Commandes en attente | [ok] | ETU2 | 11/12/2026 |
-| Choix de la période | [ok] | ETU2 | 11/12/2026 |
-| Graphique d'évolution adapté à la donnée | [ok] | ETU2 |  |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [ok] | 11/12/2026 | ETU2 |
+| Chiffre d'affaires | [ok] | 11/12/2026 | ETU2 |
+| Commandes en attente | [ok] | 11/12/2026 | ETU2 |
+| Choix de la période | [ok] | 11/12/2026 | ETU2 |
+| Graphique d'évolution adapté à la donnée | [ok] | 11/12/2026 | ETU2 |
+| Totaux identiques à ceux des listes | [ok] | 11/12/2026 | ETU2 |
 
 **Type de graphique choisi et justification :** …
 
@@ -169,10 +169,10 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [ok] Modification du nom et de l'e-mail
+- [ok] Changement de mot de passe avec saisie de l'ancien
+- [ok] Aucun champ « rôle » accepté dans une requête de profil
+- [ok] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
 
@@ -184,9 +184,9 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
 - [ok] Message de succès et d'erreur après chaque action
 - [] Indicateur de chargement ou retour visuel après une action
-- [] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [ok] État « liste vide » avec consigne
+- [ok] Aucune trace technique affichée à l'utilisateur
+- [ok] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -194,10 +194,10 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [ok] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [ok] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [client_seulement] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
