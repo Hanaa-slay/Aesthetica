@@ -4,32 +4,88 @@
 {% block page_title %}Tableau de bord{% endblock %}
 
 {% block header_actions %}
-  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full">Décembre 2026</span>
-  <a href="{{ base_url }}gestion/produits" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
-    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
-    <span data-design-text-token="label-md">Voir les produits</span>
+  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-2 rounded-full tabular-nums">{{ periode_label }}</span>
+  <a href="{{ base_url }}gestion/commandes{% if filtres_query %}?{{ filtres_query }}{% endif %}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+    <span data-design-text-token="label-md">Voir les commandes</span>
   </a>
 {% endblock %}
 
 {% block content %}
+  {% include 'backoffice/_flash.twig' %}
+
+  <!-- Period selector -->
+  <section aria-label="Choix de la période" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Période analysée</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+          {{ periode_label }} · {{ totaux.commandes }} commande{{ totaux.commandes > 1 ? 's' : '' }} · chiffre d’affaires hors annulées
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-xs">
+        {% for preset in presets %}
+          <a href="{{ base_url }}gestion/dashboard?periode={{ preset.key }}" class="inline-flex items-center px-gutter-md py-2 rounded-full font-body text-label-md transition-colors duration-state-change {{ preset.actif ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container hover:text-light-on-surface' }}">
+            {{ preset.label }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form method="get" action="{{ base_url }}gestion/dashboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm items-end border-t border-light-outline-variant pt-gutter-md">
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Du</span>
+        <input type="date" name="date_debut" value="{{ filtres.date_debut }}" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Au</span>
+        <input type="date" name="date_fin" value="{{ filtres.date_fin }}" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      </label>
+      <div class="flex items-center gap-gutter-xs lg:col-span-2">
+        <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary font-body text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+          <span data-design-text-token="label-md">Appliquer</span>
+        </button>
+        <a href="{{ base_url }}gestion/dashboard" class="inline-flex items-center px-gutter-md py-2 rounded-full text-light-on-surface-variant font-body text-label-md hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          Réinitialiser
+        </a>
+      </div>
+    </form>
+  </section>
+
   <!-- KPI Row -->
   <section aria-label="Indicateurs clés" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
     <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
       <div class="flex items-center justify-between">
-        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Chiffre d&#39;affaires</span>
-        <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">payments</span>
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Commandes du jour</span>
+        <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">today</span>
       </div>
-      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">28 450,00 €</span>
-      <span data-design-text-token="body-sm" class="font-body text-body-sm text-success tabular-nums">+14,2 % ce mois</span>
+      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ jour.commandes }}</span>
+      <a href="{{ base_url }}gestion/commandes?date_debut={{ aujourdhui }}&date_fin={{ aujourdhui }}" data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary hover:underline tabular-nums">
+        {{ jour.ca|number_format(0, ',', ' ') }} Ar aujourd’hui
+      </a>
     </article>
 
     <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
       <div class="flex items-center justify-between">
-        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Commandes</span>
-        <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">shopping_bag</span>
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Chiffre d’affaires</span>
+        <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">payments</span>
       </div>
-      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">418</span>
-      <span data-design-text-token="body-sm" class="font-body text-body-sm text-success tabular-nums">+29 cette semaine</span>
+      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ totaux.ca|number_format(0, ',', ' ') }} Ar</span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+        {{ totaux.commandes }} commande{{ totaux.commandes > 1 ? 's' : '' }}{% if totaux.annulees > 0 %} · {{ totaux.annulees }} annulée{{ totaux.annulees > 1 ? 's' : '' }}{% endif %}
+      </span>
+    </article>
+
+    <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Commandes en attente</span>
+        <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">pending_actions</span>
+      </div>
+      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ en_attente }}</span>
+      <a href="{{ base_url }}gestion/commandes?statut={{ 'commandé'|url_encode }}" data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary hover:underline">
+        Toutes périodes · à confirmer
+      </a>
     </article>
 
     <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
@@ -37,114 +93,103 @@
         <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Panier moyen</span>
         <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">receipt_long</span>
       </div>
-      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">68,06 €</span>
-      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Objectif : 65,00 €</span>
-    </article>
-
-    <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
-      <div class="flex items-center justify-between">
-        <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Alertes stock</span>
-        <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">warning</span>
-      </div>
-      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">3 soins</span>
-      <span data-design-text-token="body-sm" class="font-body text-body-sm text-warning">Réassort conseillé</span>
+      <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ panier_moyen|number_format(0, ',', ' ') }} Ar</span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ totaux.articles }} article{{ totaux.articles > 1 ? 's' : '' }} vendu{{ totaux.articles > 1 ? 's' : '' }}</span>
     </article>
   </section>
 
-  <!-- Middle Row: Revenue Breakdown + Top Products -->
+  <!-- Evolution + Top products -->
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
 
-    <!-- Weekly Sales Bars -->
-    <div class="lg:col-span-7 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-lg">
-      <div class="flex items-center justify-between">
+    <!-- Evolution chart -->
+    <div class="lg:col-span-8 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-sm">
         <div class="flex flex-col gap-gutter-xs">
-          <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Ventes des 7 derniers jours</h2>
-          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Total hebdomadaire : 7 120,00 €</span>
+          <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">{{ serie_title }}</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+            {{ serie_mode == 'jour' ? 'Par jour' : 'Par mois' }} · {{ serie|length }} point{{ serie|length > 1 ? 's' : '' }} · total {{ serie_total|number_format(0, ',', ' ') }}{{ serie_metric == 'ca' ? ' Ar' : '' }}
+          </span>
         </div>
-        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">+11,8 %</span>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-1.5 rounded-full">{{ serie_metric_label }}</span>
       </div>
 
-      <div class="grid grid-cols-7 gap-gutter-md items-end h-44 pt-gutter-md border-b border-light-outline-variant pb-gutter-sm">
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-surface-variant" style="height: 48%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">Lun</span>
+      {% if serie is empty or totaux.commandes == 0 %}
+        <div class="flex flex-1 flex-col items-center justify-center gap-gutter-sm text-center min-h-52">
+          <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">insights</span>
+          <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucune donnée sur la période</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Élargissez la période ou choisissez « Tout » pour afficher l’évolution.</span>
         </div>
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-surface-variant" style="height: 62%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">Mar</span>
+      {% else %}
+        <div class="h-52 w-full">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full" role="img" aria-label="{{ serie_title }} par {{ serie_mode }}">
+            <line x1="0" y1="0" x2="100" y2="0" class="stroke-light-outline-variant" stroke-width="0.4" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="25" x2="100" y2="25" class="stroke-light-outline-variant" stroke-width="0.4" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="50" x2="100" y2="50" class="stroke-light-outline-variant" stroke-width="0.4" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="75" x2="100" y2="75" class="stroke-light-outline-variant" stroke-width="0.4" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="100" x2="100" y2="100" class="stroke-light-outline-variant" stroke-width="0.4" vector-effect="non-scaling-stroke"></line>
+            {% for bar in serie %}
+              <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.largeur }}" height="{{ bar.hauteur }}" class="fill-light-primary">
+                <title>{{ bar.label }} — {{ bar.commandes }} commande{{ bar.commandes > 1 ? 's' : '' }}, {{ bar.ca|number_format(0, ',', ' ') }} Ar</title>
+              </rect>
+            {% endfor %}
+          </svg>
         </div>
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-surface-variant" style="height: 55%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">Mer</span>
+        <div class="grid grid-flow-col auto-cols-fr gap-gutter-xs overflow-x-auto">
+          {% for bar in serie %}
+            <span data-design-text-token="mono-md" class="font-mono text-[10px] text-light-on-surface-variant text-center whitespace-nowrap tabular-nums">{{ bar.label }}</span>
+          {% endfor %}
         </div>
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-primary-container" style="height: 78%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">Jeu</span>
-        </div>
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-primary" style="height: 92%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">Ven</span>
-        </div>
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-primary-container" style="height: 84%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">Sam</span>
-        </div>
-        <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
-          <div class="w-full max-w-[36px] rounded-t-md bg-light-surface-variant" style="height: 66%"></div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant">Dim</span>
-        </div>
-      </div>
+      {% endif %}
     </div>
 
-    <!-- Top Products -->
-    <div class="lg:col-span-5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+    <!-- Top products -->
+    <div class="lg:col-span-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
       <div class="flex items-center justify-between">
         <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Meilleures ventes</h2>
         <a href="{{ base_url }}gestion/produits" data-design-text-token="label-md" class="font-body text-label-md text-light-primary hover:underline">Voir tout</a>
       </div>
-      <div class="flex flex-col gap-gutter-sm">
-        <div class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
-          <div class="flex items-center gap-gutter-sm">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDDXMwzIBlK3ylhgeNhqOlZzmb3_MQ_SoOcqxeyY1iUdrFXDFT1Pbd1wa515WSugNdIUYErBqGUrWeFdgwMiqt_RhST7lPn-L1CZLye_aDGitu8lzHwj4BilaBXkkHu-kFI8YWIIFw7Ey2G54K-ly1CYH7w1qw1NgM43e9tS1qnZoPABetk4foKBGxfu49SbU_befrOluA3kueGagV3YtbagbqA_1HzMh7laWeu8EdY2tMcsWSoNQxDPgzTuA" alt="Sérum Éclat Néroli" class="w-10 h-10 rounded-md object-cover">
-            <div class="flex flex-col">
-              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Sérum Éclat Néroli</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">124 unités</span>
-            </div>
-          </div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">6 696 €</span>
-        </div>
 
-        <div class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant">
-          <div class="flex items-center gap-gutter-sm">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfLEwzrpD0dbNkc8zn9e37U4bUKXstGKzVnb8i3GncurmufwIooF86G7JqObGP_OsjTH1TTlRUP21kpdPJyZHnBLhitUSCSqg4w9vWA2upszM3oatdh1AKbyKqYfvu6MnV5qdoDm2aVsTYvDGkQAGNjF-EHd2O4JKQUD8o5MSbDpaEP2XGhOucaCcG0HpL_XQArearvHVzZlxJcoTX-62mubJ3YXO3CmLa1kkEGDQf9RztX2H64kHQqkf21GAP" alt="Crème Barrière Céramides" class="w-10 h-10 rounded-md object-cover">
-            <div class="flex flex-col">
-              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Crème Barrière Céramides</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">96 unités</span>
-            </div>
-          </div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">4 608 €</span>
+      {% if top_produits is empty %}
+        <div class="flex flex-1 flex-col items-center justify-center gap-gutter-sm text-center min-h-40">
+          <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Aucune vente sur la période.</span>
         </div>
-
-        <div class="flex items-center justify-between py-gutter-xs">
-          <div class="flex items-center gap-gutter-sm">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtJwpWoXSzGmneDgOp5EHrEquO3OEzlVpZfjYUA22rUsKaxGCth2j5_mgh2RQh7g8Hgi9xV9M_ede0Aox4It_kQjlo4UMGevROh5vi0gCXrLsgVlkPNOw5BFHSmzuk8pNZeC6RKQ8086uPkMa-wxs2k6l8DCOfFhlkJ68FeWQZlSXIS4L461yWTdKg1OaosHlLue8vw_YCkd1egpkmhB_jYt68KmVIgYwkrpGV-3CieTN4X28pJGDcN_QPteCP" alt="Huile Sèche Botanique" class="w-10 h-10 rounded-md object-cover">
-            <div class="flex flex-col">
-              <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Huile Sèche Botanique</span>
-              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">78 unités</span>
+      {% else %}
+        <div class="flex flex-col gap-gutter-sm">
+          {% for produit in top_produits %}
+            <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-outline-variant last:border-0">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                {% if produit.image_path %}
+                  <img src="{{ base_url }}{{ produit.image_path }}" alt="" class="w-10 h-10 rounded-md object-cover border border-light-outline-variant shrink-0">
+                {% else %}
+                  <span class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">inventory_2</span>
+                  </span>
+                {% endif %}
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface truncate">{{ produit.nom }}</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">{{ produit.quantite }} unité{{ produit.quantite > 1 ? 's' : '' }}</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap">{{ produit.ca|number_format(0, ',', ' ') }} Ar</span>
             </div>
-          </div>
-          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">3 276 €</span>
+          {% endfor %}
         </div>
-      </div>
+      {% endif %}
     </div>
-
   </section>
 
   <!-- Recent Orders Table -->
   <section aria-label="Commandes récentes" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
-    <div class="p-gutter-lg border-b border-light-outline-variant flex items-center justify-between">
-      <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Dernières commandes</h2>
-      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Mises à jour en direct</span>
+    <div class="p-gutter-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface">Dernières commandes</h2>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Commandes de la période sélectionnée, les plus récentes en premier.</span>
+      </div>
+      <a href="{{ base_url }}gestion/commandes{% if filtres_query %}?{{ filtres_query }}{% endif %}" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+        <span data-design-text-token="label-md">Tout voir</span>
+      </a>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
@@ -153,32 +198,70 @@
             <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Commande</span></th>
             <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Client</span></th>
             <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Date</span></th>
-            <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Montant</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Articles</span></th>
+            <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Montant</span></th>
             <th class="px-gutter-lg py-3"><span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Statut</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-light-outline-variant">
-          <tr class="hover:bg-light-surface-container-low/50">
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">#JO-4821</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Sophie Moreau</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">08 déc. 2026</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">102,00 €</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">Expédiée</span></td>
-          </tr>
-          <tr class="hover:bg-light-surface-container-low/50">
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">#JO-4820</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Lucas Bernard</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">08 déc. 2026</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">54,00 €</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface font-body text-label-md">En préparation</span></td>
-          </tr>
-          <tr class="hover:bg-light-surface-container-low/50">
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">#JO-4819</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Inès Delacroix</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">07 déc. 2026</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">86,00 €</span></td>
-            <td class="px-gutter-lg py-3.5"><span data-design-text-token="label-md" class="inline-flex px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">Livrée</span></td>
-          </tr>
+          {% for commande in recentes %}
+            <tr class="hover:bg-light-surface-container-low/50">
+              <td class="px-gutter-lg py-3.5">
+                <a href="{{ base_url }}gestion/commandes?recherche={{ commande.id }}" class="font-mono text-mono-md text-light-primary hover:underline tabular-nums">#{{ commande.id }}</a>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">{{ commande.client_nom }}</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">{{ commande.client_email }}</span>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">{{ commande.date|date('d/m/Y H:i') }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ commande.nb_articles }}</span>
+              </td>
+              <td class="px-gutter-lg py-3.5 text-right">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">{{ commande.total|number_format(0, ',', ' ') }} Ar</span>
+              </td>
+              <td class="px-gutter-lg py-3.5">
+                {% set statut = commande.statut|default('Inconnu') %}
+                {% if statut == 'commandé' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                    À confirmer
+                  </span>
+                {% elseif statut == 'en cours' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-variant text-light-primary font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">autorenew</span>
+                    En cours
+                  </span>
+                {% elseif statut == 'livré' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-high text-success font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                    Livrée
+                  </span>
+                {% elseif statut == 'annulé' %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-body text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cancel</span>
+                    Annulée
+                  </span>
+                {% else %}
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-body text-label-md">{{ statut }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="px-gutter-lg py-gutter-xl">
+                <div class="flex flex-col items-center justify-center gap-gutter-sm text-center">
+                  <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">receipt_long</span>
+                  <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Aucune commande sur la période</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Élargissez la période ou choisissez « Tout ».</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

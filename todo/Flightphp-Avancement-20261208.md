@@ -121,7 +121,7 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 ## Étape 4 : Formulaires complets
 
 - [ok] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [partiel] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
@@ -150,11 +150,11 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
+| Commandes du jour | [ok] | ETU2 | 11/12/2026 |
+| Chiffre d'affaires | [ok] | ETU2 | 11/12/2026 |
+| Commandes en attente | [ok] | ETU2 | 11/12/2026 |
+| Choix de la période | [ok] | ETU2 | 11/12/2026 |
+| Graphique d'évolution adapté à la donnée | [ok] | ETU2 |  |
 | Totaux identiques à ceux des listes | [ ] | … | … |
 
 **Type de graphique choisi et justification :** …

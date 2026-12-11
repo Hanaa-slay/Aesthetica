@@ -97,8 +97,8 @@ class ProfilController
         if (!password_verify($currentPassword, (string) $storedUser['mot_de_passe'])) {
             $errors['mot_de_passe_actuel'] = 'Le mot de passe actuel est incorrect.';
         }
-        if (strlen($newPassword) < 8) {
-            $errors['nouveau_mot_de_passe'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        if (strlen($newPassword) < 6) {
+            $errors['nouveau_mot_de_passe'] = 'Le nouveau mot de passe doit contenir au moins 6 caractères.';
         }
         if ($newPassword !== $confirmation) {
             $errors['confirmation_mot_de_passe'] = 'La confirmation ne correspond pas au nouveau mot de passe.';

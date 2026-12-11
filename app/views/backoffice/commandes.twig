@@ -174,6 +174,16 @@
       </table>
     </div>
 
+    <div class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/40 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+        {{ totaux.commandes }} commande{{ totaux.commandes > 1 ? 's' : '' }} · {{ totaux.articles }} article{{ totaux.articles > 1 ? 's' : '' }}
+        {% if totaux.annulees > 0 %} · {{ totaux.annulees }} annulée{{ totaux.annulees > 1 ? 's' : '' }}{% endif %}
+      </span>
+      <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface tabular-nums">
+        Chiffre d’affaires hors annulées : <strong class="font-mono">{{ totaux.ca|number_format(0, ',', ' ') }} Ar</strong>
+      </span>
+    </div>
+
     {% include 'backoffice/_pagination.twig' %}
   </section>
 {% endblock %}

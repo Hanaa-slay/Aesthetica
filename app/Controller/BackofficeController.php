@@ -12,6 +12,7 @@ use App\Model\UtilisateurModel;
 use App\Utils\Csrf;
 use App\Utils\Paginator;
 use App\Utils\ProduitImageUploader;
+use DateTimeImmutable;
 use flight\Engine;
 use flight\net\UploadedFile;
 use flight\Session;
@@ -38,9 +39,57 @@ class BackofficeController
 
     public function dashboard(): void
     {
+        $user = $this->currentUser();
+
+        // Legacy fallback keeps the dashboard renderable without the optional
+        // order model (used by lightweight unit tests).
+        if ($this->commandes === null) {
+            $this->app->render('backoffice/dashboard', [
+                'user' => $user,
+                'active_nav' => 'dashboard',
+            ]);
+            return;
+        }
+
+        $filtres = $this->dashboardFilters();
+        $filtresModel = [
+            'date_debut' => $filtres['date_debut'],
+            'date_fin' => $filtres['date_fin'],
+        ];
+        $aujourdhui = date('Y-m-d');
+
+        $totaux = $this->commandes->totauxForGestion($filtresModel);
+        $jour = $this->commandes->totauxForGestion([
+            'date_debut' => $aujourdhui,
+            'date_fin' => $aujourdhui,
+        ]);
+        $enAttente = $this->commandes->totauxForGestion(['statut' => 'commandé']);
+        $serie = $this->commandes->serieForGestion($filtresModel);
+        $graphique = $this->chartBars($serie['points']);
+        $recentes = $this->commandes->searchForGestion($filtresModel, 5, 0);
+        $topProduits = $this->commandes->topProduitsForGestion($filtresModel, 3);
+
         $this->app->render('backoffice/dashboard', [
-            'user' => $this->currentUser(),
+            'user' => $user,
             'active_nav' => 'dashboard',
+            'filtres' => $filtres,
+            'filtres_query' => $this->queryString($filtresModel),
+            'presets' => $this->dashboardPresets($filtres['periode']),
+            'periode_label' => $this->dashboardPeriodLabel($filtres),
+            'totaux' => $totaux,
+            'jour' => $jour,
+            'en_attente' => $enAttente['en_attente'],
+            'panier_moyen' => $totaux['commandes'] > 0 ? intdiv($totaux['ca'], $totaux['commandes']) : 0,
+            'serie' => $graphique['bars'],
+            'serie_mode' => $serie['mode'],
+            'serie_metric' => $graphique['metric'],
+            'serie_metric_label' => $graphique['metric_label'],
+            'serie_title' => $graphique['title'],
+            'serie_total' => $graphique['total'],
+            'recentes' => $recentes,
+            'top_produits' => $topProduits,
+            'aujourdhui' => $aujourdhui,
+            'flash' => $this->pullFlash(),
         ]);
     }
 
@@ -203,6 +252,7 @@ class BackofficeController
             'breadcrumbs' => [['label' => 'Commandes']],
             'commandes' => $commandes,
             'total' => $pagination->total(),
+            'totaux' => $commandesModel->totauxForGestion($filtres),
             'pagination' => $pagination,
             'pagination_path' => 'gestion/commandes',
             'filtres' => $filtres,
@@ -683,6 +733,181 @@ class BackofficeController
             'statut' => $statut,
             'date_debut' => $this->validDate((string) ($query->date_debut ?? '')),
             'date_fin' => $this->validDate((string) ($query->date_fin ?? '')),
+        ];
+    }
+
+    /**
+     * Resolve the dashboard period. Quick presets win only when no explicit
+     * date range is provided; the default is the current month.
+     *
+     * @return array{date_debut: string, date_fin: string, periode: string}
+     */
+    private function dashboardFilters(): array
+    {
+        $query = $this->app->request()->query;
+        $debut = $this->validDate((string) ($query->date_debut ?? ''));
+        $fin = $this->validDate((string) ($query->date_fin ?? ''));
+
+        if ($debut !== '' || $fin !== '') {
+            if ($debut === '') {
+                $debut = $fin;
+            }
+            if ($fin === '') {
+                $fin = $debut;
+            }
+            if ($debut > $fin) {
+                [$debut, $fin] = [$fin, $debut];
+            }
+
+            return ['date_debut' => $debut, 'date_fin' => $fin, 'periode' => 'personnalise'];
+        }
+
+        $periode = (string) ($query->periode ?? '');
+        if (!in_array($periode, ['jour', '7j', '30j', 'mois', 'annee', 'tout'], true)) {
+            $periode = 'mois';
+        }
+
+        $today = new DateTimeImmutable('today');
+
+        switch ($periode) {
+            case 'jour':
+                $debut = $today->format('Y-m-d');
+                $fin = $debut;
+                break;
+            case '7j':
+                $debut = $today->modify('-6 days')->format('Y-m-d');
+                $fin = $today->format('Y-m-d');
+                break;
+            case '30j':
+                $debut = $today->modify('-29 days')->format('Y-m-d');
+                $fin = $today->format('Y-m-d');
+                break;
+            case 'annee':
+                $debut = $today->format('Y') . '-01-01';
+                $fin = $today->format('Y') . '-12-31';
+                break;
+            case 'tout':
+                $debut = '';
+                $fin = '';
+                break;
+            default:
+                $debut = $today->format('Y-m-01');
+                $fin = $today->format('Y-m-t');
+                break;
+        }
+
+        return ['date_debut' => $debut, 'date_fin' => $fin, 'periode' => $periode];
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, actif: bool}>
+     */
+    private function dashboardPresets(string $active): array
+    {
+        return [
+            ['key' => 'jour', 'label' => 'Aujourd’hui', 'actif' => $active === 'jour'],
+            ['key' => '7j', 'label' => '7 jours', 'actif' => $active === '7j'],
+            ['key' => '30j', 'label' => '30 jours', 'actif' => $active === '30j'],
+            ['key' => 'mois', 'label' => 'Ce mois', 'actif' => $active === 'mois'],
+            ['key' => 'annee', 'label' => 'Cette année', 'actif' => $active === 'annee'],
+            ['key' => 'tout', 'label' => 'Tout', 'actif' => $active === 'tout'],
+        ];
+    }
+
+    /**
+     * @param array{date_debut: string, date_fin: string, periode: string} $filtres
+     */
+    private function dashboardPeriodLabel(array $filtres): string
+    {
+        $mois = [
+            '', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+            'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+        ];
+
+        if ($filtres['periode'] === 'tout') {
+            return 'Toutes les périodes';
+        }
+
+        if ($filtres['periode'] === 'personnalise') {
+            return 'Du ' . $this->formatDateFr($filtres['date_debut'])
+                . ' au ' . $this->formatDateFr($filtres['date_fin']);
+        }
+
+        $debut = new DateTimeImmutable($filtres['date_debut']);
+
+        switch ($filtres['periode']) {
+            case 'jour':
+                return 'Aujourd’hui, le ' . $this->formatDateFr($filtres['date_debut']);
+            case '7j':
+                return '7 derniers jours';
+            case '30j':
+                return '30 derniers jours';
+            case 'annee':
+                return 'Année ' . $debut->format('Y');
+            default:
+                return ucfirst($mois[(int) $debut->format('n')]) . ' ' . $debut->format('Y');
+        }
+    }
+
+    private function formatDateFr(string $date): string
+    {
+        return (new DateTimeImmutable($date))->format('d/m/Y');
+    }
+
+    /**
+     * Convert the evolution series into SVG-ready bar geometry.
+     *
+     * @param array<int, array{date: string, label: string, commandes: int, ca: int}> $points
+     * @return array{
+     *   bars: array<int, array{date: string, label: string, commandes: int, ca: int, valeur: int, x: float, largeur: float, hauteur: float, y: float}>,
+     *   metric: string,
+     *   metric_label: string,
+     *   title: string,
+     *   total: int
+     * }
+     */
+    private function chartBars(array $points): array
+    {
+        $maxCa = 0;
+        $maxCommandes = 0;
+        foreach ($points as $point) {
+            $maxCa = max($maxCa, $point['ca']);
+            $maxCommandes = max($maxCommandes, $point['commandes']);
+        }
+
+        $metric = $maxCa > 0 ? 'ca' : 'commandes';
+        $max = $metric === 'ca' ? $maxCa : $maxCommandes;
+        $total = 0;
+        $count = count($points);
+        $bars = [];
+
+        foreach ($points as $index => $point) {
+            $valeur = $metric === 'ca' ? $point['ca'] : $point['commandes'];
+            $total += $valeur;
+            $pct = $max > 0 ? ($valeur / $max) * 100 : 0.0;
+            if ($valeur > 0 && $pct < 2.0) {
+                $pct = 2.0;
+            }
+
+            $bars[] = [
+                'date' => $point['date'],
+                'label' => $point['label'],
+                'commandes' => $point['commandes'],
+                'ca' => $point['ca'],
+                'valeur' => $valeur,
+                'x' => $count > 0 ? (($index + 0.2) / $count) * 100 : 0.0,
+                'largeur' => $count > 0 ? (0.6 / $count) * 100 : 0.0,
+                'hauteur' => $pct,
+                'y' => 100.0 - $pct,
+            ];
+        }
+
+        return [
+            'bars' => $bars,
+            'metric' => $metric,
+            'metric_label' => $metric === 'ca' ? 'Chiffre d’affaires' : 'Commandes',
+            'title' => $metric === 'ca' ? 'Évolution du chiffre d’affaires' : 'Évolution des commandes',
+            'total' => $total,
         ];
     }
 

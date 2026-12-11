@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Model;
 
+use DateTimeImmutable;
 use DomainException;
 use flight\database\SimplePdo;
 use flight\util\Collection;
@@ -189,6 +190,197 @@ class CommandeModel
     }
 
     /**
+     * Aggregate the same rows as searchForGestion() so that dashboard totals
+     * always match the order list filtered on the same period.
+     *
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @return array{commandes: int, ca: int, ca_brut: int, articles: int, annulees: int, en_attente: int, en_cours: int, livrees: int}
+     */
+    public function totauxForGestion(array $filters = []): array
+    {
+        [$where, $params] = $this->buildGestionWhere($filters);
+
+        $rows = $this->db->fetchAll(
+            'SELECT c.date,
+                    (SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                     WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) AS statut,
+                    (SELECT COALESCE(SUM(f.qte * f.prix), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS total,
+                    (SELECT COALESCE(SUM(f.qte), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS nb_articles
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur'
+            . $where,
+            $params
+        );
+
+        $totaux = [
+            'commandes' => 0,
+            'ca' => 0,
+            'ca_brut' => 0,
+            'articles' => 0,
+            'annulees' => 0,
+            'en_attente' => 0,
+            'en_cours' => 0,
+            'livrees' => 0,
+        ];
+
+        foreach ($rows as $row) {
+            $statut = (string) ($row['statut'] ?? '');
+            $total = (int) ($row['total'] ?? 0);
+            $articles = (int) ($row['nb_articles'] ?? 0);
+
+            $totaux['commandes']++;
+            $totaux['ca_brut'] += $total;
+            $totaux['articles'] += $articles;
+
+            if ($statut === 'annulé') {
+                $totaux['annulees']++;
+                continue;
+            }
+
+            $totaux['ca'] += $total;
+
+            if ($statut === 'commandé') {
+                $totaux['en_attente']++;
+            } elseif ($statut === 'en cours') {
+                $totaux['en_cours']++;
+            } elseif ($statut === 'livré') {
+                $totaux['livrees']++;
+            }
+        }
+
+        return $totaux;
+    }
+
+    /**
+     * Build a zero-filled evolution series for the selected period. Days are
+     * used for short periods, months for longer ones, so the chart stays
+     * readable whatever the selected range.
+     *
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @return array{mode: 'jour'|'mois', points: array<int, array{date: string, label: string, commandes: int, ca: int}>}
+     */
+    public function serieForGestion(array $filters = [], int $maxJours = 31): array
+    {
+        [$where, $params] = $this->buildGestionWhere($filters);
+
+        $rows = $this->db->fetchAll(
+            'SELECT c.date,
+                    (SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                     WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) AS statut,
+                    (SELECT COALESCE(SUM(f.qte * f.prix), 0) FROM commande_fille f WHERE f.id_commande = c.id) AS total
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur'
+            . $where
+            . ' ORDER BY c.date',
+            $params
+        );
+
+        $debut = $this->filterDate((string) ($filters['date_debut'] ?? ''));
+        $fin = $this->filterDate((string) ($filters['date_fin'] ?? ''));
+
+        foreach ($rows as $row) {
+            $date = substr((string) ($row['date'] ?? ''), 0, 10);
+            if (!$this->isValidDate($date)) {
+                continue;
+            }
+            if ($debut === null || $date < $debut) {
+                $debut = $date;
+            }
+            if ($fin === null || $date > $fin) {
+                $fin = $date;
+            }
+        }
+
+        if ($debut === null) {
+            $debut = date('Y-m-d');
+        }
+        if ($fin === null) {
+            $fin = $debut;
+        }
+        if ($fin < $debut) {
+            [$debut, $fin] = [$fin, $debut];
+        }
+
+        $start = new DateTimeImmutable($debut);
+        $end = new DateTimeImmutable($fin);
+        $jours = (int) $start->diff($end)->days + 1;
+        $mode = $jours <= $maxJours ? 'jour' : 'mois';
+
+        /** @var array<string, array{commandes: int, ca: int}> $bucket */
+        $bucket = [];
+        foreach ($rows as $row) {
+            $date = substr((string) ($row['date'] ?? ''), 0, 10);
+            if (!$this->isValidDate($date)) {
+                continue;
+            }
+            $key = $mode === 'jour' ? $date : substr($date, 0, 7);
+            if (!isset($bucket[$key])) {
+                $bucket[$key] = ['commandes' => 0, 'ca' => 0];
+            }
+            $bucket[$key]['commandes']++;
+            if ((string) ($row['statut'] ?? '') !== 'annulé') {
+                $bucket[$key]['ca'] += (int) ($row['total'] ?? 0);
+            }
+        }
+
+        $points = [];
+        if ($mode === 'jour') {
+            for ($jour = $start; $jour <= $end; $jour = $jour->modify('+1 day')) {
+                $key = $jour->format('Y-m-d');
+                $points[] = [
+                    'date' => $key,
+                    'label' => $jour->format('d/m'),
+                    'commandes' => $bucket[$key]['commandes'] ?? 0,
+                    'ca' => $bucket[$key]['ca'] ?? 0,
+                ];
+            }
+        } else {
+            $dernier = $end->modify('first day of this month');
+            for ($mois = $start->modify('first day of this month'); $mois <= $dernier; $mois = $mois->modify('+1 month')) {
+                $key = $mois->format('Y-m');
+                $points[] = [
+                    'date' => $key,
+                    'label' => $this->moisCourt((int) $mois->format('n')) . ' ' . $mois->format('y'),
+                    'commandes' => $bucket[$key]['commandes'] ?? 0,
+                    'ca' => $bucket[$key]['ca'] ?? 0,
+                ];
+            }
+        }
+
+        return ['mode' => $mode, 'points' => $points];
+    }
+
+    /**
+     * Best-selling products over the same period, excluding cancelled orders.
+     *
+     * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
+     * @return array<int, array<string, mixed>|\flight\util\Collection>
+     */
+    public function topProduitsForGestion(array $filters = [], int $limit = 3): array
+    {
+        [$where, $params] = $this->buildGestionWhere($filters);
+        $nonAnnule = "(SELECT s.nom FROM commande_statut cs JOIN statut_commande s ON s.id = cs.id_statut_commande
+                       WHERE cs.id_commande = c.id ORDER BY cs.date DESC, cs.id DESC LIMIT 1) <> 'annulé'";
+        $conditions = $where === '' ? ' WHERE ' . $nonAnnule : $where . ' AND ' . $nonAnnule;
+
+        $params[] = max(1, $limit);
+
+        return $this->db->fetchAll(
+            'SELECT p.id, p.nom, p.image_path,
+                    COALESCE(SUM(f.qte), 0) AS quantite,
+                    COALESCE(SUM(f.qte * f.prix), 0) AS ca
+             FROM commande c
+             JOIN utilisateur u ON u.id = c.id_utilisateur
+             JOIN commande_fille f ON f.id_commande = c.id
+             JOIN produit p ON p.id = f.id_produit'
+            . $conditions
+            . ' GROUP BY p.id, p.nom, p.image_path
+                ORDER BY quantite DESC, ca DESC LIMIT ?',
+            $params
+        );
+    }
+
+    /**
      * @param array{recherche?: string, statut?: string, date_debut?: string, date_fin?: string} $filters
      * @return array{0: string, 1: list<mixed>}
      */
@@ -244,6 +436,18 @@ class CommandeModel
         }
 
         return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]);
+    }
+
+    private function filterDate(string $value): ?string
+    {
+        return $this->isValidDate($value) ? $value : null;
+    }
+
+    private function moisCourt(int $mois): string
+    {
+        $noms = ['', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+        return $noms[$mois] ?? '';
     }
 
     public function changerStatut(int $id, string $statut, string $role, int $idUtilisateur): bool

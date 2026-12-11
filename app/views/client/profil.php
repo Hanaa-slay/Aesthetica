@@ -42,13 +42,13 @@
             <p class="error" role="alert"><?= e($errors['mot_de_passe_actuel']) ?></p><?php endif; ?>
 
         <label for="nouveau_mot_de_passe">Nouveau mot de passe</label>
-        <input id="nouveau_mot_de_passe" type="password" name="nouveau_mot_de_passe" minlength="8"
+        <input id="nouveau_mot_de_passe" type="password" name="nouveau_mot_de_passe" minlength="6"
             autocomplete="new-password" required>
         <?php if (isset($errors['nouveau_mot_de_passe'])): ?>
             <p class="error" role="alert"><?= e($errors['nouveau_mot_de_passe']) ?></p><?php endif; ?>
 
         <label for="confirmation_mot_de_passe">Confirmer le nouveau mot de passe</label>
-        <input id="confirmation_mot_de_passe" type="password" name="confirmation_mot_de_passe" minlength="8"
+        <input id="confirmation_mot_de_passe" type="password" name="confirmation_mot_de_passe" minlength="6"
             autocomplete="new-password" required>
         <?php if (isset($errors['confirmation_mot_de_passe'])): ?>
             <p class="error" role="alert"><?= e($errors['confirmation_mot_de_passe']) ?></p><?php endif; ?>

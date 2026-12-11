@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Produit introuvable — Aesthettica</title>
+	<title>Page introuvable — Aesthettica</title>
 	<link rel="stylesheet" href="/css/global.css">
 	<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 	<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
@@ -28,7 +28,7 @@
 				<div class="mt-gutter-sm flex flex-wrap items-center gap-gutter-sm">
 					<a href="/produits" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 font-body text-label-md text-light-on-surface transition-colors hover:border-light-outline">
 						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
-						Retour au catalogue
+						Découvrir les soins
 						<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
 					</a>
 					<a href="/" class="font-body text-label-md text-light-on-surface-variant underline underline-offset-4 transition-colors hover:text-light-primary">Retour à l’accueil</a>
