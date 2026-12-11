@@ -54,6 +54,12 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 						<span class="font-body text-label-md">Panier</span>
 						<span data-cart-count class="rounded-full bg-light-surface-container-lowest px-1.5 py-0.5 font-mono text-mono-sm text-light-primary"><?= e($cartCount) ?></span>
 					</a>
+					<?php if ($user !== null): ?>
+						<a href="/mon-compte" aria-label="Profil de <?= e($user['nom'] ?? 'utilisateur') ?>" class="inline-flex max-w-[180px] items-center gap-gutter-xs truncate rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 text-label-md text-light-on-surface transition-colors hover:bg-light-surface-container-low">
+							<span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+							<span class="truncate"><?= e($user['nom'] ?? 'Mon profil') ?></span>
+						</a>
+					<?php endif; ?>
 				</div>
 			</div>
 		</header>
@@ -70,7 +76,6 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 				<div class="flex flex-col justify-between gap-gutter-md md:flex-row md:items-end">
 					<div class="flex max-w-prose flex-col gap-gutter-xs">
 						<h1 class="font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">Soins botaniques de saison</h1>
-						<p class="font-body text-body-lg text-light-on-surface-variant">Formules concentrées en actifs méditerranéens, pressées à froid et conditionnées en verre protecteur.</p>
 					</div>
 					<span class="font-mono text-mono-md text-light-on-surface-variant"><?= e($total) ?> soin<?= (int) $total === 1 ? '' : 's' ?> disponible<?= (int) $total === 1 ? '' : 's' ?></span>
 				</div>

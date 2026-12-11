@@ -23,7 +23,7 @@
 		<main class="mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-gutter-xl px-gutter-md py-section md:grid-cols-2 md:px-page-margin">
 			<section class="flex flex-col items-start gap-gutter-md">
 				<p class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-2 font-mono text-mono-sm uppercase text-light-secondary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">search_off</span>Erreur 404 · Produit introuvable</p>
-				<h1 class="max-w-prose font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">Ce soin n’est plus sur nos étagères.</h1>
+				<h1 class="max-w-prose font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">La ressource demandée est introuvable.</h1>
 				<p class="max-w-prose font-body text-body-lg text-light-on-surface-variant">Le produit demandé est indisponible ou son adresse a changé. Parcourez le catalogue pour découvrir les soins botaniques disponibles.</p>
 				<div class="mt-gutter-sm flex flex-wrap items-center gap-gutter-sm">
 					<a href="/produits" class="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 font-body text-label-md text-light-on-surface transition-colors hover:border-light-outline">

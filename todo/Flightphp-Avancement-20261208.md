@@ -25,10 +25,13 @@
 - [ok] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [ok] Les rôles et la protection des routes fonctionnent
 - [ok] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [ok] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [ok] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** 
+- Nb de tentatives login, 
+- Interface avec des bugs graphiques
+
 
 ---
 
@@ -36,7 +39,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | Terminé | 08/12/2026 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -53,15 +56,22 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [ok] | ETU2 | 08/12/2026 |
+| Liste des produits avec leur catégorie | [ok] | ETU2 | 08/12/2026 |
+| Détail d'un produit | [ok] | ETU1 | 08/12/2026 |
+| Création et modification d'un produit (prix, stock, catégorie) | [ok] | ETU2 | 08/12/2026 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ok] | ETU2 | 08/12/2026 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+categorie (id, nom)
+produit (id, nom, id_categorie, image_path)
+prix_produit (id, id_produit, prix, date)
+statut_commande (id, nom (check)) (commandé, en cours, annulé, livré)
+commande (id, date, id_client)
+commande_fille (id, id_produit, id_commande, qte, prix)
+commande_status (id, id_commande, id_statut_commande, date (date misy heure))
+mouvement_stock (id, id_produit, date, type (check), quantite)
 
 ---
 
@@ -69,7 +79,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [ok] | ETU1 | … |
 | Création d'une commande avec plusieurs lignes | [ ] | … | … |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
@@ -92,23 +102,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [ok] | ETU1 ET 2 | 09/12/2026 |
 | Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [ok] | ETU2 | 09/12/2026 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Message clair quand aucun résultat ne correspond | [ok] | 08/12/2026 | ETU2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+- 
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 
+
+- 
 
 ---
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
+- [ok] Message d'erreur affiché près du champ concerné
 - [ ] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
@@ -116,7 +128,7 @@
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Authentification | … | Email ou mot de passe incorrect |
 
 ---
 
@@ -168,11 +180,11 @@
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [ok] Fil d'Ariane sur les écrans de détail et de formulaire
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [ok] Message de succès et d'erreur après chaque action
+- [] Indicateur de chargement ou retour visuel après une action
+- [] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 

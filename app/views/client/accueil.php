@@ -9,7 +9,6 @@ require __DIR__ . '/_header.php';
 				<div class="flex max-w-prose flex-col gap-gutter-md">
 					<span class="font-mono text-mono-md uppercase tracking-wide text-light-secondary">Nouvelle récolte</span>
 					<h1 class="font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">Soins botaniques de saison</h1>
-					<p class="font-body text-body-lg text-light-on-surface-variant">Formules concentrées en actifs méditerranéens, pressées à froid et conditionnées en verre protecteur. Une routine simple, sensorielle et efficace.</p>
 					<div class="flex flex-wrap items-center gap-gutter-sm">
 						<a href="/produits" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary px-gutter-lg py-3 font-body text-label-md text-light-on-primary transition-colors hover:bg-light-primary-container">
 							<span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>

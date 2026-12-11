@@ -157,7 +157,7 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 | Liste | [ok] | 08/12/2026 | ETU1 |
 | Pagination | [ok] | 08/12/2026 | ETU1 |
 | Détail | [ok] | 08/12/2026 | ETU1 |
-| Page 404 pour un identifiant inexistant | [ok] | 11/12/2026 | ok |
+| Page 404 pour un identifiant inexistant | [ok] | 11/12/2026 | ETU2 |
 | Formulaire de création avec validation côté serveur | [ ] | ETU2 | 11/12/2026 |
 | Modification | [ok] | 08/12/2026 | ETU2 |
 | Suppression avec confirmation | [ok] | … | ETU2 |
@@ -207,10 +207,10 @@ mouvement_stock (id, id_produit, date, type (check), quantite)
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [ok] Dépôt Git propre, avec un historique de commits lisible
+- [ok] `README` expliquant comment installer et lancer le projet
+- [ok] Base SQLite créée par script
+- [ok] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -225,7 +225,8 @@ Une ligne par séance de travail.
 | 07/12/2026 | 4h (19h-23h) | Etape 1-4 | Etape 5-8 | Conflits Git |
 | 08/12/2026 | 7h (07h-9h)(19h-00h) | Etape 5-8 | Etape 9 | Conflits Git, pas de connexion internet |
 | 08/12/2026 | 7h (07h-9h)(19h-00h) | Etape 1-6 | Etape 7-9 | On a du recommencer le projet a cause de beaucoup d inconveniences |
-| 09/12/2026 | 3h (08h-11h) | Debut de partie 2 | Partie 2 | On a du recommencer le projet a cause de beaucoup d inconveniences |
+| 09/12/2026 | 3h (08h-11h) | Debut de partie 1 | Partie 2 | On a du recommencer le projet a cause de beaucoup d inconveniences |
+| 11/12/2026 | 2h (08h-10h) | Corrections minimales | Etape 9 |  |
 
 ---
 
@@ -248,4 +249,4 @@ Une ligne par séance de travail.
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Appeler la base avec flight 
 gerer les routes , (groupes ) les roles ( middlewares )
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Ajax , encore assez complique a comprendre , on a du utiliser l'IA 
