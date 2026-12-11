@@ -23,7 +23,7 @@ use App\Controller\ProfilController;
 use App\Controller\PasswordResetController;
 
 $router->group('', function (Router $router) {
-    $router->get('/', [CatalogueController::class, 'accueil']);
+    $router->get('/', [CatalogueController::class, 'redirigerVersProduits']);
     
     $router->group('', function (Router $router) {
         $router->get('/login', [AuthController::class, 'loginForm']);

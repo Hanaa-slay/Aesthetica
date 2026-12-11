@@ -31,13 +31,8 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 					<span class="material-symbols-outlined text-[24px]" aria-hidden="true">spa</span>
 					<span class="font-headline text-headline-sm">Aesthettica</span>
 				</a>
-				<nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
+			<nav aria-label="Navigation principale" class="hidden items-center gap-gutter-xl md:flex">
 					<a href="/produits" aria-current="page" class="border-b-2 border-light-primary py-1 font-body text-label-lg text-light-primary">Tous les soins</a>
-					<?php foreach ($categories as $category): ?>
-						<a href="/produits?<?= e($filterQuery(['categorie' => (string) $category['id'], 'page' => 1])) ?>" class="py-1 font-body text-label-lg text-light-on-surface-variant transition-colors hover:text-light-on-surface">
-							<?= e($category['nom']) ?>
-						</a>
-					<?php endforeach; ?>
 				</nav>
 				<div class="flex items-center gap-gutter-sm">
 					<?php if ($user !== null): ?>
@@ -105,15 +100,6 @@ $filterQuery = static function (array $changes = []) use ($filters): string {
 					<button type="submit" class="self-end rounded-full bg-light-primary px-gutter-lg py-3 font-body text-label-md text-light-on-primary transition-colors hover:bg-light-primary-container">Filtrer</button>
 				</form>
 
-				<div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filtrer par catégorie">
-					<a href="/produits?<?= e($filterQuery(['categorie' => '', 'page' => 1])) ?>" class="rounded-full px-gutter-md py-2 font-body text-label-md <?= $selectedCategory === '' ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface' ?>">Tous les soins</a>
-					<?php foreach ($categories as $category): ?>
-						<?php $isSelected = $selectedCategory === (string) $category['id']; ?>
-						<a href="/produits?<?= e($filterQuery(['categorie' => (string) $category['id'], 'page' => 1])) ?>" aria-pressed="<?= $isSelected ? 'true' : 'false' ?>" class="rounded-full px-gutter-md py-2 font-body text-label-md <?= $isSelected ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface' ?>">
-							<?= e($category['nom']) ?>
-						</a>
-					<?php endforeach; ?>
-				</div>
 			</section>
 
 			<?php if ($items === []): ?>

@@ -132,6 +132,8 @@ class ProfilController
         PhpView::render($this->app, 'client/profil', [
             'user' => $user,
             'currentPath' => '/mon-compte',
+            'title' => 'Mon profil',
+            'cart' => $this->session->get('panier', []),
             'csrf' => $this->csrfToken(),
             'flashMessage' => flash(null, null, $this->session),
             'profile' => $profile,

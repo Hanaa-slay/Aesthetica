@@ -13,6 +13,11 @@ class CatalogueController
 {
     public function __construct(private Engine $app, private CatalogueModel $catalogue, private Session $session) {}
 
+    public function redirigerVersProduits(): void
+    {
+        $this->app->redirect('/produits');
+    }
+
     public function index(): void
     {
         $query = $this->app->request()->query;

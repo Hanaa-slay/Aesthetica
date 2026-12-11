@@ -30,15 +30,26 @@ class PasswordResetController
 
     public function requestForm(): void
     {
+        $resetLink = $this->session->get('password_reset_development_link');
+        $this->session->delete('password_reset_development_link');
+
         PhpView::render($this->app, 'auth/password_reset_request', [
             'baseUrl' => $this->config->baseUrl(),
             'csrf' => $this->csrfToken(),
+            'title' => 'Mot de passe oublié',
+            'currentPath' => '/mot-de-passe-oublie',
+            'user' => null,
+            'cart' => [],
+            'developmentResetLink' => $this->config->env() === 'development' && is_string($resetLink)
+                ? $resetLink
+                : null,
             'flashMessage' => flash(null, null, $this->session),
         ]);
     }
 
     public function requestReset(): void
     {
+        $this->session->delete('password_reset_development_link');
         $email = trim((string) ($this->app->request()->data->email ?? ''));
         if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $now = time();
@@ -64,6 +75,9 @@ class PasswordResetController
                 if ($user !== null && $token !== null) {
                     $url = $this->config->baseUrl() . 'reinitialiser-mot-de-passe?token=' . rawurlencode($token);
                     $this->mailer->sendResetLink($email, $url);
+                    if ($this->config->env() === 'development') {
+                        $this->session->set('password_reset_development_link', $url);
+                    }
                 }
             }
         }
@@ -122,6 +136,10 @@ class PasswordResetController
         PhpView::render($this->app, 'auth/password_reset', [
             'baseUrl' => $this->config->baseUrl(),
             'csrf' => $this->csrfToken(),
+            'title' => 'Réinitialiser le mot de passe',
+            'currentPath' => '/reinitialiser-mot-de-passe',
+            'user' => null,
+            'cart' => [],
             'token' => $token,
             'valid' => $valid,
             'error' => $error,
