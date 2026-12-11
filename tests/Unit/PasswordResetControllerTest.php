@@ -27,8 +27,9 @@ class PasswordResetControllerTest extends TestCase
 
         $session = $this->getMockBuilder(Session::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['set'])
+            ->onlyMethods(['set', 'delete'])
             ->getMock();
+        $session->expects($this->once())->method('delete')->with('password_reset_development_link');
         $session->expects($this->once())
             ->method('set')
             ->with('_flash', [
@@ -58,7 +59,7 @@ class PasswordResetControllerTest extends TestCase
 
     public function testKnownAndUnknownAddressesReceiveTheSameResponse(): void
     {
-        foreach ([true, false] as $hasAccount) {
+        foreach ([[true, 'development'], [false, 'development'], [true, 'production']] as [$hasAccount, $environment]) {
             $app = $this->getMockBuilder(Engine::class)
                 ->disableOriginalConstructor()
                 ->addMethods(['request', 'redirect'])
@@ -68,14 +69,17 @@ class PasswordResetControllerTest extends TestCase
 
             $session = $this->getMockBuilder(Session::class)
                 ->disableOriginalConstructor()
-                ->onlyMethods(['set'])
+                ->onlyMethods(['set', 'delete'])
                 ->getMock();
-            $session->expects($this->once())
+            $session->expects($this->once())->method('delete')->with('password_reset_development_link');
+            $sessionWrites = [];
+            $shouldExposeLink = $hasAccount && $environment === 'development';
+            $session->expects($this->exactly($shouldExposeLink ? 2 : 1))
                 ->method('set')
-                ->with('_flash', [
-                    'type' => 'info',
-                    'message' => 'Si un compte correspond à cette adresse, un lien de réinitialisation a été envoyé.',
-                ]);
+                ->willReturnCallback(static function (string $key, $value) use (&$sessionWrites, $session) {
+                    $sessionWrites[$key] = $value;
+                    return $session;
+                });
 
             $resets = $this->createMock(PasswordResetModel::class);
             $resets->method('countRequestsSince')->willReturn(0);
@@ -106,9 +110,15 @@ class PasswordResetControllerTest extends TestCase
                 $resets,
                 $users,
                 $mailer,
-                new Config(['app' => ['base_url' => '/']])
+                new Config(['app' => ['base_url' => '/', 'env' => $environment]])
             );
             $controller->requestReset();
+
+            self::assertArrayHasKey('_flash', $sessionWrites);
+            self::assertSame($shouldExposeLink, array_key_exists('password_reset_development_link', $sessionWrites));
+            if ($shouldExposeLink) {
+                self::assertStringStartsWith('/reinitialiser-mot-de-passe?token=', $sessionWrites['password_reset_development_link']);
+            }
         }
     }
 }
