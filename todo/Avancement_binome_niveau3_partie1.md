@@ -117,10 +117,10 @@ La suppression logique de produit est enregistrée. Le projet ne propose pas enc
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11-12-2026 | ETU 1 |
-| Enregistrement automatique à chaque changement de statut | [x] | 11-12-2026 | ETU 1 |
-| Affichage chronologique dans le détail d'une commande | [x] | 11-12-2026 | ETU 1 |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11-12-2026 | ETU 1 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ok] | 11-12-2026 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [ok] | 11-12-2026 | ETU 1 |
+| Affichage chronologique dans le détail d'une commande | [ok] | 11-12-2026 | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [ok] | 11-12-2026 | ETU 1 |
 
 **Transitions autorisées (à compléter) :**
 
