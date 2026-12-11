@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11-12-2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11-12-2026 |
-| 3 | Journal des actions sensibles | En cours | … |
+| 3 | Journal des actions sensibles | Terminé | 11-12-2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11-12-2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire |  |
@@ -139,23 +139,23 @@ La première entrée conserve l'ancien statut à `NULL` (création de la command
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | PHPUnit : jeton rejeté (réussi). À l'ouverture du lien, la page demande un nouveau lien sans préciser explicitement qu'il est expiré. |
+| Jeton de réinitialisation déjà utilisé | Refusé | PHPUnit : après consommation, le jeton n'est plus valide et ne peut pas être consommé une seconde fois (réussi). |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Le contrôleur utilise le même message générique. Test PHPUnit à corriger : échec sur une attente obsolète concernant `Session::delete`. |
+| Plusieurs demandes rapprochées | Limite appliquée | La limite est de trois demandes par adresse et par heure. Test PHPUnit à corriger : échec sur une attente obsolète concernant `Session::delete`. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Le middleware prévoit une réponse 403 pour tout rôle autre qu'administrateur; essai HTTP à effectuer pour confirmer. |
+| Changement de statut non autorisé par un utilisateur | Refus | PHPUnit : un client ne peut pas modifier la commande d'un autre; la méthode refuse et l'historique reste inchangé (réussi). |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** 
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [ok] Dépôt Git propre, avec un historique de commits lisible
+- [ok] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [ok] `schema.sql` et `seed.sql` à jour
+- [ok] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
