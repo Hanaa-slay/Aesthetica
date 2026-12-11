@@ -143,14 +143,16 @@ ORDER BY stock ASC, p.nom ASC;
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [ok] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [ok] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [ok] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [ok] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** 
+
+Pas de protection brute force du login
 
 ---
 

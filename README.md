@@ -78,4 +78,23 @@ Pour une base déjà créée avant cette mise à jour, appliquez la migration av
 
 L'envoi d'e-mail est simulé : après une demande depuis « Mot de passe oublié ? », le lien apparaît dans `app/log/password-reset-mailbox.log`, un fichier local exclu de Git et situé hors du dossier public. Si le lien affiché est relatif, préfixez-le par `http://localhost:8000` pour le tester localement. Le lien expire après 60 minutes. Une adresse peut demander au maximum trois liens par heure. La réponse affichée reste la même que l'adresse corresponde à un compte ou non.
 
+## Fonctionnalités non terminées
+
+État établi d'après le suivi du binôme dans `todo/Avancement_binome_niveau3_partie2.md`.
+
+| Fonctionnalité | État |
+|---|---|
+| Tri des commandes par colonne côté serveur | À faire |
+| Prévention du double envoi des formulaires | À faire |
+| Suppression définitive des produits réservée à l'administrateur | À confirmer : le suivi de la corbeille indique cette fonction terminée, mais l'étape de suppression indique qu'elle n'est pas implémentée |
+| Conservation des saisies après une erreur | Partiel |
+| Retour visuel ou indicateur de chargement après une action | À faire |
+| Mesure du contraste du texte avec un outil | À faire |
+| Vérification complète de l'affichage mobile | Partiel : vérifié côté client seulement |
+| Note de recherche avec ses sources | À faire |
+| Préférences utilisateur enregistrées côté serveur (langue et notifications) | À faire |
+| Gestion de la perte de connexion : message d'erreur, conservation des saisies, réessai, état en ligne/hors ligne et prévention des doublons | À faire |
+
+Cette liste reflète le suivi disponible et doit être actualisée lorsque les fonctions sont réalisées et vérifiées. Les essais manuels ne sont pas considérés comme effectués tant que leur résultat n'est pas consigné.
+
 
