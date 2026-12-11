@@ -25,8 +25,8 @@
 - [ok] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [ok] Vérification de l'adresse e-mail fonctionnelle
 - [ok] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [ok] Historique des changements de statut visible dans le détail d'une commande
+- [ok] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 11-12-2026 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ok] | 11-12-2026 | ETU 1 |
+| Restauration d'un élément | [ok] | 11-12-2026 | ETU 1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ok] | 11-12-2026 | ETU 1 |
+| Restauration et suppression définitive écrites dans le journal | [ok] | 11-12-2026 | ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [ok] | 11-12-2026 | ETU 1 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La restauration remet uniquement le produit dans le catalogue et restaure son état actif/inactif précédent. Les commandes, lignes de commande, mouvements de stock et prix historiques associés ne sont ni supprimés ni modifiés. La suppression définitive est refusée dès qu'une commande ou un mouvement de stock référence le produit; pour un produit sans dépendance, ses prix et son image sont aussi supprimés. Les anciens produits supprimés avant l'ajout de la sauvegarde de l'état sont restaurés actifs, car leur état antérieur n'était pas conservé.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. La corbeille n'est pas vidée automatiquement : les références produits peuvent être nécessaires à la compréhension des commandes et du stock, et une purge par délai pourrait effacer ces données sans décision de l'administrateur. Les produits sans dépendance peuvent être supprimés définitivement manuellement par un administrateur.
 
 ---
 
@@ -166,6 +166,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | … | … | … | … | … |
+| Étape 1 | Chatgpt - Codex | Brainstorm sur le comment(chatgpt) - Faire la vue de la page corbeille (codex) | PHPUnit, PHPStan ciblé, migration SQLite et revue du contrôle d'accès | Les produits liés à des commandes ou mouvements de stock restent protégés,l'etat actif antérieur est sauvegardé lors des nouvelles suppressions. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -184,6 +185,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | … | … | … | … | … |
+| 11-12-2026 | 40 minutes | Corbeille, restauration, suppression définitive protégée et journalisation |  |  |
 
 ---
 

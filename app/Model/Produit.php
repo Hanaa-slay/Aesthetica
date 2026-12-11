@@ -6,6 +6,7 @@ namespace App\Model;
 
 use flight\database\SimplePdo;
 use flight\util\Collection;
+use Throwable;
 
 class Produit
 {
@@ -38,6 +39,29 @@ class Produit
     public function getById(int $id): ?Collection
     {
         return $this->db->fetchRow('SELECT * FROM produit WHERE id = ? AND deleted_at IS NULL', [$id]) ?: null;
+    }
+
+    public function getDeletedById(int $id): ?Collection
+    {
+        return $this->db->fetchRow('SELECT * FROM produit WHERE id = ? AND deleted_at IS NOT NULL', [$id]) ?: null;
+    }
+
+    /** @return array<int, array<string,mixed>|Collection> */
+    public function searchDeleted(int $limit = 20, int $offset = 0): array
+    {
+        return $this->db->fetchAll(
+            "SELECT p.id, p.nom, p.image_path, p.actif, p.deleted_actif, p.deleted_at, c.nom AS categorie,
+                    EXISTS (SELECT 1 FROM commande_fille f WHERE f.id_produit = p.id)
+                    OR EXISTS (SELECT 1 FROM mouvement_stock m WHERE m.id_produit = p.id) AS has_dependencies
+             FROM produit p JOIN categorie c ON c.id = p.id_categorie
+             WHERE p.deleted_at IS NOT NULL ORDER BY p.deleted_at DESC, p.id DESC
+             LIMIT " . max(1, $limit) . ' OFFSET ' . max(0, $offset)
+        );
+    }
+
+    public function countDeleted(): int
+    {
+        return (int) $this->db->fetchField('SELECT COUNT(*) FROM produit WHERE deleted_at IS NOT NULL');
     }
 
     /**
@@ -204,9 +228,43 @@ class Produit
     public function delete(int $id): void
     {
         $this->db->runQuery(
-            'UPDATE produit SET deleted_at = ?, actif = 0 WHERE id = ? AND deleted_at IS NULL',
+            'UPDATE produit SET deleted_at = ?, deleted_actif = actif, actif = 0 WHERE id = ? AND deleted_at IS NULL',
             [date('Y-m-d H:i:s'), $id]
         );
+    }
+
+    public function restore(int $id): bool
+    {
+        $result = $this->db->runQuery(
+            'UPDATE produit SET actif = COALESCE(deleted_actif, 1), deleted_actif = NULL, deleted_at = NULL
+             WHERE id = ? AND deleted_at IS NOT NULL',
+            [$id]
+        );
+        return $result->rowCount() === 1;
+    }
+
+    /** Permanently remove only unreferenced products that are already in the trash. */
+    public function permanentlyDelete(int $id): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $product = $this->getDeletedById($id);
+            if ($product === null || $this->hasDependencies($id)) {
+                $this->db->rollBack();
+                return false;
+            }
+            $this->db->runQuery('DELETE FROM prix_produit WHERE id_produit = ?', [$id]);
+            $deleted = $this->db->runQuery('DELETE FROM produit WHERE id = ? AND deleted_at IS NOT NULL', [$id]);
+            if ($deleted->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $exception;
+        }
     }
 
     /**

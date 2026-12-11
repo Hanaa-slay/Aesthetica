@@ -1,0 +1,60 @@
+{% extends 'backoffice/layout.twig' %}
+
+{% block title %}Corbeille des produits{% endblock %}
+{% block page_title %}Corbeille{% endblock %}
+{% block page_subtitle %}<p class="font-body text-body-sm text-light-on-surface-variant">Les produits retirés du catalogue sont conservés ici avec leur historique.</p>{% endblock %}
+
+{% block content %}
+  {% include 'backoffice/_flash.twig' %}
+  <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden" aria-label="Produits supprimés">
+    <div class="flex items-center justify-between gap-gutter-md p-gutter-lg border-b border-light-outline-variant">
+      <p class="font-body text-body-sm text-light-on-surface-variant">{{ total }} produit{{ total == 1 ? '' : 's' }}</p>
+      <a href="{{ base_url }}gestion/produits" class="underline">Retour aux produits</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead><tr class="border-b border-light-outline-variant"><th class="p-gutter-md">Produit</th><th class="p-gutter-md">Catégorie</th><th class="p-gutter-md">Retiré le</th><th class="p-gutter-md">Actions</th></tr></thead>
+        <tbody>
+        {% for produit in produits %}
+          <tr class="border-b border-light-outline-variant align-top">
+            <td class="p-gutter-md">{{ produit.nom }}</td>
+            <td class="p-gutter-md">{{ produit.categorie }}</td>
+            <td class="p-gutter-md">{{ produit.deleted_at }}</td>
+            <td class="p-gutter-md">
+              <div class="flex flex-col items-start gap-gutter-sm">
+                <form method="post" action="{{ base_url }}gestion/corbeille/produits/{{ produit.id }}/restaurer">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="rounded-md border px-gutter-md py-2">Restaurer</button>
+                </form>
+                {% if user.role == 'admin' %}
+                  {% if produit.has_dependencies %}
+                    <span class="text-sm">Suppression définitive indisponible : historique de commande ou de stock lié.</span>
+                  {% else %}
+                    <form method="post" action="{{ base_url }}gestion/corbeille/produits/{{ produit.id }}/supprimer-definitivement" data-confirm="Cette action est irréversible. Supprimer définitivement ce produit ?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button type="submit" class="rounded-md border border-light-error px-gutter-md py-2 text-light-error">Supprimer définitivement</button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="p-gutter-lg">La corbeille est vide.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% include 'backoffice/_pagination.twig' %}
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+  document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (!window.confirm(form.getAttribute('data-confirm'))) event.preventDefault();
+    });
+  });
+</script>
+{% endblock %}

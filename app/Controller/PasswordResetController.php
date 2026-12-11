@@ -49,6 +49,7 @@ class PasswordResetController
 
     public function requestReset(): void
     {
+        $this->session->delete('password_reset_development_link');
         $emailInput = $this->app->request()->data->email ?? null;
         $email = is_string($emailInput) ? trim($emailInput) : '';
         if (strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
