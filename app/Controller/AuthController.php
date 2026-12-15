@@ -7,7 +7,6 @@ namespace App\Controller;
 use App\Model\UtilisateurModel;
 use App\Model\AuditLogModel;
 use App\Utils\Config;
-use App\Utils\EmailVerificationService;
 use flight\Engine;
 use flight\Session;
 
@@ -17,8 +16,6 @@ class AuthController
         private Engine $app,
         private UtilisateurModel $utilisateurs,
         private Session $session,
-        private ?EmailVerificationService $verification = null,
-        private ?Config $config = null,
         private ?AuditLogModel $audit = null
     ) {
     }
@@ -69,7 +66,7 @@ class AuthController
         // Keep the anonymous session cart while replacing the session identifier.
         $this->session->regenerate(true);
         $this->session->set('user', ['id' => $utilisateur['id'], 'nom' => $utilisateur['nom'], 'role' => $utilisateur['role'], 'email_verified_at' => $utilisateur['email_verified_at'] ?? null]);
-        if (empty($utilisateur['email_verified_at'])) {
+        if (empty($utilisateur['email_verified_at']) && $utilisateur['role'] !== 'client') {
             flash('info', 'Vérifiez votre adresse e-mail pour accéder aux fonctions de votre compte.', $this->session);
             $this->app->redirect('/verification-email');
             return;
@@ -139,10 +136,8 @@ class AuthController
             return;
         }
 
-        $link = $this->verification?->sendRegistrationLink((int) $utilisateur['id'], $email);
-        if ($link !== null && $this->config?->env() === 'development') $this->session->set('email_verification_development_link', $link);
-        flash('success', 'Compte créé. Consultez votre e-mail pour vérifier votre adresse avant de vous connecter.', $this->session);
-        $this->app->redirect('/verification-email');
+        flash('success', 'Compte créé. Votre adresse e-mail est validée, vous pouvez vous connecter.', $this->session);
+        $this->app->redirect('/login');
     }
 
     public function logout(): void

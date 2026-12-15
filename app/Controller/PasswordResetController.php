@@ -32,24 +32,13 @@ class PasswordResetController
     {
         $resetLink = $this->session->get('password_reset_development_link');
         $this->session->delete('password_reset_development_link');
-
-        PhpView::render($this->app, 'auth/password_reset_request', [
-            'baseUrl' => $this->config->baseUrl(),
-            'csrf' => $this->csrfToken(),
-            'title' => 'Mot de passe oublié',
-            'currentPath' => '/mot-de-passe-oublie',
-            'user' => null,
-            'cart' => [],
-            'developmentResetLink' => $this->config->env() === 'development' && is_string($resetLink)
-                ? $resetLink
-                : null,
-            'flashMessage' => flash(null, null, $this->session),
-        ]);
+        $this->renderRequestForm(
+            $this->config->env() === 'development' && is_string($resetLink) ? $resetLink : null
+        );
     }
 
     public function requestReset(): void
     {
-        $this->session->delete('password_reset_development_link');
         $emailInput = $this->app->request()->data->email ?? null;
         $email = is_string($emailInput) ? trim($emailInput) : '';
         if (strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -77,7 +66,9 @@ class PasswordResetController
                     $url = $this->config->baseUrl() . 'reinitialiser-mot-de-passe?token=' . rawurlencode($token);
                     $this->mailer->sendResetLink($email, $url);
                     if ($this->config->env() === 'development') {
-                        $this->session->set('password_reset_development_link', $url);
+                        flash('info', 'Lien de réinitialisation généré pour ce compte.', $this->session);
+                        $this->renderRequestForm($url);
+                        return;
                     }
                 }
             }
@@ -93,6 +84,20 @@ class PasswordResetController
         $tokenInput = $this->app->request()->query->token ?? null;
         $token = is_string($tokenInput) ? $tokenInput : '';
         $this->renderResetForm($token, $this->tokenIsValid($token));
+    }
+
+    private function renderRequestForm(?string $developmentResetLink = null): void
+    {
+        PhpView::render($this->app, 'auth/password_reset_request', [
+            'baseUrl' => $this->config->baseUrl(),
+            'csrf' => $this->csrfToken(),
+            'title' => 'Mot de passe oublié',
+            'currentPath' => '/mot-de-passe-oublie',
+            'user' => null,
+            'cart' => [],
+            'developmentResetLink' => $developmentResetLink,
+            'flashMessage' => flash(null, null, $this->session),
+        ]);
     }
 
     public function resetPassword(): void
