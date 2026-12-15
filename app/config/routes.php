@@ -59,8 +59,8 @@ $router->group('', function (Router $router) {
         $router->post('/modifier', [PanierController::class, 'modifier']);
         $router->post('/retirer', [PanierController::class, 'retirer']);
         $router->post('/vider', [PanierController::class, 'vider']);
-        $router->get('/valider', [PanierController::class, 'validerForm'])->addMiddleware(EmailVerifiedMiddleware::class);
-        $router->post('/valider', [PanierController::class, 'valider'])->addMiddleware(EmailVerifiedMiddleware::class);
+        $router->get('/valider', [PanierController::class, 'validerForm']);
+        $router->post('/valider', [PanierController::class, 'valider']);
     }, [CsrfMiddleware::class]);
 
     $router->group('/mes-commandes', function (Router $router) {

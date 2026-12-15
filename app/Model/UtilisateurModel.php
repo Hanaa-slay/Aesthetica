@@ -166,8 +166,8 @@ class UtilisateurModel
     public function create(string $nom, string $email, string $hash, string $role = 'client', ?string $numero = null): void
     {
         $this->db->runQuery(
-            'INSERT INTO utilisateur (nom, email, mot_de_passe, role, numero) VALUES (?, ?, ?, ?, ?)',
-            [$nom, $email, $hash, $role, $numero]
+            'INSERT INTO utilisateur (nom, email, mot_de_passe, role, numero, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)',
+            [$nom, $email, $hash, $role, $numero, date('Y-m-d H:i:s')]
         );
     }
 }

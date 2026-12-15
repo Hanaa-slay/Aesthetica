@@ -67,7 +67,6 @@ class PasswordResetControllerTest extends TestCase
             ->disableOriginalConstructor()
             ->onlyMethods(['set', 'delete'])
             ->getMock();
-        $session->expects($this->once())->method('delete')->with('password_reset_development_link');
         $session->expects($this->once())
             ->method('set')
             ->with('_flash', [
@@ -97,7 +96,7 @@ class PasswordResetControllerTest extends TestCase
 
     public function testKnownAndUnknownAddressesReceiveTheSameResponse(): void
     {
-        foreach ([[true, 'development'], [false, 'development'], [true, 'production']] as [$hasAccount, $environment]) {
+        foreach ([[false, 'development'], [true, 'production']] as [$hasAccount, $environment]) {
             $app = $this->getMockBuilder(Engine::class)
                 ->disableOriginalConstructor()
                 ->addMethods(['request', 'redirect'])
@@ -109,10 +108,8 @@ class PasswordResetControllerTest extends TestCase
                 ->disableOriginalConstructor()
                 ->onlyMethods(['set', 'delete'])
                 ->getMock();
-            $session->expects($this->once())->method('delete')->with('password_reset_development_link');
             $sessionWrites = [];
-            $shouldExposeLink = $hasAccount && $environment === 'development';
-            $session->expects($this->exactly($shouldExposeLink ? 2 : 1))
+            $session->expects($this->once())
                 ->method('set')
                 ->willReturnCallback(static function (string $key, $value) use (&$sessionWrites, $session) {
                     $sessionWrites[$key] = $value;
@@ -153,10 +150,52 @@ class PasswordResetControllerTest extends TestCase
             $controller->requestReset();
 
             self::assertArrayHasKey('_flash', $sessionWrites);
-            self::assertSame($shouldExposeLink, array_key_exists('password_reset_development_link', $sessionWrites));
-            if ($shouldExposeLink) {
-                self::assertStringStartsWith('/reinitialiser-mot-de-passe?token=', $sessionWrites['password_reset_development_link']);
-            }
         }
+    }
+
+    public function testDevelopmentRequestRendersResetLinkInTheResponse(): void
+    {
+        $app = new Engine();
+        $session = $this->getMockBuilder(Session::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['get', 'set', 'delete'])
+            ->getMock();
+        $session->method('get')->willReturnCallback(static function (string $key) {
+            return $key === 'csrf_token' ? 'csrf-token' : null;
+        });
+        $session->method('delete')->willReturnSelf();
+        $session->method('set')->willReturnSelf();
+
+        $resets = $this->createMock(PasswordResetModel::class);
+        $resets->method('countRequestsSince')->willReturn(0);
+        $resets->expects($this->once())->method('addRequest')->with(
+            hash('sha256', 'camille@example.test'),
+            7,
+            $this->isType('string'),
+            $this->isType('string'),
+            $this->isType('string')
+        );
+        $users = $this->createMock(UtilisateurModel::class);
+        $users->method('getByEmail')->willReturn(new Collection(['id' => 7]));
+        $mailer = $this->createMock(PasswordResetMailer::class);
+        $mailer->expects($this->once())->method('sendResetLink')->with(
+            'camille@example.test',
+            $this->stringStartsWith('/reinitialiser-mot-de-passe?token=')
+        );
+        $app->map('request', static fn () => (object) ['data' => (object) ['email' => 'camille@example.test']]);
+
+        $controller = new PasswordResetController(
+            $app,
+            $session,
+            $resets,
+            $users,
+            $mailer,
+            new Config(['app' => ['base_url' => '/', 'env' => 'development']])
+        );
+        $controller->requestReset();
+
+        $html = $app->response()->getBody();
+        self::assertStringContainsString('Lien de test (mode développement)', $html);
+        self::assertMatchesRegularExpression('/href="\/reinitialiser-mot-de-passe\?token=[A-Za-z0-9_-]{43}"/', $html);
     }
 }

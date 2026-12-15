@@ -21,7 +21,8 @@ class UtilisateurModelTest extends TestCase
                 email TEXT NOT NULL UNIQUE,
                 mot_de_passe TEXT NOT NULL,
                 numero TEXT,
-                role TEXT NOT NULL DEFAULT 'client'
+                role TEXT NOT NULL DEFAULT 'client',
+                email_verified_at TEXT
             )"
         );
         $db->runQuery(
@@ -83,5 +84,15 @@ class UtilisateurModelTest extends TestCase
         $this->assertCount(1, $page);
         $this->assertSame('Miora Rabe', $page[0]['nom']);
         $this->assertSame(2, $model->countSearch());
+    }
+
+    public function testNewAccountsAreCreatedWithVerifiedEmail(): void
+    {
+        $model = new UtilisateurModel($this->createDatabase());
+        $model->create('Camille Laurent', 'camille@example.test', 'password-hash');
+
+        $user = $model->getByEmail('camille@example.test');
+        $this->assertInstanceOf(Collection::class, $user);
+        $this->assertNotEmpty($user['email_verified_at']);
     }
 }
