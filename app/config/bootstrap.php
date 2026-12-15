@@ -105,6 +105,7 @@ foreach (glob($projectRoot . $ds . 'app' . $ds . 'routes' . $ds . '*.php') ?: []
     require $routeFile;
 }
 require __DIR__ . $ds . 'routes.php';
+require __DIR__ . $ds . '..' . $ds . 'api' . $ds . 'routes.php';
 
 $app->map('notFound', function () use ($app): void {
     $app->response()->status(404);

@@ -1,5 +1,6 @@
 <?php
 
+
 declare(strict_types=1);
 
 namespace App\Model;
@@ -9,6 +10,8 @@ use DomainException;
 use flight\database\SimplePdo;
 use flight\util\Collection;
 use Throwable;
+use Flight;
+use PDO;
 
 /** Database operations for customer orders, using the project's SQLite/MySQL schema. */
 class CommandeModel
@@ -16,7 +19,9 @@ class CommandeModel
     /** @var string[] */
     public const STATUTS = ['commandé', 'en cours', 'annulé', 'livré'];
 
-    public function __construct(private SimplePdo $db) {}
+    public function __construct(private SimplePdo $db)
+    {
+    }
 
     /** @param array<int|string, int> $panier */
     public function creer(int $idUtilisateur, array $panier): int
@@ -82,7 +87,8 @@ class CommandeModel
             $this->db->commit();
             return $idCommande;
         } catch (Throwable $exception) {
-            if ($this->db->inTransaction()) $this->db->rollBack();
+            if ($this->db->inTransaction())
+                $this->db->rollBack();
             throw $exception;
         }
     }
@@ -100,7 +106,10 @@ class CommandeModel
                 LEFT JOIN commande_fille f ON f.id_commande = c.id
                 WHERE c.id = ?';
         $params = [$id];
-        if ($idUtilisateur !== null) { $sql .= ' AND c.id_utilisateur = ?'; $params[] = $idUtilisateur; }
+        if ($idUtilisateur !== null) {
+            $sql .= ' AND c.id_utilisateur = ?';
+            $params[] = $idUtilisateur;
+        }
         $sql .= ' GROUP BY c.id, c.id_utilisateur, c.date, c.adresse_livraison, s.nom';
         $row = $this->db->fetchRow($sql, $params);
         return $row;
@@ -462,7 +471,10 @@ class CommandeModel
         $this->db->beginTransaction();
         try {
             $commande = $this->find($id);
-            if ($commande === null) { $this->db->rollBack(); return false; }
+            if ($commande === null) {
+                $this->db->rollBack();
+                return false;
+            }
             if ($role === 'client' && (int) $commande['id_utilisateur'] !== $idUtilisateur) {
                 $this->db->rollBack();
                 return false;
@@ -498,7 +510,8 @@ class CommandeModel
             $this->db->commit();
             return true;
         } catch (Throwable $exception) {
-            if ($this->db->inTransaction()) $this->db->rollBack();
+            if ($this->db->inTransaction())
+                $this->db->rollBack();
             throw $exception;
         }
     }
@@ -506,7 +519,42 @@ class CommandeModel
     private function statutId(string $statut): int
     {
         $id = $this->db->fetchField('SELECT id FROM statut_commande WHERE nom = ?', [$statut]);
-        if ($id === false || $id === null) throw new DomainException('Le statut de commande requis manque en base.');
+        if ($id === false || $id === null)
+            throw new DomainException('Le statut de commande requis manque en base.');
         return (int) $id;
     }
+
+    public static function lister(): array
+    {
+        $pdo = Flight::db();
+        return $pdo->query('SELECT * FROM vue_commandes ORDER BY id')
+            ->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function trouver(int $id): ?array
+    {
+        $pdo = Flight::db();
+        $stmt = $pdo->prepare('SELECT * FROM vue_commandes WHERE id = ?');
+        $stmt->execute([$id]);
+
+        $commande = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $commande === false ? null : $commande;
+    }
+
+    public static function creer2($data): int
+    {
+        $pdo = Flight::db();
+
+        $idUtilisateur = (int) ($data['id_utilisateur'] ?? 0);
+        $adresse = trim((string) ($data['adresse_livraison'] ?? ''));
+
+        if ($idUtilisateur < 1 || $adresse === '') {
+            return -1;
+        }
+
+        $stmt = 
+    }
+
+
 }
