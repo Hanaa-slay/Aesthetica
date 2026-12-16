@@ -527,14 +527,14 @@ class CommandeModel
     public static function lister(): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM vue_commandes ORDER BY id')
+        return $pdo->query('SELECT * FROM v_commande ORDER BY id')
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function trouver(int $id): ?array
     {
         $pdo = Flight::db();
-        $stmt = $pdo->prepare('SELECT * FROM vue_commandes WHERE id = ?');
+        $stmt = $pdo->prepare('SELECT * FROM v_commande WHERE id = ?');
         $stmt->execute([$id]);
 
         $commande = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -553,7 +553,7 @@ class CommandeModel
             return -1;
         }
 
-        $stmt = 
+        $stmt = "INSERT INTO commande (id_utilisateur, date, adresse_livraison) VALUES (?, ?, ?)";
     }
 
 

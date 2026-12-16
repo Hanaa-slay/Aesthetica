@@ -14,8 +14,8 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | À faire | 10 | c0671cc1dac15d419b67ca7f6e882ef2c8daf088 |
-| 1 | Isoler le modèle | Terminé | 0 | |
-| 2 | Première route API v1 | Terminé | 20 |  |
+| 1 | Isoler le modèle | En cours | 0 | |
+| 2 | Première route API v1 | Fait (lecture) | 20 | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -33,9 +33,12 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ### Partie 2 — `GET /api/v1/commandes`
 
+```http
+GET /api/v1/commandes
+Réponse attendue : 200, application/json, tableau de commandes (peut être [] si aucune commande).
 ```
-(commande + réponse)
-```
+
+Route individuelle : `GET /api/v1/commandes/{id}` renvoie la commande en JSON ou `404` avec `{"erreur":"Commande introuvable"}`.
 
 ### Partie 3 — 404 JSON
 
@@ -86,19 +89,16 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Un tableau JSON vide [] si aucune commande n'existe. C'est du JSON valide
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
 
 ---
 
@@ -119,7 +119,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
+| 1–2 | Le code de départ pointait vers `vue_commandes`, absente du schéma | Lecture redirigée vers la vue existante `v_commande`; route API enregistrée dans le routeur Flight du projet. |
 | | | |
 | | | |
 

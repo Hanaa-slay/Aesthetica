@@ -1,20 +1,30 @@
 <?php
 
 use App\Model\CommandeModel;
+use flight\Engine;
+
 class CommandeControllerV1
 {
+    public function __construct(private Engine $app)
+    {
+    }
+
     public static function lister(): void
     {
         $liste = CommandeModel::lister();
         Flight::json($liste);
     }
 
-    public static function lire(string $id): void
+    public static function lire(int $id): void
     {
         // TODO : trouver la commande, répondre 200 avec l'objet
         //        ou 404 si elle n'existe pas (voir partie 3)
         $commande = CommandeModel::trouver($id);
-        Flight::json($commande);
+        if ($commande === null) {
+            Flight::json(['erreur' => 'Commande introuvable'], 404);
+            return;
+        }
+        Flight::json($commande, 200);
     }
     public static function creer(array $data): int
     {
