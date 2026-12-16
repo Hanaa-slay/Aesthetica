@@ -161,8 +161,22 @@ class PanierController
             $this->app->redirect('/panier/valider');
             return;
         }
+        $adresse = $this->app->request()->data->adresse_livraison ?? null;
+
+        // meme regle de validation que l api
+        $erreurs = CommandeModel::valider([
+            'id_utilisateur' => $user['id'],
+            'adresse_livraison' => $adresse,
+        ]);
+        if ($erreurs !== []) {
+            $champ = array_key_first($erreurs);
+            flash('error', "$champ : {$erreurs[$champ]}", $this->session);
+            $this->app->redirect('/panier/valider');
+            return;
+        }
+
         try {
-            $idCommande = $this->commandes->creer((int) $user['id'], $this->panier());
+            $idCommande = $this->commandes->creer((int) $user['id'], $this->panier(), trim($adresse));
         } catch (DomainException $exception) {
             flash('error', $exception->getMessage(), $this->session);
             $this->app->redirect('/panier');

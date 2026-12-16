@@ -33,6 +33,12 @@ require __DIR__ . '/_header.php';
 						type="radio" name="mode_paiement" value="livraison" class="accent-light-primary"> Paiement à la
 					livraison</label>
 			</fieldset>
+			<label for="adresse_livraison"
+				class="flex flex-col gap-gutter-xs font-body text-label-md text-light-on-surface">
+				Adresse de livraison
+				<input type="text" id="adresse_livraison" name="adresse_livraison" required
+					class="rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md">
+			</label>
 			<button type="submit"
 				class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary px-gutter-lg py-3 font-body text-label-md text-light-on-primary hover:bg-light-primary-container"><span
 					class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>Confirmer la

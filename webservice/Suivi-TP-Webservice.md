@@ -17,8 +17,8 @@
 | 1 | Isoler le modèle | En cours | 0 | |
 | 2 | Première route API v1 | Fait (lecture) | 20  ||
 | 3 | Codes HTTP et erreurs JSON | Terminé | 5 | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 4 | POST, PUT, DELETE | À faire |Terminé | 20 |
+| 5 | Validation et format d'erreur v1 | Terminé | 10 | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
@@ -67,8 +67,20 @@ curl -i http://localhost:8000/api/v1/commandes/5
 
 ### Partie 5 — Validation (400)
 
-```
-(commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" -d '{"id_utilisateur":99999,"adresse_livraison":""}'
+  > 400
+
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" -d '{"id_utilisateur":1}'
+> 400
+
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" -d '{abc'
+> 400
+
+curl -s http://localhost:8000/api/v1/commandes/1
+
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre

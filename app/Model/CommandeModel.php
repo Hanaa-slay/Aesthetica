@@ -24,7 +24,7 @@ class CommandeModel
     }
 
     /** @param array<int|string, int> $panier */
-    public function creer(int $idUtilisateur, array $panier): int
+    public function creer(int $idUtilisateur, array $panier, string $adresse = 'À préciser'): int
     {
         if ($panier === []) {
             throw new DomainException('Le panier est vide.');
@@ -66,7 +66,7 @@ class CommandeModel
 
             $this->db->runQuery(
                 'INSERT INTO commande (id_utilisateur, date, adresse_livraison) VALUES (?, ?, ?)',
-                [$idUtilisateur, $now, 'À préciser']
+                [$idUtilisateur, $now, $adresse]
             );
             $idCommande = (int) $this->db->lastInsertId();
             foreach ($lignes as $ligne) {
@@ -527,14 +527,14 @@ class CommandeModel
     public static function lister(): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM v_commande ORDER BY id')
-            ->fetchAll(PDO::FETCH_ASSOC);
+        return $pdo->query('SELECT v.*, c.adresse_livraison FROM v_commande v JOIN commande c ON c.id = v.id ORDER BY v.id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function trouver(int $id): ?array
     {
         $pdo = Flight::db();
-        $stmt = $pdo->prepare('SELECT * FROM v_commande WHERE id = ?');
+        //$stmt = $pdo->prepare('SELECT * FROM v_commande WHERE id = ?');
+        $stmt = $pdo->prepare('SELECT v.*, c.adresse_livraison FROM v_commande v JOIN commande c ON c.id = v.id WHERE v.id = ?');
         $stmt->execute([$id]);
 
         $commande = $stmt->fetch(PDO::FETCH_ASSOC);
