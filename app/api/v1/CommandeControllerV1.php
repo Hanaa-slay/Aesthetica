@@ -9,22 +9,35 @@ class CommandeControllerV1
     {
     }
 
-    public static function lister(): void
-    {
-        $liste = CommandeModel::lister();
-        Flight::json($liste);
+    // public static function lister(): void
+    // {
+    //     $liste = CommandeModel::lister();
+    //     Flight::json($liste);
+    // }
+
+    // public static function lire(int $id): void
+    // {
+    //     // TODO : trouver la commande, répondre 200 avec l'objet
+    //     //        ou 404 si elle n'existe pas (voir partie 3)
+    //     $commande = CommandeModel::trouver($id);
+    //     if ($commande === null) {
+    //         Flight::json(['erreur' => 'Commande introuvable'], 404);
+    //         return;
+    //     }
+    //     Flight::json($commande, 200);
+    // }
+
+    public static function lister(): void {
+        Reponse::ok(CommandeModel::lister());
     }
 
-    public static function lire(int $id): void
-    {
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
-        $commande = CommandeModel::trouver($id);
+    public static function lire(string $id): void{
+        $commande = CommandeModel::trouver((int) $id);
         if ($commande === null) {
-            Flight::json(['erreur' => 'Commande introuvable'], 404);
+            Reponse::erreur('Commande introuvable', 404);
             return;
         }
-        Flight::json($commande, 200);
+        Reponse::ok($commande);
     }
     public static function creer(array $data): int
     {
