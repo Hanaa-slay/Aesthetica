@@ -5,8 +5,7 @@ use flight\Engine;
 
 class CommandeControllerV1
 {
-    public function __construct(private Engine $app)
-    {
+    public function __construct(private Engine $app) {
     }
 
     // public static function lister(): void
@@ -39,21 +38,50 @@ class CommandeControllerV1
         }
         Reponse::ok($commande);
     }
-    public static function creer(array $data): int
-    {
-        // TODO : INSERT, retourne l'id créé
-        $id = CommandeModel::creer2($data);
-        // Flight::json($id);
-        return $id;
+    private static function lireCorps(): ?array {
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return null;
+        }
+        $erreurs = CommandeModel::valider($data);
+        if ($erreurs !== []) {
+            $champ = array_key_first($erreurs);
+            Reponse::erreur("$champ : {$erreurs[$champ]}", 400);
+            return null;
+        }
+        return $data;
     }
 
-    public static function modifier(int $id, array $data): bool
-    {
-        // TODO : UPDATE, retourne false si aucune ligne modifiée
+    public static function creer(): void {
+        $data = self::lireCorps();
+        if ($data === null) {
+            return;
+        }
+        $id = CommandeModel::creerApi($data);
+        Flight::response()->header('Location', "/api/v1/commandes/$id");
+        Reponse::ok(CommandeModel::trouver($id), 201);
     }
 
-    public static function supprimer(int $id): bool
-    {
-        // TODO : DELETE
+    public static function modifier(string $id): void {
+        if (CommandeModel::trouver((int) $id) === null) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+        $data = self::lireCorps();
+        if ($data === null) {
+            return;
+        }
+        CommandeModel::modifierApi((int) $id, $data);
+        Reponse::ok(CommandeModel::trouver((int) $id));
+    }
+
+    public static function supprimer(string $id): void {
+        if (CommandeModel::trouver((int) $id) === null) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+        CommandeModel::supprimerApi((int) $id);
+        Flight::response()->status(204);
     }
 }

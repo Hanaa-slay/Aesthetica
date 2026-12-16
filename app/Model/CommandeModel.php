@@ -542,18 +542,62 @@ class CommandeModel
         return $commande === false ? null : $commande;
     }
 
-    public static function creer2($data): int
-    {
-        $pdo = Flight::db();
-
-        $idUtilisateur = (int) ($data['id_utilisateur'] ?? 0);
-        $adresse = trim((string) ($data['adresse_livraison'] ?? ''));
-
-        if ($idUtilisateur < 1 || $adresse === '') {
-            return -1;
+    public static function valider(array $data): array{
+        $erreurs = [];
+        $id = filter_var($data['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
+        $stmt = Flight::db()->prepare('SELECT 1 FROM utilisateur WHERE id = ?');
+        $stmt->execute([(int) $id]);
+        if (!$id || !$stmt->fetchColumn()) {
+            $erreurs['id_utilisateur'] = 'utilisateur inexistant';
         }
 
-        $stmt = "INSERT INTO commande (id_utilisateur, date, adresse_livraison) VALUES (?, ?, ?)";
+        $adresse = $data['adresse_livraison'] ?? null;
+        if (!is_string($adresse) || trim($adresse) === '') {
+            $erreurs['adresse_livraison'] = 'obligatoire';
+        }
+        return $erreurs;
+    }
+
+    public static function creerApi(array $data): int{
+        $pdo = Flight::db();
+        $now = date('Y-m-d H:i:s');
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('INSERT INTO commande (id_utilisateur, date, adresse_livraison) VALUES (?, ?, ?)')
+                ->execute([(int) $data['id_utilisateur'], $now, trim($data['adresse_livraison'])]);
+            $id = (int) $pdo->lastInsertId();
+
+            $pdo->prepare('INSERT INTO commande_statut (id_commande, id_statut_commande, id_utilisateur, date)
+                        SELECT ?, id, ?, ? FROM statut_commande WHERE nom = ?')
+                ->execute([$id, (int) $data['id_utilisateur'], $now, 'commandé']);
+
+            $pdo->commit();
+            return $id;
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    public static function modifierApi(int $id, array $data): void{
+        Flight::db()
+            ->prepare('UPDATE commande SET id_utilisateur = ?, adresse_livraison = ? WHERE id = ?')
+            ->execute([(int) $data['id_utilisateur'], trim($data['adresse_livraison']), $id]);
+    }
+
+    public static function supprimerApi(int $id): void{
+        $pdo = Flight::db();
+        $pdo->beginTransaction();
+        try {
+            foreach (['mouvement_stock', 'commande_statut', 'commande_fille'] as $table) {
+                $pdo->prepare("DELETE FROM $table WHERE id_commande = ?")->execute([$id]);
+            }
+            $pdo->prepare('DELETE FROM commande WHERE id = ?')->execute([$id]);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
     }
 
 

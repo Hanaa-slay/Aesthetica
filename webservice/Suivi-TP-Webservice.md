@@ -15,8 +15,8 @@
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | À faire | 10 | c0671cc1dac15d419b67ca7f6e882ef2c8daf088 |
 | 1 | Isoler le modèle | En cours | 0 | |
-| 2 | Première route API v1 | Fait (lecture) | 20 | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 2 | Première route API v1 | Fait (lecture) | 20  ||
+| 3 | Codes HTTP et erreurs JSON | Terminé | 5 | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -43,13 +43,26 @@ Route individuelle : `GET /api/v1/commandes/{id}` renvoie la commande en JSON ou
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl -i http://localhost:8000/api/v1/commandes/1 : 200 
+curl -i http://localhost:8000/api/v1/commandes/99999: 404 "Commande introuvable"
+curl -i http://localhost:8000/api/v1/inconnu: 404 "Route introuvable"
 ```
 
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"id_utilisateur":1,"adresse_livraison":"Analakely"}'
+> 201 : created
+curl -i -X PUT http://localhost:8000/api/v1/commandes/5 \
+  -H "Content-Type: application/json" \
+  -d '{"id_utilisateur":1,"adresse_livraison":"Ivandry"}' 
+> 200: OK
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/5
+> 204: No Content
+curl -i http://localhost:8000/api/v1/commandes/5 
+> 404: Not found 
 ```
 
 ### Partie 5 — Validation (400)

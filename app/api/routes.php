@@ -5,7 +5,10 @@ require_once __DIR__ . '/Reponse.php';
 
 $router->group('/api/v1', function (\flight\net\Router $router): void {
     $router->get('/commandes', [\CommandeControllerV1::class, 'lister']);
-    $router->get('/commandes/@id:[0-9]+', [\CommandeControllerV1::class, 'lire']);
+    $router->get('/commandes/@id', [\CommandeControllerV1::class, 'lire']);
+    $router->post('/commandes', [\CommandeControllerV1::class, 'creer']);
+    $router->put('/commandes/@id', [\CommandeControllerV1::class, 'modifier']);
+    $router->delete('/commandes/@id', [\CommandeControllerV1::class, 'supprimer']);
 });
 
 Flight::map('notFound', function () {
