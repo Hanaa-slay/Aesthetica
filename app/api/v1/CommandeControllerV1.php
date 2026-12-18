@@ -2,6 +2,7 @@
 
 use App\Model\CommandeModel;
 use flight\Engine;
+require_once __DIR__ . '/CommandePresenterV1.php';
 
 class CommandeControllerV1
 {
@@ -26,9 +27,16 @@ class CommandeControllerV1
     //     Flight::json($commande, 200);
     // }
 
-    public static function lister(): void {
-        Reponse::ok(CommandeModel::lister());
-    }
+public static function lister(): void
+{
+    $commandes = CommandeModel::lister();
+    $resultat = array_map(
+        [CommandePresenterV1::class, 'presenter'],
+        $commandes
+    );
+
+    Reponse::ok($resultat);
+}
 
     public static function lire(string $id): void{
         $commande = CommandeModel::trouver((int) $id);

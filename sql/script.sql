@@ -135,6 +135,7 @@ CREATE VIEW v_commande AS
 SELECT
     c.id,
     c.id_utilisateur,
+    u.nom,
     c.date,
 
     (
@@ -153,7 +154,9 @@ SELECT
         WHERE f.id_commande = c.id
     ) AS total
 
-FROM commande c;
+FROM commande c
+JOIN utilisateur u ON u.id = c.id_utilisateur
+;
 
 -- The fresh SQLite schema already includes the changes from this migration.
 CREATE TABLE _migrations (

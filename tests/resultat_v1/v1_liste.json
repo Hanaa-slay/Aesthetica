@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "id_utilisateur": 3,
+    "nom": "Client Test",
+    "date": "2026-12-02 09:15:00",
+    "statut": "livr\u00e9",
+    "total": 114000,
+    "adresse_livraison": "Analakely, Antananarivo"
+  },
+  {
+    "id": 2,
+    "id_utilisateur": 3,
+    "nom": "Client Test",
+    "date": "2026-12-05 14:30:00",
+    "statut": "en cours",
+    "total": 53000,
+    "adresse_livraison": "Andohalo, Antananarivo"
+  },
+  {
+    "id": 3,
+    "id_utilisateur": 4,
+    "nom": "Client Test 2",
+    "date": "2026-12-07 11:00:00",
+    "statut": "annul\u00e9",
+    "total": 82000,
+    "adresse_livraison": "Ivandry, Antananarivo"
+  },
+  {
+    "id": 4,
+    "id_utilisateur": 4,
+    "nom": "Client Test 2",
+    "date": "2026-12-09 16:45:00",
+    "statut": "command\u00e9",
+    "total": 32000,
+    "adresse_livraison": "Ankorondrano, Antananarivo"
+  },
+  {
+    "id": 5,
+    "id_utilisateur": 5,
+    "nom": "Michael Olise",
+    "date": "2026-12-16 11:14:44",
+    "statut": "command\u00e9",
+    "total": 60000,
+    "adresse_livraison": "Andrefanambohijanahary"
+  }
+]

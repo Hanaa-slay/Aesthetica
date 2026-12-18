@@ -1,0 +1,9 @@
+{
+  "id": 6,
+  "id_utilisateur": 3,
+  "nom": "Client Test",
+  "date": "2026-12-17 08:46:11",
+  "statut": "command\u00e9",
+  "total": 0,
+  "adresse_livraison": "Adresse test non persist\u00e9e"
+}

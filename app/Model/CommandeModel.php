@@ -524,10 +524,51 @@ class CommandeModel
         return (int) $id;
     }
 
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
-        $pdo = Flight::db();
-        return $pdo->query('SELECT v.*, c.adresse_livraison FROM v_commande v JOIN commande c ON c.id = v.id ORDER BY v.id')->fetchAll(PDO::FETCH_ASSOC);
+        $sql = 'SELECT v.*, c.adresse_livraison 
+            FROM v_commande v 
+            JOIN commande c ON c.id = v.id';
+        $params = [];
+
+        if ($statut !== null && $statut !== '') {
+            $sql .= ' WHERE v.statut = :statut';
+            $params[':statut'] = $statut;
+        }
+
+        $sql .= ' ORDER BY v.id';
+
+        if ($limite !== null || $decalage > 0) {
+            $sql .= ' LIMIT :limite OFFSET :decalage';
+            $params[':limite'] = $limite ?? -1; // -1 = sans limite (SQLite)
+            $params[':decalage'] = $decalage;
+        }
+
+        $stmt = Flight::db()->prepare($sql);
+
+        foreach ($params as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur, is_int($valeur) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $sql = 'SELECT COUNT(*) FROM v_commande';
+        $params = [];
+
+        if ($statut !== null && $statut !== '') {
+            $sql .= ' WHERE statut = :statut';
+            $params[':statut'] = $statut;
+        }
+
+        $stmt = Flight::db()->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public static function trouver(int $id): ?array
@@ -542,7 +583,8 @@ class CommandeModel
         return $commande === false ? null : $commande;
     }
 
-    public static function valider(array $data): array{
+    public static function valider(array $data): array
+    {
         $erreurs = [];
         $id = filter_var($data['id_utilisateur'] ?? null, FILTER_VALIDATE_INT);
         $stmt = Flight::db()->prepare('SELECT 1 FROM utilisateur WHERE id = ?');
@@ -558,7 +600,8 @@ class CommandeModel
         return $erreurs;
     }
 
-    public static function creerApi(array $data): int{
+    public static function creerApi(array $data): int
+    {
         $pdo = Flight::db();
         $now = date('Y-m-d H:i:s');
         $pdo->beginTransaction();
@@ -579,13 +622,15 @@ class CommandeModel
         }
     }
 
-    public static function modifierApi(int $id, array $data): void{
+    public static function modifierApi(int $id, array $data): void
+    {
         Flight::db()
             ->prepare('UPDATE commande SET id_utilisateur = ?, adresse_livraison = ? WHERE id = ?')
             ->execute([(int) $data['id_utilisateur'], trim($data['adresse_livraison']), $id]);
     }
 
-    public static function supprimerApi(int $id): void{
+    public static function supprimerApi(int $id): void
+    {
         $pdo = Flight::db();
         $pdo->beginTransaction();
         try {

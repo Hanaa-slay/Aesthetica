@@ -17,10 +17,10 @@
 | 1 | Isoler le modèle | En cours | 0 | |
 | 2 | Première route API v1 | Fait (lecture) | 20  ||
 | 3 | Codes HTTP et erreurs JSON | Terminé | 5 | |
-| 4 | POST, PUT, DELETE | À faire |Terminé | 20 |
+| 4 | POST, PUT, DELETE | Terminé | 20 | 20 |
 | 5 | Validation et format d'erreur v1 | Terminé | 10 | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
+| 6 | Pourquoi versionner (exercice) | Terminé | 10 | |
+| 7 | Version 2 | Terminé | 50 |  |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
@@ -66,7 +66,7 @@ curl -i http://localhost:8000/api/v1/commandes/5
 ```
 
 ### Partie 5 — Validation (400)
-
+```
 curl -i -X POST http://localhost:8000/api/v1/commandes \
   -H "Content-Type: application/json" -d '{"id_utilisateur":99999,"adresse_livraison":""}'
   > 400
@@ -80,19 +80,101 @@ curl -i -X POST http://localhost:8000/api/v1/commandes \
 > 400
 
 curl -s http://localhost:8000/api/v1/commandes/1
-
 ```
+
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
-```
+
 (commande + réponse)
+```
+curl -i "http://localhost:8000/api/v2/commandes?page=1&limite=5&statut=command%C3%A9"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": 4,
+      "client": "Client Test 2",
+      "montant": {
+        "valeur": 32000,
+        "devise": "MGA"
+      },
+      "statut": "commandé",
+      "date_commande": "2026-12-09 16:45:00"
+    },
+    {
+      "id": 5,
+      "client": "Michael Olise",
+      "montant": {
+        "valeur": 60000,
+        "devise": "MGA"
+      },
+      "statut": "commandé",
+      "date_commande": "2026-12-16 11:14:44"
+    },
+    {
+      "id": 6,
+      "client": "Admin Test",
+      "montant": {
+        "valeur": 0,
+        "devise": "MGA"
+      },
+      "statut": "commandé",
+      "date_commande": "2026-12-17 17:16:40"
+    },
+    {
+      "id": 10,
+      "client": "Admin Test",
+      "montant": {
+        "valeur": 0,
+        "devise": "MGA"
+      },
+      "statut": "commandé",
+      "date_commande": "2026-12-17 17:20:40"
+    },
+    {
+      "id": 14,
+      "client": "Admin Test",
+      "montant": {
+        "valeur": 0,
+        "devise": "MGA"
+      },
+      "statut": "commandé",
+      "date_commande": "2026-12-17 17:24:40"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limite": 5,
+    "total": 27
+  }
+}
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
-```
+
 (commande + en-têtes reçus)
+```bash
+zenoh@zenoh-TUF-GAMING-FX504GE-FX80GE:~/S5/Mr Rojo/GitLabEval/309/Aesthetica$ curl -i http://localhost:8000/api/v1/commandes | head -n 12
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Fri, 18 Dec 2026 02:36:11 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=b6b0689f4f; expires=Sat, 18 Dec 2027 08:36:11 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: PHPSESSID=71451bfe5ab0b9063816146e9fe04a82; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+100 16459    0 16459    0     0  2198k      0 --:--:-- --:--:-- --:--:-- 2296k
+curl: Failed writing body
 ```
 
 ---
@@ -101,12 +183,12 @@ curl -s http://localhost:8000/api/v1/commandes/1
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | compatible | ajouter une champ ne casse pas les utilisateur utilisent que ceux qu ils ont besoin sauf si les applis client sonst stricts sur ce cas ( ne peux pas avoir d'autres champs )  |
+| 2 | Renommer `date_cmd` en `date_commande` | cassant | tout le code dans les applic des client utilisent surment deja la colonne date_cmd et le changement peut tout casser |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant | les applic clients ne gerent peut etre pas le fait que les valeurs soint dans des objets |
+| 4 | Ajouter le paramètre facultatif `?statut=` | compatible | ne change rien sauf si les clients ont mis une condition non null pour statut |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | cassant | de meme , si les clients n'ont pas gere le fait que les listes soient dans des objets ce qui peut casser |
+| 6 | Renvoyer 404 au lieu d'une liste vide | compatible | c'est meme mieux je pense  |
 
 ---
 
@@ -118,12 +200,15 @@ Un tableau JSON vide [] si aucune commande n'existe. C'est du JSON valide
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
+pas besoin de dupliquer car tous les versions utilisent le meme model
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
+La nouvelle regle s ajoute dans valider() , si v1 et v2 utilisent tous deux cette methode , qui lui n appelle qu un modele , les 2 versions seront tous 2 a jour
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
+l'ajout de ?statut n aurait pas cassé v1 var le parametre est facultatif , on ne l a pas ajoute car les clients n'ont peut etre pas encore géré les filtres venant de l api dans leurs applications
 
 ---
 
@@ -131,12 +216,12 @@ Un tableau JSON vide [] si aucune commande n'existe. C'est du JSON valide
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | non | enveloppement des reposnes dans "data" et les parametres dans "meta" |
+| Un élément | oui | |
+| Élément inexistant (404) | non | Ajout des attributs "code" , "message", "champs"  |
+| Création | oui | |
+| Validation (400) | non | les erreurs presentent maintenant les champs incorrects en retour |
+| Suppression | oui | |
 
 ---
 
@@ -145,8 +230,8 @@ Un tableau JSON vide [] si aucune commande n'existe. C'est du JSON valide
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
 | 1–2 | Le code de départ pointait vers `vue_commandes`, absente du schéma | Lecture redirigée vers la vue existante `v_commande`; route API enregistrée dans le routeur Flight du projet. |
-| | | |
-| | | |
+| 7 | Implementation des fonctions pour les paginations | Consacre plus de temps a sa realisation |
+| 7 | Oubli d importer les autress php qui cause des erreurs invisibles sur curl : +de perte de temps | utiliser le navigateur pour voir les erreurs (flight)  |
 
 ---
 
@@ -156,13 +241,13 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 7 | Chatgpt | Peux tu me fournir les differentes appels curls pour la v1 et v2 pour GET, POST, DELETE | utilisée | resultats ok |
+| 7 | Chatgpt | peux tu me faire un script sql pour inserer 100 commandes aleatoires | utilisee | insertions sans probleme |
+| 7 | Chatgpt | generer la fonction lister de Model pour la v2 ( requetes sal , verification des attributs ,...) | adaptée | navigateur + curl |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+En generant la fonction listes , il a modifie certaines valeurs des tableaux car il n avait pas la contexte de la base de donees et des valeurs retournes par le modele (car base non connue)
 
 ---
 
@@ -170,8 +255,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| 4273 |  |  |
+| 4031 |  |  |
 
 ---
 

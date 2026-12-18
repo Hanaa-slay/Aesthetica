@@ -1,7 +1,9 @@
 <?php
 
 require_once __DIR__ . '/v1/CommandeControllerV1.php';
+require_once __DIR__ . '/v1/CommandeControllerV2.php';
 require_once __DIR__ . '/Reponse.php';
+require_once __DIR__ . '/DeprecationMiddleware.php';
 
 $router->group('/api/v1', function (\flight\net\Router $router): void {
     $router->get('/commandes', [\CommandeControllerV1::class, 'lister']);
@@ -9,6 +11,14 @@ $router->group('/api/v1', function (\flight\net\Router $router): void {
     $router->post('/commandes', [\CommandeControllerV1::class, 'creer']);
     $router->put('/commandes/@id', [\CommandeControllerV1::class, 'modifier']);
     $router->delete('/commandes/@id', [\CommandeControllerV1::class, 'supprimer']);
+});
+
+$router->group('/api/v2', function (\flight\net\Router $router): void {
+    $router->get('/commandes', [\CommandeControllerV2::class, 'lister']);
+    $router->get('/commandes/@id', [\CommandeControllerV2::class, 'lire']);
+    $router->post('/commandes', [\CommandeControllerV2::class, 'creer']);
+    $router->put('/commandes/@id', [\CommandeControllerV2::class, 'modifier']);
+    $router->delete('/commandes/@id', [\CommandeControllerV2::class, 'supprimer']);
 });
 
 Flight::map('notFound', function () {

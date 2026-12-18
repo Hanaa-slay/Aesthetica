@@ -1,0 +1,9 @@
+{
+  "id": 1,
+  "id_utilisateur": 3,
+  "nom": "Client Test",
+  "date": "2026-12-02 09:15:00",
+  "statut": "livr\u00e9",
+  "total": 114000,
+  "adresse_livraison": "Analakely, Antananarivo"
+}
