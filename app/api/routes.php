@@ -11,7 +11,7 @@ $router->group('/api/v1', function (\flight\net\Router $router): void {
     $router->post('/commandes', [\CommandeControllerV1::class, 'creer']);
     $router->put('/commandes/@id', [\CommandeControllerV1::class, 'modifier']);
     $router->delete('/commandes/@id', [\CommandeControllerV1::class, 'supprimer']);
-});
+}, [ new DeprecationMiddleware()]);
 
 $router->group('/api/v2', function (\flight\net\Router $router): void {
     $router->get('/commandes', [\CommandeControllerV2::class, 'lister']);

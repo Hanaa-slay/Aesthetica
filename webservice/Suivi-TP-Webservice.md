@@ -13,14 +13,14 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | 10 | c0671cc1dac15d419b67ca7f6e882ef2c8daf088 |
-| 1 | Isoler le modèle | En cours | 0 | |
-| 2 | Première route API v1 | Fait (lecture) | 20  ||
-| 3 | Codes HTTP et erreurs JSON | Terminé | 5 | |
-| 4 | POST, PUT, DELETE | Terminé | 20 | 20 |
-| 5 | Validation et format d'erreur v1 | Terminé | 10 | |
+| 0 | Préparation | Terminé | 10 | c0671cc1dac15d419b67ca7f6e882ef2c8daf088 |
+| 1 | Isoler le modèle | Terminé | 0 | |
+| 2 | Première route API v1 | Fait (lecture) | 20  | 102e195564a4a9b7839b4f474ced78c759a8c2a0 |
+| 3 | Codes HTTP et erreurs JSON | Terminé | 5 | bf5e80c8ee18c1d34464bdc085417d3a52374307 |
+| 4 | POST, PUT, DELETE | Terminé | 20 | 1aff94b373bc2ab8ae4d2088c9f1a4eb6ed61763 |
+| 5 | Validation et format d'erreur v1 | Terminé | 10 | b1d78c95953784b3fad13c8e35b457af262161f4 |
 | 6 | Pourquoi versionner (exercice) | Terminé | 10 | |
-| 7 | Version 2 | Terminé | 50 |  |
+| 7 | Version 2 | Terminé | 50 | 2f278107fab6a4a0f0f693ea5ce65399e8e464ba |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
