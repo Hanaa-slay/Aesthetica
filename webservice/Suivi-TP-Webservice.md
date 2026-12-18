@@ -21,9 +21,9 @@
 | 5 | Validation et format d'erreur v1 | Terminé | 10 | b1d78c95953784b3fad13c8e35b457af262161f4 |
 | 6 | Pourquoi versionner (exercice) | Terminé | 10 | |
 | 7 | Version 2 | Terminé | 50 | 2f278107fab6a4a0f0f693ea5ce65399e8e464ba |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| 8 | Dépréciation de la v1 | Terminé | 5 | a7527bf0ab577a0c5657df61f6226c206fea41d9 |
+| 9 | Documentation | Terminé | | |
+| 10 | Facultatif | Terminé | | |
 
 ---
 
@@ -244,6 +244,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 | 7 | Chatgpt | Peux tu me fournir les differentes appels curls pour la v1 et v2 pour GET, POST, DELETE | utilisée | resultats ok |
 | 7 | Chatgpt | peux tu me faire un script sql pour inserer 100 commandes aleatoires | utilisee | insertions sans probleme |
 | 7 | Chatgpt | generer la fonction lister de Model pour la v2 ( requetes sal , verification des attributs ,...) | adaptée | navigateur + curl |
+| 9 | Copilot | generer la documentation de l'API | adaptee |  |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -255,8 +256,8 @@ En generant la fonction listes , il a modifie certaines valeurs des tableaux car
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| 4273 |  |  |
-| 4031 |  |  |
+| 4273 | Partie 1 - 5 | Partie 7 - 9 |
+| 4031 | Partie 6 - 9 | Partie 1 - 5 |
 
 ---
 
@@ -264,12 +265,12 @@ En generant la fonction listes , il a modifie certaines valeurs des tableaux car
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. Le fait de versionner les routes
+2. Ajouter des "alertes" quand les versions son depreciés
+3. Faire les test avec curl
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Ajout de plus de fonctionnalites pour la v2 et etape 10  
 
 
